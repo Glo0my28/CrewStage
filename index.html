@@ -642,6 +642,25 @@ html[data-style=pro] .tile h4{text-transform:uppercase;letter-spacing:.09em;font
 .scn-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:var(--g,12px)}.scn-list button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:14px}.scn-list i{font:700 12px var(--h);font-style:normal;min-width:24px;color:var(--m)}.scn-list .on{background:color-mix(in srgb,var(--a) 18%,transparent);box-shadow:inset 0 0 0 1px var(--a)}
 .scn-midi{margin-top:var(--g,12px);font-size:13px}
 .spl{display:inline-flex;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}.spl small{color:var(--m);font-size:13px}.spl:active{opacity:.6}
+
+/* ===== Status-Farben, Sync, Leerzustände, Tabellen-Extras ===== */
+:root{--ok:#2fbf71;--warn:#f5a524;--bad:#ff5a5f}
+.stt{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--h);padding:5px 10px;border-radius:99px;background:var(--c2);color:var(--m);white-space:nowrap}
+.stt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--m)}
+.stt.ok::before{background:var(--ok)}.stt.warn::before{background:var(--warn)}.stt.bad::before{background:var(--bad)}
+.stt.ok{color:var(--ok)}.stt.warn{color:var(--warn)}.stt.bad{color:var(--bad)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}.pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}.pill.bad{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.phr{display:flex;align-items:center;gap:10px}
+@media(max-width:420px){.phr .syn{font-size:11px;padding:4px 8px}}
+.emp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 16px}.emp i{font-style:normal;font-size:38px;line-height:1}.emp b{font-size:18px}.emp p{margin:0;max-width:420px;color:var(--m)}.emp button{margin-top:8px}
+.scg{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--m);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px}
+.scr.drag{opacity:.55;border-color:var(--a)}.scr.over{box-shadow:0 -3px 0 var(--a)}
+.chr.new{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.chr.mod{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}.chr.off{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.chr.new b{background:var(--ok)}.chr.mod b{background:var(--warn);color:#1a1200}.chr.off b{background:var(--bad);color:#fff}
+.chr .cht{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:var(--c2);color:var(--m);white-space:nowrap}
+.chr.new .cht{color:var(--ok)}.chr.mod .cht{color:var(--warn)}.chr.off .cht{color:var(--bad)}
+.chdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ssr{width:100%;margin:0 0 12px;box-sizing:border-box}
 .sct{width:100%;border-collapse:collapse;font-size:14px}.sct th{text-align:left;color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:6px 8px}.sct td{padding:8px;border-top:1px solid var(--bi)}
 @media(max-width:560px){.scn{grid-template-columns:1fr}.scn-go{flex-direction:row}}
 .sctb{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
@@ -806,11 +825,15 @@ const onSnapshot=(r,ok,bad)=>{
     else{const rows=dmRows(r);ok({docs:rows.map(dmDoc),size:rows.length,empty:!rows.length,docChanges:()=>[]})}},0);
   return()=>{on=false};
 };
-const addDoc=(...a)=>DEMO?(dmNo(),Promise.resolve({id:'demo'})):_addDoc(...a);
-const setDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):_setDoc(...a);
-const updateDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):_updateDoc(...a);
-const deleteDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):_deleteDoc(...a);
-const writeBatch=d=>{if(!DEMO)return _writeBatch(d);const b={set:()=>b,update:()=>b,delete:()=>b,commit:()=>(dmNo(),Promise.resolve())};return b};
+const PW={n:0};
+function syncUi(){const off=!navigator.onLine,n=PW.n;document.querySelectorAll('.syn').forEach(x=>{const c='stt syn '+(off||n?'warn':'ok'),t=off?(n?'Offline · '+n+' warten':'Offline'):n?'Sendet · '+n:'Synchronisiert';if(x.className!==c)x.className=c;if(x.textContent!==t)x.textContent=t})}
+const pw=p=>{PW.n++;syncUi();const d=()=>{PW.n=Math.max(0,PW.n-1);syncUi()};try{p.then(d,d)}catch(_){d()}return p};
+addEventListener('online',syncUi);addEventListener('offline',syncUi);setInterval(syncUi,1500);
+const addDoc=(...a)=>DEMO?(dmNo(),Promise.resolve({id:'demo'})):pw(_addDoc(...a));
+const setDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):pw(_setDoc(...a));
+const updateDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):pw(_updateDoc(...a));
+const deleteDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):pw(_deleteDoc(...a));
+const writeBatch=d=>{if(!DEMO){const b=_writeBatch(d),c=b.commit.bind(b);b.commit=()=>pw(c());return b}const b={set:()=>b,update:()=>b,delete:()=>b,commit:()=>(dmNo(),Promise.resolve())};return b};
 
 const app=initializeApp(cfg),auth=getAuth(app);
 let PERSIST=false,db;
@@ -990,9 +1013,12 @@ function histView(){
 const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['look','Darstellung','Akzentfarbe und Glas-Effekt','🎨'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']];
 const SMA=[['pw','Zugangspasswort','Passwort der Gruppe ändern','🔑'],['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜'],['spot','Spotify','Fernsteuerung für den Musik-Player','🟢'],['dim','Dimmen &amp; Lautstärke','Dimm-Pegel, Dauer, iPad-Lautstärke','🔉']];
 const WIDE=()=>matchMedia('(min-width:900px)').matches;
+var SSQ='';
 function splitView(title,groups,def,bodyFn){
   const cur=sub||(WIDE()?def:'');
-  const list=groups.map(([g,it])=>(g?`<h3 class=sh>${g}</h3>`:'')+'<div class=slist>'+it.map(([k,t,d,ic])=>`<div class="srow${k==cur?' on':''}" data-a=sub data-k=${k}><span class=sic>${ic}</span><div class=rb><b>${t}</b><span class=m>${d}</span></div><span class=chev>›</span></div>`).join('')+'</div>').join('');
+  const q=title=='Settings'?SSQ.toLowerCase():'';
+  if(q)groups=groups.map(([g,it])=>[g,it.filter(x=>(x[1]+' '+x[2]+' '+g).toLowerCase().includes(q))]).filter(x=>x[1].length);
+  const list=(title=='Settings'?'<input type=search class=ssr id=ssr placeholder="Einstellungen suchen …" autocomplete=off value="'+esc(SSQ)+'">':'')+(q&&!groups.length?'<p class=m style="padding:8px 6px">Nichts gefunden.</p>':'')+groups.map(([g,it])=>(g?`<h3 class=sh>${g}</h3>`:'')+'<div class=slist>'+it.map(([k,t,d,ic])=>`<div class="srow${k==cur?' on':''}" data-a=sub data-k=${k}><span class=sic>${ic}</span><div class=rb><b>${t}</b><span class=m>${d}</span></div><span class=chev>›</span></div>`).join('')+'</div>').join('');
   return `${pgh(title)}<div class="sgrid${cur?' in':''}"><div class=snav>${list}</div><div class=spane>${cur?`<button class=sback data-a=subback>‹ ${title}</button>`+bodyFn(cur):''}</div></div>`;
 }
 function setv(){
@@ -1107,7 +1133,7 @@ function form(){
 function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='dmlv'||ae.id=='dmt'||ae.id=='spid'||ae.id=='spvol'||ae.id=='spseek'||ae.id=='spsr'||ae.id=='scin'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&(ae.classList.contains('pi')||ae.classList.contains('scf')))return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='dmlv'||ae.id=='dmt'||ae.id=='spid'||ae.id=='spvol'||ae.id=='spseek'||ae.id=='spsr'||ae.id=='scin'||ae.id=='ssr'||ae.id=='fkw'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&(ae.classList.contains('pi')||ae.classList.contains('scf')))return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
@@ -2387,7 +2413,7 @@ const IX={
  more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'
 };
 function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IX[n]+'</svg>'}
-function pgh(t){return '<div class=ph><h1>'+t+'</h1>'+sbtn()+'</div>'}
+function pgh(t){return '<div class=ph><h1>'+t+'</h1><span class=phr><span class="stt syn">Synchronisiert</span>'+sbtn()+'</span></div>'}
 function sbtn(){return '<button class=ib data-a=search aria-label="Suchen">'+ic('search')+'</button>'}
 let flashT=0;
 function flash(m){const e=g$('flash');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>e.classList.remove('on'),2400)}
@@ -2512,26 +2538,42 @@ function pulse(c){const p=g$('pulse');if(!p)return;
 p.classList.remove('on');p.classList.toggle('y',c=='y');void p.offsetWidth;p.classList.add('on');clearTimeout(pulseT);pulseT=setTimeout(()=>p.classList.remove('on'),2800)}
 function callStart(){
   if(!A||!U||callU)return;callInit=true;
-  callU=onSnapshot(query(collection(db,'calls'),orderBy('at','desc'),limit(20)),sn=>{
+  callU=onSnapshot(query(collection(db,'calls'),orderBy('at','desc'),limit(60)),sn=>{
     CALLS=sn.docs.map(d=>({id:d.id,...d.data()}));
     if(!callInit)sn.docChanges().forEach(c=>{
       if(c.type!='added'||c.doc.metadata.hasPendingWrites)return;
-      const d=c.doc.data();if(d.u===U.uid)return;
+      const d=c.doc.data();if(d.k=='ack'){const mine=CALLS.find(x=>x.id==d.ref&&x.u===U.uid),ms0=d.at&&d.at.toMillis?d.at.toMillis():Date.now();if(mine&&d.u!==U.uid&&Date.now()-ms0<9e4){flash('✓ '+d.n+' hat quittiert');try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}return}if(d.u===U.uid)return;
       const ms=d.at&&d.at.toMillis?d.at.toMillis():Date.now();if(Date.now()-ms>90000)return;
-      funkAlert(d);
+      funkAlert({...d,id:c.doc.id});
     });
     callInit=false;funkDraw();
   },()=>{});
 }
-var FKD={k:'',t:0};
+var FKD={k:'',t:0},FKB=null,FKS={at:0,acks:[],es:null};
+const fkWho=d=>[d.n,d.w,d.r||d.t].filter(Boolean).join(' · ')+(d.dv?' · '+d.dv:'')+(d.g?' — '+d.g:'');
+const fkDev=()=>{const u=navigator.userAgent;return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':'Computer'};
+const fkAcks=id=>CALLS.filter(a=>a.k=='ack'&&a.ref==id);
+function funkAck(d){
+  if(!U||!d)return;let id=d.id;
+  if(!id){const now=Date.now(),c=CALLS.find(c=>c.k!='ack'&&c.k==d.k&&c.u!==U.uid&&(!(c.at&&c.at.toMillis)||now-c.at.toMillis()<18e4));if(c){id=c.id;d=c}}
+  if(!id||fkAcks(id).some(a=>a.u==U.uid))return;
+  addDoc(collection(db,'calls'),{k:'ack',ref:id,u:U.uid,n:myN(),at:serverTimestamp()}).catch(()=>flash('Quittung konnte nicht gesendet werden'));
+  if(d.u&&d.u!==U.uid)ntfy('Funk quittiert',myN()+' hat deinen Ruf gesehen',3,['white_check_mark'],d.u);
+  flash('Quittiert ✓');funkRedraw();
+}
+function fkWait(){
+  if(A||FKS.es||!window.EventSource||!U)return;let es;try{es=new EventSource(NTFY_SRV+'/'+ntfyMe()+'/sse?since=20s')}catch(_){return}FKS.es=es;
+  es.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(_){return}if(!m||m.event!='message'||!String(m.title||'').startsWith('Funk quittiert'))return;if(m.time&&m.time*1000<FKS.at-5000)return;const n=String(m.message||'').replace(/ hat deinen Ruf gesehen$/,'');if(!FKS.acks.includes(n)){FKS.acks.push(n);flash('✓ '+n+' hat quittiert');try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}funkRedraw()}};
+  es.onerror=()=>{};setTimeout(()=>{try{es.close()}catch(_){}FKS.es=null},6e5);
+}
 function funkAlert(d){
   if(!funkRx)return;
-  {const key=((FK[d.k]||FK.help)[0])+'|'+[d.n,d.r||d.t].filter(Boolean).join(' · ')+(d.g?' — '+d.g:''),now=Date.now();if(key==FKD.k&&now-FKD.t<20000)return;FKD={k:key,t:now}}
+  {const key=((FK[d.k]||FK.help)[0])+'|'+fkWho(d),now=Date.now();if(key==FKD.k&&now-FKD.t<20000)return;FKD={k:key,t:now}}
   pulse();try{navigator.vibrate&&navigator.vibrate([260,110,260,110,520])}catch(e){}
-  const b=g$('funkb'),lab=(FK[d.k]||FK.help)[0],who=[d.n,d.r||d.t].filter(Boolean).join(' · ')+(d.g?' — '+d.g:'');
-  b.innerHTML='<div class=t><b>'+esc(lab)+'</b><span>'+esc(who)+'</span></div><button data-a=funkok>OK</button>';
+  const b=g$('funkb'),lab=(FK[d.k]||FK.help)[0],who=fkWho(d);FKB=d;
+  b.innerHTML='<div class=t><b>'+esc(lab)+'</b><span>'+esc(who)+'</span></div><button data-a=funkok>Quittieren</button>';
   b.classList.add('on');clearTimeout(funkT);funkT=setTimeout(()=>b.classList.remove('on'),10000);
-  if(sbOn()){sbInit();FKP.push({lab,who});sbAl();sbTick()}
+  if(sbOn()){sbInit();FKP.push({lab,who,d});sbAl();sbTick()}
   if(document.visibilityState!='visible')notify('Funk: '+lab,who,{silent:true,tag:'funk',renotify:true});
 }
 
@@ -3008,8 +3050,10 @@ function funkSend(k,why){
   const g=String(why||'').replace(/\s+/g,' ').trim().slice(0,140),gi=g$('fkr');if(gi)gi.value='';
   const e=EV.find(x=>x.date==today());
   try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}
-  addDoc(collection(db,'calls'),{k,u:U.uid,n:myN(),r:e?(e.room||e.place||''):'',t:e?e.title:'',g,at:serverTimestamp()}).catch(x=>{if(A)fail(x)});
-  ntfy('Funk: '+FK[k][0],[myN(),e?(e.room||e.place||e.title):''].filter(Boolean).join(' · ')+(g?' — '+g:''),k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
+  const wi=g$('fkw'),w=String(wi?wi.value:(lsGet('tkfkw')||'')).trim().slice(0,60),cd={n:myN(),w,r:e?(e.room||e.place||''):'',t:e?e.title:'',dv:fkDev(),g};
+  addDoc(collection(db,'calls'),{k,u:U.uid,...cd,at:serverTimestamp()}).catch(x=>{if(A)fail(x)});
+  ntfy('Funk: '+FK[k][0],fkWho({...cd,r:cd.r||cd.t}),k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
+  if(!A){FKS.at=Date.now();FKS.acks=[];fkWait()}
   CALLS.forEach(c=>{const ms=c.at&&c.at.toMillis?c.at.toMillis():0;if(ms&&Date.now()-ms>36e5)deleteDoc(doc(db,'calls',c.id)).catch(()=>{})});
   if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');else if(!A)flash('Hilfe gesendet – die Admins wurden benachrichtigt');
   funkRedraw();setTimeout(funkRedraw,2600);
@@ -3018,9 +3062,11 @@ function funkRedraw(){funkDraw();if(view=='more'&&sub=='funk')render()}
 function funkPanel(){
   const f=t=>t&&t.toDate?t.toDate().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
   const sent=Date.now()-funkLast<2500;
-  if(!A)return '<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button><p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen und, wenn du willst, deinem Grund.</p>';
-  const log=CALLS.slice(0,5).map(c=>'<div class=fl><span class=m>'+f(c.at)+'</span><b>'+esc((FK[c.k]||FK.help)[0])+'</b><span class=m>'+esc([c.n,c.r].filter(Boolean).join(' · ')+(c.g?' — '+c.g:''))+'</span></div>').join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
-  return '<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
+  const loc='<input id=fkw type=text maxlength=60 placeholder="Wo bist du? z. B. Bühne links, Regie" autocomplete=off aria-label="Standort" value="'+esc(lsGet('tkfkw')||'')+'" style="width:100%;margin:0 0 10px">';
+  const st=!A&&FKS.at?'<div style="margin:10px 0 0">'+(FKS.acks.length?'<span class="stt ok">✓ quittiert von '+esc(FKS.acks.join(', '))+'</span>':'<span class="stt warn">Gesendet · wartet auf Quittung</span>')+'</div>':'';
+  if(!A)return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'+st+'<p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen und, wenn du willst, deinem Grund.</p>';
+  const log=CALLS.filter(c=>c.k!='ack').slice(0,6).map(c=>{const ak=fkAcks(c.id),ms=c.at&&c.at.toMillis?c.at.toMillis():Date.now(),mine=c.u===U.uid,me=ak.some(a=>a.u==U.uid),old=Date.now()-ms>12e4,chip=ak.length?'<span class="stt ok">✓ '+esc(ak.map(a=>a.n).join(', '))+'</span>':'<span class="stt '+(old?'bad':'warn')+'">'+(old?'nicht quittiert':'offen')+'</span>',btn=!mine&&!me&&!old?'<button class=p data-a=fkack data-id="'+esc(c.id)+'">Quittieren</button>':'';return '<div class=fl><span class=m>'+f(c.at)+'</span><div><b>'+esc((FK[c.k]||FK.help)[0])+'</b> <span class=m>'+esc(fkWho(c))+'</span><div style="margin-top:4px">'+chip+'</div></div>'+btn+'</div>'}).join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
+  return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
    +'<div class=fk-row>'+['sound','light','stop'].map(k=>'<button data-a=fk data-k='+k+'>'+FK[k][0]+'</button>').join('')+'</div>'
    +'<label class=fk-sw><input type=checkbox data-a=funkrx '+(funkRx?'checked':'')+'> Funk auf diesem Gerät empfangen</label>'
    +'<div class=fk-log><h4>Zuletzt</h4>'+log+'</div><button class=lnk data-a=funktest>Roten Puls testen</button>';
@@ -3166,11 +3212,12 @@ document.addEventListener('click',async ev=>{
     else if(a=='fk')funkSend(k,(g$('fkr')||{}).value)
     else if(a=='funkrx'){funkRx=t.checked;lsSet('tkfunk',funkRx?'':'0')}
     else if(a=='tmok'){tmAck(k)}
-    else if(a=='funkok'){g$('funkb').classList.remove('on')}
+    else if(a=='funkok'){funkAck(FKB);g$('funkb').classList.remove('on')}
+    else if(a=='fkack'){funkAck(CALLS.find(c=>c.id==t.dataset.id))}
     else if(a=='sbgo')sbGo(t.dataset.k);
     else if(a=='sbc')sbCtl(t.dataset.k);
     else if(a=='promox')promoClose();
-    else if(a=='sbok'){FKP.shift();g$('funkb').classList.remove('on');if(!FKP.length){const b=g$('sbar');b&&b.classList.remove('al');sbRP=false;clearTimeout(sbPT)}sbTick()}
+    else if(a=='sbok'){try{funkAck(FKP[0]&&FKP[0].d)}catch(_){}FKP.shift();g$('funkb').classList.remove('on');if(!FKP.length){const b=g$('sbar');b&&b.classList.remove('al');sbRP=false;clearTimeout(sbPT)}sbTick()}
     else if(a=='funktest'){pulse();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
     else if(a=='docadd'){g$('docfile').click()}
     else if(a=='doccat'){DCAT=k;lsSet('tkdcat',k);DMENU='';render()}
@@ -3299,11 +3346,13 @@ var STV=['ch','sc'].indexOf(lsGet('tkstv'))>=0?lsGet('tkstv'):'board';SHW.id=lsG
 var CHE=null;
 function chsAll(){try{return JSON.parse(lsGet('tkchs')||'{}')||{}}catch(_){return{}}}
 function chKey(){return String(CHE!=null?CHE:scGet().cur)}
-function chGet(){var m=chsAll(),k=chKey(),o=m[k];if(!o){var i=+k;while(--i>=0&&!m[i]);if(i>=0)o=m[i];else{try{o=JSON.parse(lsGet('tkch')||'{}')}catch(_){o={}}}}return{l:(o&&o.l)||[],s:(o&&o.s)||[]}}
+function chGet(kk){var m=chsAll(),k=kk==null?chKey():String(kk),o=m[k];if(!o){var i=+k;while(--i>=0&&!m[i]);if(i>=0)o=m[i];else{try{o=JSON.parse(lsGet('tkch')||'{}')}catch(_){o={}}}}return{l:(o&&o.l)||[],s:(o&&o.s)||[]}}
 function chPut(o){var m=chsAll();m[chKey()]=o;lsSet('tkchs',JSON.stringify(m))}
-function chCard(g,t,sub){var o=chGet()[g],n=0,r='';for(var i=0;i<16;i++){var v=o[i]||'';if(v)n++;r+='<button class="chr'+(v?' on':'')+'" data-x=chn data-g='+g+' data-k='+i+'><b>'+(i+1)+'</b><span>'+(v?esc(v):'frei')+'</span></button>'}
+var CHP=null;
+function chDiff(){var d={n:0,m:0,o:0};if(!CHP)return d;var c=chGet();['l','s'].forEach(function(g){for(var i=0;i<16;i++){var v=c[g][i]||'',p=CHP[g][i]||'';if(v&&!p)d.n++;else if(!v&&p)d.o++;else if(v&&p&&v!=p)d.m++}});return d}
+function chCard(g,t,sub){var o=chGet()[g],n=0,r='';for(var i=0;i<16;i++){var v=o[i]||'',pv=CHP?(CHP[g][i]||''):'',cl=v?' on':'',tg='';if(v)n++;if(CHP){if(v&&!pv){cl+=' new';tg='<em class=cht>neu</em>'}else if(!v&&pv){cl+=' off';tg='<em class=cht>aus · war '+esc(pv)+'</em>'}else if(v&&pv&&v!=pv){cl+=' mod';tg='<em class=cht>war '+esc(pv)+'</em>'}}r+='<button class="chr'+cl+'" data-x=chn data-g='+g+' data-k='+i+'><b>'+(i+1)+'</b><span>'+(v?esc(v):'frei')+'</span>'+tg+'</button>'}
  return '<div class=card><div class=chh><div><b>'+t+'</b><div class=m style="font-size:13px">'+sub+'</div></div><span class=stc>'+n+'/16</span></div><div class=chl>'+r+'</div><button class="x chclr" data-x=chclr data-g='+g+'>Tabelle leeren</button></div>'}
-function chView(){var S=sceneRows(),k=+chKey(),sel=S.length?'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+'</div>':'';return sel+'<div class=chg>'+chCard('l','Qu-5 · Lokal','XLR-Eingänge am Pult')+chCard('s','Stagebox · S-Link','16 Kanäle über dSnake/S-Link')+'</div><div class=card style="margin-top:12px"><button data-x=chshare>📤 Kanalliste teilen / kopieren</button></div>'}
+function chView(){var S=sceneRows(),k=+chKey();CHP=S.length&&k>0?chGet(k-1):null;var df=chDiff(),dh=CHP?'<div class=chdf><span class="stt ok">'+df.n+' neu</span><span class="stt warn">'+df.m+' geändert</span><span class="stt bad">'+df.o+' aus</span><span class=m style="align-self:center">gegenüber Szene '+k+'</span></div>':'',sel=!S.length?emp('🎚️','Zuerst Szenen anlegen','Die Kanalliste gilt pro Szene. Lege Szenen an, dann siehst du hier, was sich von Szene zu Szene ändert.','<button class=p data-x=svt data-k=sc>Zu den Szenen</button>'):S.length?'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+dh+'</div>':'';return sel+'<div class=chg>'+chCard('l','Qu-5 · Lokal','XLR-Eingänge am Pult')+chCard('s','Stagebox · S-Link','16 Kanäle über dSnake/S-Link')+'</div><div class=card style="margin-top:12px"><button data-x=chshare>📤 Kanalliste teilen / kopieren</button></div>'}
 function chText(){var o=chGet(),L=[];[['l','LOKAL (Qu-5)'],['s','S-LINK (Stagebox)']].forEach(function(x){L.push(x[1]);o[x[0]].forEach(function(v,i){if(v)L.push((i+1)+': '+v)});L.push('')});return L.join('\n')}
 function showTab(){return pgh('Show')+'<div class=sbtabs>'+[['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ch'?chView():STV=='sc'?scView():showBoard())}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
@@ -3368,15 +3417,17 @@ function sceneDraw(){
 }
 function scRaw(){return lines(scGet().t).map(l=>{const p=l.split('|').map(x=>x.trim());return[p[0]||'',p[1]||'',p[2]||'',p[3]||'']})}
 function scSave(R,cur){scPut({t:R.map((r,i)=>[r[0]||('Szene '+(i+1)),r[1],r[2],r[3]].join(' | ').replace(/(\s*\|\s*)+$/,'')).join('\n'),cur:Math.max(0,Math.min(cur,R.length-1))});shSaveSoon()}
+const emp=(ic,t,d,b)=>'<div class="card emp"><i>'+ic+'</i><b>'+t+'</b><p>'+d+'</p>'+(b||'')+'</div>';
 function scTable(){const R=scRaw(),F=[['Name',0],['Ton (Qu-Nr.)',1],['Licht',2],['Notiz',3]];
+  if(!R.length)return emp('🎬','Noch keine Szenen','Szenen steuern Ton- und Licht-Wechsel deiner Show und die Kanalbelegung pro Szene.','<button class=p data-x=scx data-o=add>Erste Szene anlegen</button>');
   return '<div class=sctb>'+(R.length?'<div class="scr scrh"><span>#</span>'+F.map(f=>'<span>'+f[0]+'</span>').join('')+'<span></span></div>':'')
    +R.map((r,i)=>'<div class=scr><b>'+(i+1)+'</b>'+F.map(f=>'<input class=scf data-f='+f[1]+' maxlength=120 aria-label="'+f[0]+'" placeholder="'+f[0]+'" value="'+esc(r[f[1]])+'">').join('')
-     +'<span class=scb><button data-x=scx data-o=up data-i='+i+(i?'':' disabled')+' aria-label="Nach oben">↑</button><button data-x=scx data-o=dn data-i='+i+(i<R.length-1?'':' disabled')+' aria-label="Nach unten">↓</button><button class=x data-x=scx data-o=del data-i='+i+' aria-label="Löschen">✕</button></span></div>').join('')
+     +'<span class=scb><span class=scg role=button aria-label="Zum Verschieben ziehen">⠿</span><button class=x data-x=scx data-o=del data-i='+i+' aria-label="Löschen">✕</button></span></div>').join('')
    +'</div><button class=p data-x=scx data-o=add>+ Szene hinzufügen</button>'}
 function scView(){
   const ev=SE().filter(e=>e.date>=today()).slice(0,30);
   return '<div class=card><b>Szenen dieser Show</b><p class=m style="margin:6px 0 10px">Eine Szene pro Zeile: Name, Ton-Szene (Qu-Nr.), Licht-Szene und Notiz. Zum Bearbeiten einfach ins Feld tippen. Szenen gehören zur Show und brauchen keinen Termin. Sie werden automatisch mit der Show gespeichert, exportiert und importiert.</p>'+scTable()+'<label class=m style="display:block;margin:14px 0 6px">Termin (optional)</label><select id=scev><option value="">Keinem Termin zugeordnet</option>'+ev.map(e=>`<option value="${esc(e.id)}"${SHW.id==e.id?' selected':''}>${esc(e.title)} · ${esc(e.date)}</option>`).join('')+'</select></div>'
-   +(sceneRows().length?'<div class=card id=scrun>'+scRunHtml()+'</div>':'<div class="card m">Noch keine Szenen eingetragen.</div>')+'<div class=card><b>Wiedergabe-Verlauf</b><div class=stack style="margin:8px 0"><button data-n=hcopy>Kopieren / Teilen</button><button class=x data-n=hclr>Leeren</button></div><div id=schist>'+hiHtml()+'</div></div>';
+   +(sceneRows().length?'<div class=card id=scrun>'+scRunHtml()+'</div>':'')+'<div class=card><b>Wiedergabe-Verlauf</b><div class=stack style="margin:8px 0"><button data-n=hcopy>Kopieren / Teilen</button><button class=x data-n=hclr>Leeren</button></div><div id=schist>'+(hiHtml()||'<p class=m style="margin:4px 0 0">Noch nichts abgespielt. Sobald du in der Show Szenen weiterschaltest, erscheint hier der Verlauf.</p>')+'</div></div>';
 }
 async function midiInit(){if(MIDI.out||!navigator.requestMIDIAccess)return;try{const a=await navigator.requestMIDIAccess();MIDI.out=[...a.outputs.values()][0]||null;if(!MIDI.out)alert('Kein MIDI-Ausgang gefunden. Mischpult per USB anschließen.')}catch(e){alert('MIDI nicht verfügbar (nur Chrome/Edge am PC).')}}
 function midiScene(no){if(lsGet('tkmidi')!='1'||!MIDI.out)return;const ch=(+lsGet('tkmidich')||1)-1,n=no-1;MIDI.out.send([0xB0|ch,0,Math.floor(n/128)]);MIDI.out.send([0xC0|ch,n%128])}
@@ -3396,7 +3447,7 @@ function showsView(){
   const form=`<div class=card><b>${ed?'Show bearbeiten':'Neue Show'}</b><input type=text id=shn placeholder="Name, z. B. Sommerkonzert" maxlength=80 value="${esc(ed?ed.n:'')}"><textarea id=shs rows=8 placeholder="Eine Szene pro Zeile: Name | Ton-Szene | Licht-Szene | Notiz&#10;Intro | 1 | Preset 3 | Band kommt auf die Bühne">${esc(ed?ed.scenes:'')}</textarea><div class=stack><button class=p data-n=shsave>${ed?'Speichern':'Show anlegen'}</button>${ed?'<button data-n=shcancel>Abbrechen</button>':''}</div></div>`;
   return '<h3>Shows</h3><p class=m>Eine Show ist eine Liste von Szenen (wie Szenen am Qu-5). Du ordnest sie im Termin zu, exportierst sie als Datei und importierst sie auf anderen Geräten.</p>'+form
    +'<div class=card><b>Import / Export</b><div class=stack><button data-n=shimpb>Show importieren</button><button data-n=shexall>Alle exportieren</button></div><input type=file id=shimp accept=".json,application/json" hidden></div>'
-   +(SHOWS.length?'<div class=cols>'+SHOWS.map(x=>`<div class=card><b>${esc(x.n)}</b><br><span class=m>${lines(x.scenes).length} Szenen · ${used(x.id)} Termin(e)</span><p class=m style="margin:8px 0">${lines(x.scenes).slice(0,4).map(l=>esc(l.split('|')[0].trim())).join(' · ')}${lines(x.scenes).length>4?' …':''}</p><div class=stack><button data-n=shedit data-id=${x.id}>Bearbeiten</button><button data-n=shdup data-id=${x.id}>Duplizieren</button><button data-n=shex data-id=${x.id}>Exportieren</button><button class=x data-n=shdel data-id=${x.id}>Löschen</button></div></div>`).join('')+'</div>':'<div class="card m">Noch keine Show angelegt.</div>');
+   +(SHOWS.length?'<div class=cols>'+SHOWS.map(x=>`<div class=card><b>${esc(x.n)}</b><br><span class=m>${lines(x.scenes).length} Szenen · ${used(x.id)} Termin(e)</span><p class=m style="margin:8px 0">${lines(x.scenes).slice(0,4).map(l=>esc(l.split('|')[0].trim())).join(' · ')}${lines(x.scenes).length>4?' …':''}</p><div class=stack><button data-n=shedit data-id=${x.id}>Bearbeiten</button><button data-n=shdup data-id=${x.id}>Duplizieren</button><button data-n=shex data-id=${x.id}>Exportieren</button><button class=x data-n=shdel data-id=${x.id}>Löschen</button></div></div>`).join('')+'</div>':emp('🎭','Noch keine Show','Lege oben deine erste Show an, oder importiere eine Show-Datei von einem anderen Gerät.'));
 }
 async function shExport(list,fn){
   const txt=JSON.stringify({technikkalender:'show',v:1,shows:list.map(x=>({n:x.n,scenes:x.scenes}))},null,2),f=new File([txt],fn,{type:'application/json'});
@@ -3425,6 +3476,15 @@ document.addEventListener('change',async e=>{
   t.value='';
 });
 
+document.addEventListener('input',e=>{if(e.target.id=='fkw')lsSet('tkfkw',e.target.value)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id!='ssr')return;SSQ=t.value;const q=SSQ.trim().toLowerCase(),nv=document.querySelector('.snav');if(!nv)return;let any=false;nv.querySelectorAll('.slist').forEach(l=>{let n=0;l.querySelectorAll('.srow').forEach(r=>{const ok=!q||r.textContent.toLowerCase().includes(q);r.style.display=ok?'':'none';if(ok)n++});l.style.display=n?'':'none';const h=l.previousElementSibling;if(h&&h.classList.contains('sh'))h.style.display=n?'':'none';if(n)any=true});let m=nv.querySelector('.ssn');if(!any){if(!m){m=document.createElement('p');m.className='m ssn';m.style.padding='8px 6px';m.textContent='Nichts gefunden.';nv.appendChild(m)}}else if(m)m.remove()});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||!t.classList||!t.classList.contains('scf'))return;e.preventDefault();const rows=[...document.querySelectorAll('.scr:not(.scrh)')],r=t.closest('.scr'),i=rows.indexOf(r),f=t.dataset.f;
+  if(i<rows.length-1){rows[i+1].querySelector('.scf[data-f="'+f+'"]').focus();return}
+  const R=scRaw();R.push(['Neue Szene '+(R.length+1),'','','']);scSave(R,scGet().cur);t.blur();render();setTimeout(()=>{const a=document.querySelectorAll('.scr:not(.scrh)'),l=a[a.length-1];if(l){const x=l.querySelector('.scf');x.focus();x.select()}},60)});
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.scg');if(!h)return;e.preventDefault();const row=h.closest('.scr'),rows=[...document.querySelectorAll('.scr:not(.scrh)')],from=rows.indexOf(row);let to=from;row.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>{let k=rows.findIndex(r=>{const b=r.getBoundingClientRect();return ev.clientY<b.top+b.height/2});if(k<0)k=rows.length-1;to=k;rows.forEach((r,i)=>r.classList.toggle('over',i==to&&to!=from))};
+  const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);row.classList.remove('drag');rows.forEach(r=>r.classList.remove('over'));if(to!=from){const R=scRaw(),x=R.splice(from,1)[0];R.splice(to,0,x);let c=scGet().cur;if(c==from)c=to;else if(from<c&&to>=c)c--;else if(from>c&&to<=c)c++;scSave(R,c);render()}};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)},{passive:false});
 document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('scf')){const R=[...document.querySelectorAll('.scr:not(.scrh)')].map(r=>[...r.querySelectorAll('.scf')].map(x=>x.value.replace(/\|/g,'/').trim()));scSave(R,scGet().cur)}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x=scx]');if(!b||b.disabled)return;const R=scRaw(),i=+b.dataset.i,o=b.dataset.o;let c=scGet().cur;
   if(o=='add')R.push(['Neue Szene '+(R.length+1),'','','']);
@@ -3764,7 +3824,7 @@ function spPlDraw(){
 function spResDraw(){
   const el=g$('spres');if(!el)return;
   const pc=SPPL&&SPPL.cur;
-  el.innerHTML=SPres.length||pc?'<div class=sph><h4>'+(pc?esc(pc.name)+' · '+SPres.length+(pc.total>SPres.length?' von '+pc.total:'')+' Titel':'Suchergebnisse')+'</h4>'+(pc?'<button data-a=sppl>‹ Playlists</button>':'')+'<button class=x data-a=spsc aria-label="Schließen">✕ Schließen</button></div>'+SPres.map(t=>'<div class=spr><div class=spm><b>'+esc(t.name)+'</b><small>'+esc((t.artists||[]).map(a=>a.name).join(', '))+'</small></div><div class=bb><button class=p data-a=spplay data-u="'+esc(t.uri)+'" aria-label="Jetzt abspielen">'+PI.play+'</button><button data-a=spadd data-f=1 data-u="'+esc(t.uri)+'">⤒ Nächster</button><button data-a=spadd data-u="'+esc(t.uri)+'">＋ Ende</button></div></div>').join(''):'';
+  el.innerHTML=SPres.length||pc?'<div class=sph><h4>'+(pc?esc(pc.name)+' · '+SPres.length+(pc.total>SPres.length?' von '+pc.total:'')+' Titel':'Suchergebnisse')+'</h4>'+(pc?'<button data-a=sppl>‹ Playlists</button><button data-a=sppq>＋ Alle einreihen</button>':'')+'<button class=x data-a=spsc aria-label="Schließen">✕ Schließen</button></div>'+SPres.map(t=>'<div class=spr><div class=spm><b>'+esc(t.name)+'</b><small>'+esc((t.artists||[]).map(a=>a.name).join(', '))+'</small></div><div class=bb><button class=p data-a=spplay data-u="'+esc(t.uri)+'" aria-label="Jetzt abspielen">'+PI.play+'</button><button data-a=spadd data-f=1 data-u="'+esc(t.uri)+'">⤒ Nächster</button><button data-a=spadd data-u="'+esc(t.uri)+'">＋ Ende</button></div></div>').join(''):'';
 }
 // Ziehen zum Umsortieren
 document.addEventListener('pointerdown',e=>{
@@ -3834,6 +3894,7 @@ document.addEventListener('click',async ev=>{
     else if(a=='spdevs'){await spDevices();render()}
     else if(a=='spopen'){let hid=false;const f=()=>{if(document.hidden)hid=true};document.addEventListener('visibilitychange',f,{once:true});location.href='spotify:';setTimeout(()=>{document.removeEventListener('visibilitychange',f);if(!hid&&!document.hidden)window.open('https://open.spotify.com/','_blank')},1200)}
     else if(a=='sppl')spPlOpen();
+    else if(a=='sppq'){SPres.forEach(x=>spqIns({u:x.uri,n:x.name,a:(x.artists||[]).map(q=>q.name).join(', '),d:x.duration_ms||0},false));flash(SPres.length+' Titel eingereiht')}
     else if(a=='sppo')spPlItems(t.dataset.id);
     else if(a=='spsr'){SPPL=null;const q=((g$('spsr')||{}).value||'').trim();if(!q)return;const r=await spApi('GET','/search?type=track&limit=6&q='+encodeURIComponent(q));if(r.ok&&r.data){SPres=(r.data.tracks&&r.data.tracks.items)||[];spResDraw();if(!SPres.length)spNote('Nichts gefunden.')}else spNote(spErr(r))}
     else if(a=='spadd'){const x=SPres.find(z=>z.uri==t.dataset.u);if(x){const f=t.dataset.f=='1';spqIns({u:x.uri,n:x.name,a:(x.artists||[]).map(q=>q.name).join(', '),d:x.duration_ms||0},f);flash(f?'Als Nächstes eingereiht':'Ans Ende gestellt')}}
