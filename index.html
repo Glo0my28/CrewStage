@@ -339,6 +339,14 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .rmd{border-left:4px solid var(--a2)}
 .cue{display:block;width:100%;text-align:left;margin-top:8px;padding:14px;font-size:18px;border-radius:16px}.cue.on{opacity:.4;text-decoration:line-through}.cue.nx{border:2px solid var(--a2);background:rgba(255,138,61,.18)}
 img.plan{width:100%;border-radius:14px;margin:6px 0;cursor:zoom-in;display:block}
+
+/* ===== Demo-Modus ===== */
+.dmb{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 8px 6px 14px;border-radius:99px;background:linear-gradient(135deg,color-mix(in srgb,var(--a2) 88%,#fff),var(--a2));color:#1b1000;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 24px rgba(255,138,61,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.dml{font:700 14px var(--h);white-space:nowrap}
+.dmb .seg{margin:0 0 0 auto;padding:3px;background:rgba(255,255,255,.55);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dmb .seg button{padding:6px 12px;font-size:13px;color:#4a3000}.dmb .seg button.on{background:#1b1000;color:#fff;box-shadow:none}
+.dmx{padding:7px 12px;font-size:13px;border-radius:99px;background:rgba(255,255,255,.55);color:#1b1000;box-shadow:none}
+.demob{width:100%;border-style:dashed}
 /* ===== Tutorial ===== */
 #tut{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));background:rgba(10,10,24,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #tut[hidden]{display:none}
@@ -679,7 +687,37 @@ if(cfg.apiKey.startsWith("DEIN"))throw new Error("Firebase-Daten fehlen: trage s
 const V="https://www.gstatic.com/firebasejs/10.12.2/";
 let M;try{M=await Promise.all(["app","auth","firestore","messaging"].map(n=>import(V+"firebase-"+n+".js")))}
 catch(e){throw new Error("Firebase konnte nicht geladen werden. Öffne die Seite über https (GitHub Pages), nicht als Datei. "+e.message)}
-const {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInAnonymously,updateProfile,getFirestore,initializeFirestore,collection,doc,getDoc,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,Bytes,query,where,orderBy,limit,persistentLocalCache,persistentMultipleTabManager,serverTimestamp,getMessaging,getToken,onMessage,isSupported}=Object.assign({},...M);
+const {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInAnonymously,updateProfile,getFirestore,initializeFirestore,collection:_collection,doc:_doc,getDoc:_getDoc,onSnapshot:_onSnapshot,addDoc:_addDoc,setDoc:_setDoc,updateDoc:_updateDoc,deleteDoc:_deleteDoc,writeBatch:_writeBatch,Bytes,query:_query,where:_where,orderBy:_orderBy,limit:_limit,persistentLocalCache,persistentMultipleTabManager,serverTimestamp,getMessaging,getToken,onMessage,isSupported}=Object.assign({},...M);
+
+// ===== Demo-Modus: Beispieldaten, nichts wird gelesen oder gespeichert =====
+let DEMO='',DREAL=null,DB_={};
+const dmNo=()=>{try{flash('🎭 Demo: Änderungen werden nicht gespeichert')}catch(_){}};
+const collection=(d,...p)=>DEMO?{__d:1,k:'c',path:p.join('/'),w:[],o:null,l:0}:_collection(d,...p);
+const doc=(d,...p)=>DEMO?(d&&d.__d?{__d:1,k:'d',path:d.path+'/demo',id:'demo'}:{__d:1,k:'d',path:p.join('/'),id:p[p.length-1]}):_doc(d,...p);
+const where=(f,op,v)=>DEMO?{w:[f,op,v]}:_where(f,op,v);
+const orderBy=(f,dir)=>DEMO?{o:[f,dir]}:_orderBy(f,dir);
+const limit=n=>DEMO?{l:n}:_limit(n);
+const query=(c,...cs)=>DEMO?{...c,w:[...c.w,...cs.filter(x=>x&&x.w).map(x=>x.w)],o:(cs.find(x=>x&&x.o)||{}).o||c.o,l:(cs.find(x=>x&&x.l)||{}).l||c.l}:_query(c,...cs);
+const dmSv=v=>v&&v.seconds!=null?v.seconds:v;
+const dmRows=r=>{let a=(DB_[r.path]||[]).slice();(r.w||[]).forEach(([f,op,v])=>{a=a.filter(x=>{const y=x[f];return op=='=='?y===v:op=='array-contains'?Array.isArray(y)&&y.includes(v):true})});
+  if(r.o){const[f,dir]=r.o;a.sort((x,y)=>{const p=dmSv(x[f]),q=dmSv(y[f]);return(p<q?-1:p>q?1:0)*(dir=='desc'?-1:1)})}
+  if(r.l)a=a.slice(0,r.l);return a};
+const dmDoc=x=>({id:x.id,exists:()=>true,data:()=>{const o={...x};delete o.id;return o},metadata:{hasPendingWrites:false}});
+const dmOne=r=>{const i=r.path.lastIndexOf('/'),x=(DB_[r.path.slice(0,i)]||[]).find(y=>y.id==r.path.slice(i+1));return x?dmDoc(x):{id:r.id,exists:()=>false,data:()=>undefined}};
+const getDoc=r=>DEMO&&r&&r.__d?Promise.resolve(dmOne(r)):_getDoc(r);
+const onSnapshot=(r,ok,bad)=>{
+  if(!(DEMO&&r&&r.__d))return _onSnapshot(r,ok,bad);
+  let on=true;
+  setTimeout(()=>{if(!on||!DEMO)return;
+    if(r.k=='d')ok(dmOne(r));
+    else{const rows=dmRows(r);ok({docs:rows.map(dmDoc),size:rows.length,empty:!rows.length,docChanges:()=>[]})}},0);
+  return()=>{on=false};
+};
+const addDoc=(...a)=>DEMO?(dmNo(),Promise.resolve({id:'demo'})):_addDoc(...a);
+const setDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):_setDoc(...a);
+const updateDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):_updateDoc(...a);
+const deleteDoc=(...a)=>DEMO?(dmNo(),Promise.resolve()):_deleteDoc(...a);
+const writeBatch=d=>{if(!DEMO)return _writeBatch(d);const b={set:()=>b,update:()=>b,delete:()=>b,commit:()=>(dmNo(),Promise.resolve())};return b};
 
 const app=initializeApp(cfg),auth=getAuth(app);
 let PERSIST=false,db;
@@ -696,7 +734,7 @@ let sub='',selq='',qSel=new Set(),MEM=[],ATT={},memU=null,attU=null,CN='',SIG=ne
 let secU=null,dmU=null,VT=[],DM=[],vShow=new Set(),vSel='',vTo=new Set();
 let mdU=null,mfU=null,SMD=[],SFD=[];
 const myN=()=>(CN||(U&&(U.displayName||U.email))||'Gast');
-const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{if(DEMO&&k=='tkms')return;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const isLive=()=>A&&mode=='live';
@@ -715,10 +753,10 @@ function startData(){
   if(A)secU=onSnapshot(collection(db,'secrets'),sn=>{SHW2=sn.docs.filter(d=>d.id.startsWith('show_')).map(d=>({id:d.id.slice(5),...d.data()}));VT=sn.docs.filter(d=>!d.id.startsWith('show_')).map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));render()},()=>{});
   if(A){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(A)plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
-  if(A&&U&&!U.isAnonymous)remStart();xStart();callStart();ntfyListen();
+  if(A&&U&&!U.isAnonymous&&!DEMO)remStart();xStart();callStart();ntfyListen();
   if(A)pwU=onSnapshot(doc(db,'config','access'),sn=>{PWC=sn.exists()?String(sn.data().pw||''):'';render()},()=>{});
   if(A){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>({id:d.id,n:d.data().n||''})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
-  if('Notification' in window&&Notification.permission=='granted')pushOn(true);
+  if(!DEMO&&'Notification' in window&&Notification.permission=='granted')pushOn(true);
 }
 function grant(){if(acc)return;acc=true;err='';lsSet('tkok_'+U.uid,'1');startData();render()}
 async function access(manual){
@@ -731,12 +769,13 @@ async function access(manual){
   try{if(!CN&&!U.isAnonymous){try{const m=await getDoc(doc(db,'members',U.uid)),en=m.exists()?String(m.data().n||''):'';if(en&&en!==(U.displayName||U.email||'')){CN=en;lsSet('tkn_'+U.uid,en)}}catch(_){}}await setDoc(doc(db,'members',U.uid),{pw,n:myN()});trying=false;pwErr='';grant()}
   catch(x){trying=false;pwErr=x.code=='permission-denied'?(manual?'Falsches Passwort.':'Das Passwort stimmt nicht (mehr). Bitte neu eingeben.'):'Fehler: '+x.message;render()}
 }
-onAuthStateChanged(auth,u=>{U=u;CN=u?lsGet('tkn_'+u.uid):'';SIG=new Set();SIGok=false;A=false;if(adU)adU();adU=null;stopData();pwErr='';trying=false;rdy=!u||!u.email;
+const authCh=u=>{U=u;CN=u?lsGet('tkn_'+u.uid):'';SIG=new Set();SIGok=false;A=false;if(adU)adU();adU=null;stopData();pwErr='';trying=false;rdy=!u||!u.email;
   if(u){
-    if(u.email)adU=onSnapshot(doc(db,'admins',u.email.toLowerCase()),sn=>{A=sn.exists();rdy=true;render();access();plRefresh()},()=>{rdy=true;access()});
+    if(u.email)adU=onSnapshot(doc(db,'admins',u.email.toLowerCase()),sn=>{if(DEMO)return;A=sn.exists();rdy=true;render();access();plRefresh()},()=>{if(DEMO)return;rdy=true;access()});
     else access();
   }
-  render();calSync()});
+  render();calSync()};
+onAuthStateChanged(auth,u=>{if(!DEMO)authCh(u)});
 
 const today=()=>iso(new Date());
 const dd=k=>Math.round((new Date(k+'T12:00')-new Date(today()+'T12:00'))/864e5);
@@ -976,15 +1015,15 @@ function _render(){
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
-  if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>CrewStage</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
+  if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>CrewStage</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button><div class=or>kein Passwort?</div><button class=demob data-a=demo>🎭 Demo ausprobieren</button><p class=m style="font-size:13px;margin:8px 0 0">Beispieltermine ansehen, nichts wird gespeichert.</p>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
-  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
+  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button class=demob data-a=demo>🎭 Demo ausprobieren</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
   const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],...(isLive()&&innerWidth>=720?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
-  a.innerHTML=(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();fkChips();
+  a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();fkChips();
    if(view=='search'&&!open&&!edit){const q=$('#sq');if(q&&!SQ&&document.activeElement!==q)q.focus()}
 }
 function closeSubs(){unsub.forEach(f=>f());unsub=[];SU=[];QU=[];selq=''}
@@ -1035,6 +1074,7 @@ async function notify(t,b,o){
 const PUSHST={sw:'',vapid:'',tok:'',save:''};
 const vapidKey=()=>VAPID||lsGet('tkvapid');
 async function pushOn(silent){
+  if(DEMO){if(!silent)dmNo();return}
   if(!('Notification' in window)){if(!silent)alert('Dieser Browser kann keine Benachrichtigungen. iPhone/iPad: In Safari über Teilen → „Zum Home-Bildschirm“ hinzufügen und die App von dort öffnen.');return}
   if(Notification.permission=='denied'){if(!silent)alert('Benachrichtigungen sind blockiert. Bitte in den Settings (iOS: Settings → Mitteilungen → CrewStage) wieder erlauben.');render();return}
   if(Notification.permission!='granted'){
@@ -1121,7 +1161,7 @@ function gbody(e){
 }
 const gcall=(m,u,b)=>fetch(u,{method:m,headers:{Authorization:'Bearer '+GT,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
 async function calSync(){
-  if(calBusy||!evLoaded||!calOn())return;
+  if(DEMO||calBusy||!evLoaded||!calOn())return;
   if(!calOk()){calMsg='Verbindung abgelaufen, bitte neu verbinden.';render();return}
   calBusy=true;
   try{
@@ -1466,7 +1506,7 @@ function remState(){
 }
 function remPub(){
   clearTimeout(remPubT);remPubT=0;
-  if(!IPAD||!remOK()||!remU)return;
+  if(DEMO||!IPAD||!remOK()||!remU)return;
   setDoc(remRef(),{st:remState()},{merge:true}).catch(()=>{});
 }
 function pubSoon(){if(!IPAD||!remU||remPubT)return;remPubT=setTimeout(remPub,350)}
@@ -1502,7 +1542,7 @@ if(IPAD){
 }
 // Handy = Fernbedienung
 function remSend(o){
-  if(!remOK())return;
+  if(DEMO||!remOK())return;
   setDoc(remRef(),{cmd:{...o,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:serverTimestamp()}},{mergeFields:['cmd']}).catch(remNet);
 }
 function remPos(){if(!RS)return 0;let p=RS.pos||0;if(remOnline()&&RS.pl)p+=(Date.now()-RS.rx)/1000;return RS.dur?Math.min(p,RS.dur):p}
@@ -2030,7 +2070,11 @@ document.addEventListener('click',async ev=>{
   const t=ev.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,e=EV.find(x=>x.id==open),i=+t.dataset.i;
   if(t.tagName=='A')ev.preventDefault();
-  if(a=='guest'){const nm=($('#gn')&&$('#gn').value||'').trim();if(nm.length<2)return alert('Bitte gib deinen Namen ein.');
+  if(DEMO&&(a=='calon'||a=='login'))return dmNo();
+  if(a=='demo')enterDemo(t.dataset.k=='guest'?'guest':'admin');
+  else if(a=='dmrole')setDemoRole(t.dataset.k);
+  else if(a=='dmexit')exitDemo();
+  else if(a=='guest'){const nm=($('#gn')&&$('#gn').value||'').trim();if(nm.length<2)return alert('Bitte gib deinen Namen ein.');
     const pw=($('#pw')&&$('#pw').value||'').trim();if(!pw)return alert('Bitte gib das Zugangspasswort ein.');lsSet('tkpw',pw);
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
   else if(a=='view'){let k=t.dataset.k;sub='';if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
@@ -2102,7 +2146,7 @@ document.addEventListener('click',async ev=>{
   else if(a=='plimp'){try{const d=parsePlan($('#plin').value),n={...PL};DK.forEach(k=>{if(d[k].length)n[k]=d[k]});PL=n;$('#plin').value='';await savePlan();alert('Stundenplan übernommen. Prüfe ihn im Raster.')}catch(x){alert(x.message)}}
   else if(a=='pw'){const v=($('#pw2')&&$('#pw2').value||'').trim();if(!v)return;lsSet('tkpw',v);pwErr='';await access(true)}
   else if(a=='pwset'){const v=($('#pwn')&&$('#pwn').value||'').trim();if(v.length<4)return alert('Das Passwort braucht mindestens 4 Zeichen.');if(!confirm('Passwort ändern? Alle außer Admins müssen dann das neue Passwort eingeben.'))return;try{await setDoc(doc(db,'config','access'),{pw:v});$('#pwn').value='';alert('Passwort geändert.')}catch(x){alert(x.message)}}
-  else if(a=='out'){try{AU.pause()}catch(e){}lsSet('tkpw','');closeSubs();open=edit=null;G=false;view='home';signOut(auth)}
+  else if(a=='out'){if(DEMO)return exitDemo();try{AU.pause()}catch(e){}lsSet('tkpw','');closeSubs();open=edit=null;G=false;view='home';signOut(auth)}
   else if(a=='prev'){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);render()}
   else if(a=='next'){mo=new Date(mo.getFullYear(),mo.getMonth()+1,1);render()}
   else if(a=='day'){sel=t.dataset.k;render()}
@@ -2310,6 +2354,7 @@ async function ntfySend(it){
   finally{clearTimeout(to)}
 }
 function ntfy(title,msg,prio,tags,to){
+  if(DEMO){dmNo();return}
   ntfyTopics(to).forEach(t=>NQ.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,title:String(title).slice(0,120),m:String(msg||'-').slice(0,400),p:prio||3,g:tags||[],at:Date.now(),n:0}));
   nqSave();nqFlush();
 }
@@ -2333,7 +2378,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='
 setInterval(()=>{if(NQ.length)nqFlush()},30000);
 nqFlush();
 async function ntfyTest(){
-  if(!U)return;
+  if(!U)return;if(DEMO)return dmNo();
   const r=await ntfySend({t:ntfyMe(),title:'Test',m:'ntfy funktioniert auf diesem Gerät ✅',p:3,g:['white_check_mark']});
   if(r=='ok')alert('Test an dein persönliches Thema gesendet.\n\nKommt nichts an: In der ntfy-App das Thema\n'+ntfyMe()+'\nabonnieren.');
   else alert('Senden fehlgeschlagen: '+r.replace(/^\w+:/,'')+'\nPrüfe die Internetverbindung.');
@@ -2659,6 +2704,107 @@ document.addEventListener('change',e=>{
   else if(t.id=='cvk')CV.kbps=+t.value||192;
 });
 
+// ---- Demo-Modus: Beispieldaten, Rollenwechsel, Beenden ----
+function demoData(adm){
+  const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+  const T=m=>{const t=Date.now()-m*6e4;return{seconds:Math.floor(t/1000),toDate:()=>new Date(t),toMillis:()=>t}};
+  const me=adm?'demo-admin':'demo-gast',meN=adm?'Alex Demo':'Jamie Gast';
+  const I=(l,k)=>l.map((n,i)=>({n,d:i<k}));
+  const P=(l,k)=>l.map((n,i)=>({n,p:i<k}));
+  const ev=[
+    {id:'demo-e1',title:'Schulversammlung in der Aula',date:D(0),s1:3,s2:4,arr:'08:45',arrn:'Aufbau & Soundcheck',place:'Aula',room:'Aula',
+      notes:'Begrüßung durch die Schulleitung, danach Auftritt der Schulband und Preisverleihung.\nZwei Headsets für die Moderation, die Band bringt ihr eigenes Schlagzeug mit.',
+      items:I(['2× Headset-Mikro (Moderation)','Funkstrecke Handmikro','Mischpult mit Stagebox','4× Monitorbox','Beamer + HDMI-Leitung','Kabelbrücken & Gaffa'],3),
+      pros:P(['Alex','Mira Becker','Tom Richter'],2),
+      tasks:[{t:'Ton / FOH',n:'Alex',d:false},{t:'Licht',n:'Mira Becker',d:true},{t:'Beamer & Folien',n:'Tom Richter',d:false}],
+      cues:'Einlass & Hintergrundmusik\nBegrüßung Schulleitung\nVideo: Jahresrückblick\nSchulband (3 Songs)\nPreisverleihung\nAbmoderation & Ausgangsmusik'},
+    {id:'demo-e2',title:'Theater-AG: Generalprobe',date:D(1),s1:7,s2:8,arr:'12:30',arrn:'Headsets verkabeln',place:'Theatersaal',room:'122',
+      notes:'Alle Szenenwechsel mit Licht durchspielen. Fünf Headsets für die Darsteller, Backup-Batterien bereitlegen.',
+      items:I(['5× Headset (geladen)','Ersatzbatterien','Lichtpult','4× LED-Scheinwerfer','Nebelmaschine'],1),
+      pros:P(['Mira Becker','Lena Hoffmann'],0),
+      tasks:[{t:'Licht',n:'Mira Becker',d:false},{t:'Headsets',n:'Jamie',d:false}],
+      cues:'Vorhang auf, Intro-Musik\nSzene 1: Marktplatz\nSzene 2: Sturm (Nebel + Donner)\nPause\nSzene 3: Finale\nVerbeugung & Applaus'},
+    {id:'demo-e3',title:'Elternabend mit Präsentation',date:D(2),s1:99,time:'18:30',arr:'17:45',arrn:'Beamer & Funkmikro',place:'Mensa',room:'Mensa',
+      notes:'Ca. 120 Personen. Präsentation kommt per USB-Stick von der Schulleitung.',
+      items:I(['Beamer','Leinwand','Funkmikro','Verlängerungskabel'],0),pros:P(['Tom Richter'],0),tasks:[],cues:''},
+    {id:'demo-e4',title:'Schulkonzert Frühling',date:D(4),s1:99,time:'19:00',arr:'15:30',arrn:'Bühnenaufbau',place:'Aula',room:'Aula',
+      notes:'Chor, Orchester und Bigband. Zwei Umbaupausen, dafür brauchen wir ein Stage-Team. Aufnahme des Konzerts für das Schularchiv.',
+      items:I(['Mischpult 32 Kanäle','12× Mikrofon-Set Orchester','Chor-Mikros (Hänger)','Aufnahme-Recorder','Moving Heads','Stative & Notenpulte'],0),
+      pros:P(['Alex','Mira Becker','Tom Richter','Ben Albrecht'],0),
+      tasks:[{t:'FOH Ton',n:'Alex',d:false},{t:'Aufnahme',n:'Ben Albrecht',d:false},{t:'Lichtshow',n:'Mira Becker',d:false}],
+      cues:'Einlass\nChor (4 Stücke)\nUmbau\nOrchester (3 Stücke)\nPause\nBigband\nZugabe & Verabschiedung'},
+    {id:'demo-e5',title:'Tag der offenen Tür',date:D(7),s1:1,s2:6,arr:'07:15',arrn:'Stände aufbauen',place:'Schulgebäude',room:'',
+      notes:'Technik-AG zeigt Mischpult und Lichtanlage zum Ausprobieren. Dauerschleife auf dem Beamer.',
+      items:I(['Mischpult Showcase','Lichtset','Beamer','Roll-up Banner'],0),pros:P(['Lena Hoffmann','Ben Albrecht'],0),tasks:[],cues:''},
+    {id:'demo-e6',title:'Abi-Zeugnisübergabe',date:D(12),s1:99,time:'17:00',arr:'14:30',arrn:'Aufbau & Probe',place:'Aula',room:'Aula',
+      notes:'Moderation mit Headset, Namen werden vom Pult eingeblendet. Fotografen bekommen einen Platz seitlich.',
+      items:I(['Headset','Handmikro','Beamer für Namen','Live-Stream Kamera'],0),pros:P(['Alex','Tom Richter'],0),tasks:[],cues:''},
+    {id:'demo-e7',title:'Sporthalle: Turnier-Beschallung',date:D(-3),s1:2,s2:5,arr:'',arrn:'',place:'Sporthalle',room:'',notes:'Zwei Lautsprecher und ein Funkmikro für die Moderation.',
+      items:I(['2× Aktivbox','Funkmikro','Mischpult klein'],3),pros:P(['Tom Richter','Mira Becker'],2),tasks:[],cues:''},
+    {id:'demo-e8',title:'Weihnachtsbasar',date:D(-8),s1:99,time:'15:00',arr:'13:30',arrn:'Aufbau',place:'Pausenhalle',room:'',notes:'Hintergrundmusik und Ansagen.',
+      items:I(['Aktivbox','Funkmikro'],2),pros:P(['Alex','Lena Hoffmann'],2),tasks:[],cues:''}
+  ];
+  const SG=(id,l)=>[id,l];
+  const names={'u-mira':'Mira Becker','u-tom':'Tom Richter','u-lena':'Lena Hoffmann','u-ben':'Ben Albrecht'};
+  const su=l=>l.map(u=>({id:u,n:names[u]||meN}));
+  const db={events:ev};
+  db['events/demo-e1/signups']=su(['u-mira','u-tom',me]);
+  db['events/demo-e2/signups']=su(['u-mira','u-lena'].concat(adm?[]:[me]));
+  db['events/demo-e3/signups']=su(['u-tom']);
+  db['events/demo-e4/signups']=su(['u-mira','u-tom','u-ben',me]);
+  db['events/demo-e5/signups']=su(['u-lena']);
+  db['events/demo-e1/questions']=[
+    {id:'q1',n:'Lena Hoffmann',uid:'u-lena',t:'Brauchen wir Ersatzbatterien für die Funkmikros?',a:'Ja, liegen im Technikschrank, Fach 2.',vis:'all',to:[],at:T(400)},
+    {id:'q2',n:'Tom Richter',uid:'u-tom',t:'Wer bringt den HDMI-Adapter für den Beamer mit?',vis:'all',to:[],at:T(120)}
+  ].concat(adm?[{id:'q3',n:'Ben Albrecht',uid:'u-ben',t:'Kann ich früher gehen? Habe um 11 Uhr einen Arzttermin.',vis:'admin',to:[],at:T(45)}]:[]);
+  db['events/demo-e4/questions']=[{id:'q4',n:'Mira Becker',uid:'u-mira',t:'Brauchen wir für die Bigband extra Monitore?',a:'Ja, vier Wedges auf der linken Seite.',vis:'all',to:[],at:T(900)}];
+  db.messages=[
+    {id:'m1',t:'Morgen Generalprobe: Bitte alle um 12:30 im Theatersaal. Headsets vorher laden!',n:'Alex Demo',at:T(90)},
+    {id:'m2',t:'Die neuen Funkstrecken sind da und liegen im Technikschrank.',n:'Mira Becker',at:T(60*26)},
+    {id:'m3',t:'Willkommen in der Technik-AG! Schaut euch zuerst die Termine der nächsten Woche an.',n:'Alex Demo',at:T(60*24*6)}
+  ];
+  db.dm=[{id:'dm1',t:'Kannst du am Donnerstag beim Aufbau helfen? Wir brauchen dich an der Bühne.',n:'Alex Demo',uid:'demo-admin',to:['demo-gast'],toN:['Jamie Gast'],adm:false,at:T(200)}].concat(adm?[{id:'dm2',t:'Bitte kurz den Zustand der Funkmikros prüfen.',n:'Alex Demo',uid:'demo-admin',to:['u-tom'],toN:['Tom Richter'],adm:false,at:T(60*5)}]:[]);
+  db.members=[{id:'u-mira',n:'Mira Becker'},{id:'u-tom',n:'Tom Richter'},{id:'u-lena',n:'Lena Hoffmann'},{id:'u-ben',n:'Ben Albrecht'},{id:'demo-gast',n:'Jamie Gast'}];
+  db.attendance=[{id:'demo-e7',n:['Tom Richter','Mira Becker','Alex Demo']},{id:'demo-e8',n:['Alex Demo','Lena Hoffmann','Tom Richter','Mira Becker']}];
+  db.config=[{id:'access',pw:'Demo-1234'}];
+  db.secrets=[{id:'s1',l:'WLAN Aula',p:'Beispiel-WLAN-2026',n:'Gast-Netz, nur zur Demo'},{id:'s2',l:'Beamer Mensa (Admin-Menü)',p:'0000',n:'Beispiel'}];
+  db.templates=[{id:'t1',n:'Aula Standard',items:['Mischpult','2× Headset-Mikro','Funkmikro','4× Monitorbox','Kabelbrücken & Gaffa']},{id:'t2',n:'Theater',items:['5× Headset','Lichtpult','Ersatzbatterien','Nebelmaschine']}];
+  db.defects=[
+    {id:'df1',t:'Funkmikro 3: Wackelkontakt am Kabel',by:'u-tom',byN:'Tom Richter',done:false,at:T(60*30)},
+    {id:'df2',t:'Monitorbox links brummt leicht',by:'u-lena',byN:'Lena Hoffmann',done:true,at:T(60*24*5)}
+  ].concat(adm?[]:[{id:'df3',t:'XLR-Kabel Nr. 7 hat einen Knick',by:'demo-gast',byN:'Jamie Gast',done:false,at:T(60*3)}]);
+  db.polls=[{id:'p1',q:'Wann bauen wir für das Schulkonzert auf?',opts:['Mi 15:30','Do 14:00','Do 16:30'],votes:{'u-mira':[0,1],'u-tom':[1],'u-lena':[1,2]},names:names,at:T(500)}];
+  const pl={mo:[3,4],di:[1,2,5],mi:[6,7],do:[2,3,8],fr:[1,2]};
+  db.plans=[{id:me,n:meN,d:pl,at:T(1000)}].concat(adm?[{id:'u-mira',n:'Mira Becker',d:{mo:[1,2],di:[3,4],mi:[5,6],do:[1],fr:[7,8]}},{id:'u-tom',n:'Tom Richter',d:{mo:[5,6],di:[7],mi:[1,2],do:[4,5],fr:[3]}}]:[]);
+  return db;
+}
+function demoStart(){
+  const adm=DEMO=='admin';
+  stopData();closeSubs();tutClose();
+  open=edit=null;sub='';view='home';SIG=new Set();SIGok=false;err='';pwErr='';trying=false;
+  U=adm?{uid:'demo-admin',displayName:'Alex Demo',email:'alex@crewstage.demo',isAnonymous:false}:{uid:'demo-gast',displayName:'Jamie Gast',email:null,isAnonymous:true};
+  CN='';A=adm;rdy=true;DB_=demoData(adm);
+  acc=true;startData();render();try{scrollTo(0,0)}catch(_){}
+}
+function enterDemo(role){
+  if(!DEMO){DREAL={};try{AU.pause()}catch(e){}stopData();closeSubs()}
+  DEMO=role=='guest'?'guest':'admin';demoStart();
+}
+function setDemoRole(r){if(!DEMO||DEMO==r)return;DEMO=r=='guest'?'guest':'admin';demoStart()}
+function exitDemo(){
+  DEMO='';DREAL=null;DB_={};
+  stopData();closeSubs();tutClose();open=edit=null;sub='';view='home';SIG=new Set();SIGok=false;err='';
+  authCh(auth.currentUser);
+}
+function demoBar(){
+  return `<div class=dmb role=region aria-label="Demo-Modus"><span class=dml>🎭 Demo</span><div class=seg role=group aria-label="Ansicht wechseln"><button class="${DEMO=='admin'?'on':''}" data-a=dmrole data-k=admin>Admin</button><button class="${DEMO=='guest'?'on':''}" data-a=dmrole data-k=guest>Gast</button></div><button class=dmx data-a=dmexit>Beenden</button></div>`;
+}
+function demoCard(){
+  if(DEMO)return '<h3>Demo-Modus</h3><div class=card><p class=m style="margin-top:0">Du siehst Beispieldaten. Nichts davon ist echt und nichts wird gespeichert. Oben wechselst du zwischen <b>Admin</b>- und <b>Gast</b>-Ansicht.</p><button data-a=dmexit>Demo beenden</button></div>';
+  if(A)return '<h3>Demo-Modus</h3><div class=card><p class=m style="margin-top:0">Probiere die App mit Beispielterminenn aus, ohne echte Daten anzufassen. Du kannst zwischen Admin- und Gast-Ansicht wechseln. Änderungen werden nicht gespeichert.</p><button data-a=demo data-k=admin>🎭 Demo starten</button></div>';
+  return '';
+}
+
 // ---- Tutorial: erster Start + jederzeit wiederholbar (Inhalt passt sich der Rolle an) ----
 var TUT=null,TUTq=false;
 const tutKey=()=>'tktut_'+(U?U.uid:'');
@@ -2702,11 +2848,11 @@ function tutStart(){
 }
 function tutClose(){TUT=null;const o=g$('tut');if(o){o.hidden=true;o.innerHTML=''}}
 function tutAuto(){
-  if(TUT||TUTq||!U||!rdy||!(acc||A)||lsGet(tutKey()))return;
+  if(DEMO||TUT||TUTq||!U||!rdy||!(acc||A)||lsGet(tutKey()))return;
   TUTq=true;setTimeout(()=>{TUTq=false;if(!TUT&&U&&rdy&&(acc||A)&&!lsGet(tutKey()))tutStart()},700);
 }
 function tutView(){
-  return '<h3>Tutorial</h3><div class=card><p class=m style="margin-top:0">Eine kurze Tour, die erklärt, was du in der App womit machen kannst. Sie zeigt nur Funktionen, die für dich verfügbar sind.</p><button class=p data-a=tutgo>Tutorial starten</button></div>';
+  return '<h3>Tutorial</h3><div class=card><p class=m style="margin-top:0">Eine kurze Tour, die erklärt, was du in der App womit machen kannst. Sie zeigt nur Funktionen, die für dich verfügbar sind.</p><button class=p data-a=tutgo>Tutorial starten</button></div>'+demoCard();
 }
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&TUT)tutClose()});
 
@@ -2714,7 +2860,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&TUT)tutClose()});
 var NES=null,NESok=false,NEStime=0,NEST=0;
 function ntfyStop(){clearTimeout(NEST);if(NES){try{NES.close()}catch(_){}NES=null}NESok=false}
 function ntfyListen(){
-  if(!A||!U||NES||!window.EventSource)return;
+  if(DEMO||!A||!U||NES||!window.EventSource)return;
   const since=NEStime?String(NEStime+1):'30s';
   let es;try{es=new EventSource(NTFY_SRV+'/'+NTFY_TOPIC+'/sse?since='+since)}catch(_){return}
   NES=es;
