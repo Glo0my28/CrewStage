@@ -680,6 +680,12 @@ html[data-style=pro] .fab.fk{background:rgba(229,56,59,.13);color:#ff9a9a;border
 .pr-qr .pr-name{font-size:clamp(32px,min(9vw,8vh),84px)}
 .pr-qr .pr-emb{width:min(20vh,34vw)}
 .pr-qr .qrb{width:min(320px,64vw,38vh);position:relative;z-index:1;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+/* Fix: Titel beim Wischen in die Warteschlange nicht mehr Buchstabe für Buchstabe umbrechen */
+.prow .pnm{min-width:4em}
+.prow.sw,.prow.arm{flex-wrap:nowrap;overflow:hidden}
+.prow.sw .pnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow.sw::before{position:absolute!important;pointer-events:none}
+html[data-lv] #app::after{display:none!important}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -1295,6 +1301,7 @@ function showLive(on){
   liveOn=on;
   if(on&&!liveBuilt)buildLive();
   live.hidden=!on;
+  document.documentElement.toggleAttribute('data-lv',!!on);
   document.documentElement.toggleAttribute('data-stage',!!(on&&stageOn));
   wakeSet();if(on)liveTick();
 }
