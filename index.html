@@ -638,6 +638,17 @@ html[data-style=pro] .tile h4{text-transform:uppercase;letter-spacing:.09em;font
 .hgrid{gap:var(--g)!important}.hgrid>div{display:flex;flex-direction:column;gap:var(--g)}.hgrid>div>*{margin:0!important}.hgrid>div>h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--m)}
 .wgs,.lv,.lwall,.lwall .tml2,.tiles,.cols{gap:var(--g)!important}.lv>*,.lwall>*{margin:0!important}
 .lseg,.sbtabs,.ph{margin:0 0 var(--g)!important}.shbar{margin:0 0 var(--g)}.chg{gap:var(--g)}
+
+/* ===== Show-Startseite, Verlauf, Funk ===== */
+#lpc{display:flex;flex-direction:column;gap:var(--g);margin:0!important}.lv>.lseg{margin:0!important}.ltools button:empty{display:none}
+.hrow{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--bi)}.hrow span{color:var(--m);min-width:76px}
+@keyframes fkg{50%{box-shadow:0 0 30px rgba(255,70,70,.5),inset 0 0 16px rgba(255,70,70,.22)}}
+html[data-style=pro] .fab.fk{background:rgba(229,56,59,.13);color:#ff9a9a;border:1px solid rgba(255,100,100,.5);box-shadow:0 0 18px rgba(255,70,70,.30),inset 0 0 14px rgba(255,70,70,.14);animation:fkg 2.6s ease-in-out infinite}
+@media(min-width:1100px){
+ html[data-style=pro] .tabs,html[data-style=pro].sb .tabs{padding-bottom:96px}
+ html[data-style=pro] .fab.fk{left:21px;right:auto;width:calc(var(--rail) - 28px);bottom:calc(26px + var(--sbh,0px));padding:11px 0;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.02em}
+ html[data-style=pro] .fab.fk svg{width:22px;height:22px}
+}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -1374,7 +1385,7 @@ async function playKey(k,play,q,fromQ){
   catch(x){if(my==loadTok){PSTAT='Datei konnte nicht geladen werden';drawNow()}return}
   if(my!=loadTok)return;
   PSTAT='';
-  try{if(pUrl)URL.revokeObjectURL(pUrl);pUrl=URL.createObjectURL(b);AU.src=pUrl;AU.loop=pLoop&&PM=='single';msMeta(t);if(play){if(pendIn&&volOK){pendIn=false;fadeIn()}else AU.play().catch(remBlock)}}
+  try{if(pUrl)URL.revokeObjectURL(pUrl);pUrl=URL.createObjectURL(b);AU.src=pUrl;AU.loop=pLoop&&PM=='single';msMeta(t);if(play){songLog(bn(t.name));if(pendIn&&volOK){pendIn=false;fadeIn()}else AU.play().catch(remBlock)}}
   catch(x){PSTAT='Datei lässt sich nicht abspielen'}
   drawPL();drawNow();
   const pk=peek(),pt=pk&&trk(pk);if(pt&&pt.m&&!CACHED.has(pt.m.id))blobOf(pt).catch(()=>{});
@@ -1836,7 +1847,7 @@ function buildLive(){
   liveBuilt=true;
   live.innerHTML=`<div class=lv>
 <div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw>Musik</span><span class=lp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button><button role=tab data-l=lt data-k=pdf>${PDI.doc}<span>Skript</span></button></div>
-<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button><button data-x=th id=bth></button></div>
+<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
 <div class=lwall><section class="tile lclock" data-l=clfs role=button tabindex=0 aria-label="Uhr im Vollbild"><div class=lc id=lc></div><div class=ld id=ld></div><div class=ln id=ln></div></section>
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
@@ -2979,25 +2990,29 @@ function showBoard(){var e=shEv(),k=e?e.id:'g',x=shExtra(),i=x.indexOf('<h3>Equi
 
 // ---- Kanäle: Qu-5 lokal + S-Link Stagebox ----
 var STV=['ch','sc'].indexOf(lsGet('tkstv'))>=0?lsGet('tkstv'):'board';SHW.id=lsGet('tkshev')||SHW.id;
-function chGet(){try{var o=JSON.parse(lsGet('tkch')||'{}');return{l:o.l||[],s:o.s||[]}}catch(_){return{l:[],s:[]}}}
+var CHE=null;
+function chsAll(){try{return JSON.parse(lsGet('tkchs')||'{}')||{}}catch(_){return{}}}
+function chKey(){return String(CHE!=null?CHE:scGet().cur)}
+function chGet(){var m=chsAll(),k=chKey(),o=m[k];if(!o){var i=+k;while(--i>=0&&!m[i]);if(i>=0)o=m[i];else{try{o=JSON.parse(lsGet('tkch')||'{}')}catch(_){o={}}}}return{l:(o&&o.l)||[],s:(o&&o.s)||[]}}
+function chPut(o){var m=chsAll();m[chKey()]=o;lsSet('tkchs',JSON.stringify(m))}
 function chCard(g,t,sub){var o=chGet()[g],n=0,r='';for(var i=0;i<16;i++){var v=o[i]||'';if(v)n++;r+='<button class="chr'+(v?' on':'')+'" data-x=chn data-g='+g+' data-k='+i+'><b>'+(i+1)+'</b><span>'+(v?esc(v):'frei')+'</span></button>'}
  return '<div class=card><div class=chh><div><b>'+t+'</b><div class=m style="font-size:13px">'+sub+'</div></div><span class=stc>'+n+'/16</span></div><div class=chl>'+r+'</div><button class="x chclr" data-x=chclr data-g='+g+'>Tabelle leeren</button></div>'}
-function chView(){return '<div class=chg>'+chCard('l','Qu-5 · Lokal','XLR-Eingänge am Pult')+chCard('s','Stagebox · S-Link','16 Kanäle über dSnake/S-Link')+'</div><div class=card style="margin-top:12px"><button data-x=chshare>📤 Kanalliste teilen / kopieren</button></div>'}
+function chView(){var S=sceneRows(),k=+chKey(),sel=S.length?'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+'</div>':'';return sel+'<div class=chg>'+chCard('l','Qu-5 · Lokal','XLR-Eingänge am Pult')+chCard('s','Stagebox · S-Link','16 Kanäle über dSnake/S-Link')+'</div><div class=card style="margin-top:12px"><button data-x=chshare>📤 Kanalliste teilen / kopieren</button></div>'}
 function chText(){var o=chGet(),L=[];[['l','LOKAL (Qu-5)'],['s','S-LINK (Stagebox)']].forEach(function(x){L.push(x[1]);o[x[0]].forEach(function(v,i){if(v)L.push((i+1)+': '+v)});L.push('')});return L.join('\n')}
 function showTab(){return pgh('Show')+'<div class=sbtabs>'+[['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ch'?chView():STV=='sc'?scView():showBoard())}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
  if(a=='svt'){STV=b.dataset.k;lsSet('tkstv',STV);render()}
- else if(a=='chn'){var i=+b.dataset.k,n=prompt((g=='l'?'Lokal ':'S-Link ')+(i+1)+': Name / Quelle',o[g][i]||'');if(n===null)return;o[g][i]=n.trim().slice(0,28);lsSet('tkch',JSON.stringify(o));render()}
- else if(a=='chclr'){if(confirm('Diese Tabelle leeren?')){o[g]=[];lsSet('tkch',JSON.stringify(o));render()}}
+ else if(a=='chn'){var i=+b.dataset.k,n=prompt((g=='l'?'Lokal ':'S-Link ')+(i+1)+': Name / Quelle',o[g][i]||'');if(n===null)return;o[g][i]=n.trim().slice(0,28);chPut(o);render()}
+ else if(a=='chclr'){if(confirm('Diese Tabelle leeren?')){o[g]=[];chPut(o);render()}}
  else{var t=chText();if(navigator.share)navigator.share({title:'Kanalliste',text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){flash('Kopiert')},function(){})}});
 
 // ---- Shows speichern: automatisch, Admin-Cloud, Export/Import ----
 var SHW2=[],SHST='',SHL=false,SHT=0,SHLAST='';
 function shId(){return lsGet('tkshid')}
 function shName(){var s=SHW2.find(function(x){return x.id==shId()});return s?s.name:(lsGet('tkshnm')||'Neue Show')}
-function shData(){var n={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('tkqn_')==0)n[k]=localStorage.getItem(k)}}catch(_){}return{ch:chGet(),inv:invGet(),notes:n,sc:{t:scGet().t},ev:lsGet('tkshev')||''}}
+function shData(){var n={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('tkqn_')==0)n[k]=localStorage.getItem(k)}}catch(_){}return{ch:chGet(),chs:chsAll(),hist:hiGet(),inv:invGet(),notes:n,sc:{t:scGet().t},ev:lsGet('tkshev')||''}}
 function shsApply(d){d=d||{};try{Object.keys(localStorage).filter(function(k){return k.indexOf('tkqn_')==0}).forEach(function(k){localStorage.removeItem(k)})}catch(_){}
- Object.keys(d.notes||{}).forEach(function(k){if(k.indexOf('tkqn_')==0)lsSet(k,String(d.notes[k]))});lsSet('tkch',JSON.stringify(d.ch||{l:[],s:[]}));lsSet('tkinv',JSON.stringify(d.inv||[]));lsSet('tksc',JSON.stringify({t:(d.sc&&d.sc.t)||'',cur:0}));lsSet('tkshev',d.ev||'');SHW.id=d.ev||'';SHLAST=JSON.stringify(shData())}
+ Object.keys(d.notes||{}).forEach(function(k){if(k.indexOf('tkqn_')==0)lsSet(k,String(d.notes[k]))});lsSet('tkch',JSON.stringify(d.ch||{l:[],s:[]}));lsSet('tkchs',JSON.stringify(d.chs||{}));lsSet('tkhist',JSON.stringify(d.hist||{}));lsSet('tkinv',JSON.stringify(d.inv||[]));lsSet('tksc',JSON.stringify({t:(d.sc&&d.sc.t)||'',cur:0}));lsSet('tkshev',d.ev||'');SHW.id=d.ev||'';SHLAST=JSON.stringify(shData())}
 function shClock(){var d=new Date();return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
 function shSaveSoon(){if(!A)return;clearTimeout(SHT);SHT=setTimeout(shSaveNow,1500);SHST='Speichert …';drawShSt()}
 function shSaveNow(){if(!A)return;var js=JSON.stringify(shData());if(js==SHLAST){SHST=shId()?'✓ Gespeichert':'';drawShSt();return}
@@ -3030,7 +3045,7 @@ function showName(){return shName()}
 function sceneRows(){return lines(scGet().t).map(l=>{const p=l.split('|').map(x=>x.trim());return{n:p[0]||'Szene',t:p[1]||'',l:p[2]||'',k:p[3]||''}})}
 function scRunHtml(){
   const S=sceneRows();if(!S.length)return '';const i=Math.min(Math.max(scGet().cur,0),S.length-1),c=S[i],nx=S[i+1];
-  return `<div class=scn><div class=scn-now><span>SZENE ${i+1} / ${S.length}</span><b>${esc(c.n)}</b><div class=scn-m>${c.t?`<em>Ton</em>${esc(c.t)}`:''}${c.l?`<em>Licht</em>${esc(c.l)}`:''}</div>${c.k?`<p>${esc(c.k)}</p>`:''}<small>${nx?'Als Nächstes: '+esc(nx.n):'Letzte Szene'}</small></div><div class=scn-go><button data-n=sgo data-d=-1>◀ Zurück</button><button class=p data-n=sgo data-d=1>GO ▶</button></div></div><div class=scn-list>${S.map((x,k)=>`<button class="${k==i?'on':''}" data-n=sset data-i=${k}><i>${k+1}</i>${esc(x.n)}</button>`).join('')}</div>${navigator.requestMIDIAccess?`<button class=scn-midi data-n=smidi>MIDI zum Mischpult: ${lsGet('tkmidi')=='1'?'an':'aus'}</button>`:''}`;
+  return `<div class=scn><div class=scn-now><span>SZENE ${i+1} / ${S.length}</span><b>${esc(c.n)}</b><div class=scn-m>${c.t?`<em>Ton</em>${esc(c.t)}`:''}${c.l?`<em>Licht</em>${esc(c.l)}`:''}</div>${c.k?`<p>${esc(c.k)}</p>`:''}<small>${nx?'Als Nächstes: '+esc(nx.n):'Letzte Szene'}</small>${(()=>{const a=hiGet()[String(i)]||[],l=a[a.length-1];return l?`<small>Zuletzt gespielt: ${hiT(l.t)} · ${esc(l.n)}</small>`:''})()}</div><div class=scn-go><button data-n=sgo data-d=-1>◀ Zurück</button><button class=p data-n=sgo data-d=1>GO ▶</button></div></div><div class=scn-list>${S.map((x,k)=>`<button class="${k==i?'on':''}" data-n=sset data-i=${k}><i>${k+1}</i>${esc(x.n)}</button>`).join('')}</div>${navigator.requestMIDIAccess?`<button class=scn-midi data-n=smidi>MIDI zum Mischpult: ${lsGet('tkmidi')=='1'?'an':'aus'}</button>`:''}`;
 }
 function sceneDraw(){
   const el=g$('lscn'),h=A?scRunHtml():'';SC.e=h?true:null;if(!el)return;
@@ -3040,11 +3055,11 @@ function sceneDraw(){
 function scView(){
   const o=scGet(),ev=SE().filter(e=>e.date>=today()).slice(0,30);
   return '<div class=card><b>Szenen dieser Show</b><p class=m style="margin:6px 0 10px">Eine Szene pro Zeile: Name | Ton-Szene (Qu-Nr.) | Licht-Szene | Notiz. Sie werden automatisch mit der Show gespeichert, exportiert und importiert.</p><textarea id=scin rows=8 placeholder="Intro | 1 | Preset 3 | Band kommt auf die Bühne&#10;Song 1 | 2 | Preset 4 | Gitarre lauter">'+esc(o.t)+'</textarea><label class=m style="display:block;margin:12px 0 6px">Dem Termin zuordnen</label><select id=scev><option value="">Nächster Termin (automatisch)</option>'+ev.map(e=>`<option value="${esc(e.id)}"${SHW.id==e.id?' selected':''}>${esc(e.title)} · ${esc(e.date)}</option>`).join('')+'</select></div>'
-   +(sceneRows().length?'<div class=card id=scrun>'+scRunHtml()+'</div>':'<div class="card m">Noch keine Szenen eingetragen.</div>');
+   +(sceneRows().length?'<div class=card id=scrun>'+scRunHtml()+'</div>':'<div class="card m">Noch keine Szenen eingetragen.</div>')+'<div class=card><b>Wiedergabe-Verlauf</b><div class=stack style="margin:8px 0"><button data-n=hcopy>Kopieren / Teilen</button><button class=x data-n=hclr>Leeren</button></div><div id=schist>'+hiHtml()+'</div></div>';
 }
 async function midiInit(){if(MIDI.out||!navigator.requestMIDIAccess)return;try{const a=await navigator.requestMIDIAccess();MIDI.out=[...a.outputs.values()][0]||null;if(!MIDI.out)alert('Kein MIDI-Ausgang gefunden. Mischpult per USB anschließen.')}catch(e){alert('MIDI nicht verfügbar (nur Chrome/Edge am PC).')}}
 function midiScene(no){if(lsGet('tkmidi')!='1'||!MIDI.out)return;const ch=(+lsGet('tkmidich')||1)-1,n=no-1;MIDI.out.send([0xB0|ch,0,Math.floor(n/128)]);MIDI.out.send([0xC0|ch,n%128])}
-function sceneSet(i){if(!SC.e)return;const S=sceneRows();i=Math.min(Math.max(i,0),S.length-1);scPut({...scGet(),cur:i});sceneDraw();const r=g$('scrun');if(r)r.innerHTML=scRunHtml();midiScene(+S[i].t||i+1)}
+function sceneSet(i){if(!SC.e)return;const S=sceneRows();i=Math.min(Math.max(i,0),S.length-1);scPut({...scGet(),cur:i});CHE=null;sceneDraw();const r=g$('scrun');if(r)r.innerHTML=scRunHtml();midiScene(+S[i].t||i+1)}
 document.addEventListener('click',async e=>{
   const t=e.target.closest&&e.target.closest('[data-n]');if(!t||!SC.e)return;const n=t.dataset.n;
   if(n=='sgo')sceneSet(scGet().cur+(+t.dataset.d));else if(n=='sset')sceneSet(+t.dataset.i);
@@ -3092,4 +3107,27 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{if(e.target.id=='scin'){scPut({...scGet(),t:e.target.value});shSaveSoon()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='scin')render();else if(t.id=='scev'){SHW.id=t.value;lsSet('tkshev',t.value);shSaveSoon();render()}});
 matchMedia('(min-width:720px)').addEventListener('change',()=>render());
+
+// ===== Wiedergabe-Verlauf pro Szene =====
+function hiGet(){try{return JSON.parse(lsGet('tkhist')||'{}')||{}}catch(e){return{}}}
+const hiT=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function songLog(n){
+  if(!n)return;const m=hiGet(),k=String(scGet().cur),a=m[k]=m[k]||[],l=a[a.length-1];
+  if(l&&l.n==n&&Date.now()-l.t<4000)return;
+  a.push({t:Date.now(),n:String(n).slice(0,80)});if(a.length>200)a.shift();
+  lsSet('tkhist',JSON.stringify(m));if(A)shSaveSoon();
+  const h=g$('schist');if(h)h.innerHTML=hiHtml();sceneDraw();
+}
+function hiHtml(){
+  const m=hiGet(),S=sceneRows(),ks=Object.keys(m).filter(k=>m[k].length).sort((a,b)=>a-b);
+  if(!ks.length)return'<p class=m>Noch nichts abgespielt.</p>';
+  return ks.map(k=>`<h4>Szene ${+k+1}${S[k]?' · '+esc(S[k].n):''}</h4>`+m[k].map(x=>`<div class=hrow><span>${hiT(x.t)}</span><b>${esc(x.n)}</b></div>`).join('')).join('');
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-n=hcopy],[data-n=hclr],[data-n=chsc]');if(!t)return;const n=t.dataset.n;
+  if(n=='chsc'){CHE=t.dataset.i===''?null:+t.dataset.i;render()}
+  else if(n=='hclr'){if(confirm('Verlauf aller Szenen löschen?')){lsSet('tkhist','{}');shSaveSoon();render()}}
+  else if(n=='hcopy'){const m=hiGet(),S=sceneRows(),tx=Object.keys(m).filter(k=>m[k].length).sort((a,b)=>a-b).map(k=>'Szene '+(+k+1)+(S[k]?' · '+S[k].n:'')+'\n'+m[k].map(x=>hiT(x.t)+'  '+x.n).join('\n')).join('\n\n');
+    if(navigator.share)navigator.share({title:'Wiedergabe-Verlauf',text:tx}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>flash('Kopiert'))}
+});
 </script></body></html>
