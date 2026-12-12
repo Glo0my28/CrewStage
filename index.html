@@ -353,16 +353,18 @@ html[data-style=pro][data-bg=tech]:not([data-stage]) body::before{animation:none
  linear-gradient(90deg,var(--gl2) 1px,transparent 1px) 0 0/26px 26px}
 html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.28) 100%)}
 @media(prefers-color-scheme:light){html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(40,50,110,.10) 100%)}}
-/* ===== Profi-Seitenleiste: Live-Bereiche als Insel neben der Leiste (nur bei Home im Show-Modus) ===== */
+/* ===== Profi-Seitenleiste: Live-Bereiche als Insel (Ausleger nach rechts, nur bei Home im Show-Modus) ===== */
+/* Abstand zur Leiste: 0 = direkt angeschlossen, 8px = kleiner Abstand */
+html[data-rs]{--rsgap:8px}
 html[data-rs] #live .lseg{display:none}
-html[data-rs] body{padding-left:96px}
-.rsi{position:fixed;z-index:41;left:92px;top:24px;width:76px;display:flex;flex-direction:column;gap:4px;padding:8px 4px;border-radius:22px;background:var(--c);border:1px solid var(--b);box-shadow:var(--sh);animation:rsin .22s ease-out}
-.rsi::before{content:"";position:absolute;left:-9px;top:34px;width:9px;height:2px;border-radius:2px;background:var(--bi)}
-.rsi button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;box-shadow:none;font-size:11px;line-height:1.15;text-align:center;padding:12px 2px;border-radius:18px;color:var(--m)}
+html[data-rs] .hello{visibility:hidden}
+.rsi{position:fixed;z-index:41;left:calc(84px + var(--rsgap,8px));top:24px;height:66px;display:flex;align-items:stretch;gap:4px;padding:5px;border-radius:22px;background:var(--c);border:1px solid var(--b);box-shadow:var(--sh);animation:rsin .22s ease-out}
+.rsi::before{content:"";position:absolute;left:calc(-1 * var(--rsgap,8px));top:50%;width:var(--rsgap,8px);height:2px;margin-top:-1px;background:var(--bi)}
+.rsi button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:none;border:0;box-shadow:none;font-size:14px;font-weight:600;white-space:nowrap;padding:0 18px;border-radius:17px;color:var(--m)}
 .rsi button.on{background:var(--c3);color:var(--ton);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 45%,transparent)}
 .rsi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.rsi .dot{position:absolute;top:8px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:#ef4444}
-@keyframes rsin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.rsi .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#ef4444}
+@keyframes rsin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.rsi{animation:none}}
 /* ===== Hintergrund-Varianten (nur Profi-Stil, nicht im Bühnenmodus) ===== */
 @property --gh{syntax:'<number>';inherits:true;initial-value:255}
