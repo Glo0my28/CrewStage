@@ -728,6 +728,7 @@ html[data-style=pro] .sbk #sbDk,html[data-stage] .sbk #sbDk{color:#ffd45a}
 .sqr.lock .qdrag{opacity:.2;pointer-events:none}
 .sqb{flex:none;font-size:12px;font-weight:700;color:var(--a);padding:0 6px}
 .spr .bb{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+#msrc,.msrc{display:none!important}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -1960,7 +1961,7 @@ function pdBind(){
 function buildLive(){
   liveBuilt=true;
   live.innerHTML=`<div class=lv>
-<div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw>Musik</span><span class=lp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button><button role=tab data-l=lt data-k=pdf>${PDI.doc}<span>Skript</span></button></div>
+<div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw id=lmw>Musik</span><span class=lp id=lmp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button><button role=tab data-l=lt data-k=pdf>${PDI.doc}<span>Skript</span></button></div>
 <div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
 <div class=lwall><section class="tile lclock" data-l=clfs role=button tabindex=0 aria-label="Uhr im Vollbild"><div class=lc id=lc></div><div class=ld id=ld></div><div class=ln id=ln></div></section>
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
@@ -2074,7 +2075,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='pfade')fadeOut();
     else if(l=='pfin')fadeIn();
     else if(l=='pfd'){FD=FDS[(FDS.indexOf(FD)+1)%FDS.length];lsSet('tkfd',String(FD));drawNow()}
-    else if(l=='lt')setLT(k);
+    else if(l=='lt'){if(k=='music'&&LT=='music'&&t.closest('.lseg')){const b=document.querySelector('#msrc [data-k='+(SRC()=='spotify'?'local':'spotify')+']');b&&b.click()}else setLT(k)}
     else if(l=='lbt'){LB=k=='q'?'q':'lib';drawPL()}
     else if(l=='pqa'){MENU='';qAdd(k,false)}
     else if(l=='pqn'){MENU='';qAdd(k,true)}
@@ -3534,7 +3535,7 @@ async function spCtl(k){
 
 // ---- Oberfläche (Musik-Tab) ----
 function msrcDraw(){
-  try{live.dataset.src=SRC();document.querySelectorAll('#msrc button').forEach(b=>b.classList.toggle('on',b.dataset.k==SRC()));if(SRC()=='spotify')spDraw()}catch(_){}
+  try{live.dataset.src=SRC();{const sp=SRC()=='spotify',a=g$('lmw'),b=g$('lmp');if(a)a.textContent='Musik · '+(sp?'Spotify':'Eigene Dateien')+' ⇄';if(b)b.textContent=sp?'Spotify ⇄':'Player ⇄'}document.querySelectorAll('#msrc button').forEach(b=>b.classList.toggle('on',b.dataset.k==SRC()));if(SRC()=='spotify')spDraw()}catch(_){}
 }
 function spDraw(){
   const el=g$('spp');if(!el)return;
@@ -3574,7 +3575,8 @@ function spUpd(){
     const h=(list.length?'':'<option value="">Kein Gerät</option>')+list.map(d=>'<option value="'+esc(d.id)+'"'+(d.is_active?' selected':'')+'>'+esc(d.name)+'</option>').join('');
     if(dv.dataset.h!==h){dv.dataset.h=h;dv.innerHTML=h}
   }
-  const nt=g$('spnote');if(nt){const m=SPnote||(!can&&SPS.dev?'„'+SPS.dev.name+'“ erlaubt keine Lautstärke per App. Dimm und Fader gehen dort nicht.':'');if(nt.textContent!==m)nt.textContent=m}
+  const nt=g$('spnote');if(nt){const m=SPnote||'';if(nt.textContent!==m)nt.textContent=m}
+  {const fx=document.querySelector('#spp .pfx');if(fx&&(fx.style.display=='none')===can)fx.style.display=can?'':'none'}
   dimMark();
 }
 // ---- Eigene Warteschlange: freie Reihenfolge (Spotify selbst kann Einträge weder umsortieren noch löschen) ----
