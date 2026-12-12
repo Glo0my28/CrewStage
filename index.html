@@ -353,11 +353,17 @@ html[data-style=pro][data-bg=tech]:not([data-stage]) body::before{animation:none
  linear-gradient(90deg,var(--gl2) 1px,transparent 1px) 0 0/26px 26px}
 html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.28) 100%)}
 @media(prefers-color-scheme:light){html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(40,50,110,.10) 100%)}}
-/* ===== Profi-Seitenleiste: Live-Unterpunkte statt Tab-Leiste oben ===== */
+/* ===== Profi-Seitenleiste: Live-Bereiche als Insel neben der Leiste (nur bei Home im Show-Modus) ===== */
 html[data-rs] #live .lseg{display:none}
-.tabs.sub .rsb{color:var(--t);font-weight:600}.tabs.sub .rsb svg{width:20px;height:20px}
-.tabs.sub .rsd{display:block;flex:none;height:1px;margin:2px 12px 4px;background:var(--b)}
-.tabs.sub button{line-height:1.15;text-align:center}
+html[data-rs] body{padding-left:96px}
+.rsi{position:fixed;z-index:41;left:92px;top:24px;width:76px;display:flex;flex-direction:column;gap:4px;padding:8px 4px;border-radius:22px;background:var(--c);border:1px solid var(--b);box-shadow:var(--sh);animation:rsin .22s ease-out}
+.rsi::before{content:"";position:absolute;left:-9px;top:34px;width:9px;height:2px;border-radius:2px;background:var(--bi)}
+.rsi button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;box-shadow:none;font-size:11px;line-height:1.15;text-align:center;padding:12px 2px;border-radius:18px;color:var(--m)}
+.rsi button.on{background:var(--c3);color:var(--ton);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 45%,transparent)}
+.rsi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rsi .dot{position:absolute;top:8px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:#ef4444}
+@keyframes rsin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rsi{animation:none}}
 /* ===== Hintergrund-Varianten (nur Profi-Stil, nicht im Bühnenmodus) ===== */
 @property --gh{syntax:'<number>';inherits:true;initial-value:255}
 html{transition:--gh 2.4s ease}
@@ -939,12 +945,11 @@ let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const isLive=()=>A&&mode=='live'&&!isLiteU();
 // Profi-Stil (breit): Uhr/Musik/Skript wandern in die Seitenleiste, "Zurück" führt ins Hauptmenü
-let RSB=true;
 const rsCap=()=>document.documentElement.dataset.style=='pro'&&innerWidth>=1100&&isLive()&&view=='home';
-function rsNav(){
+function rsIsl(){
   const on=k=>k=='music'?(LT=='music'||LT=='lib'):LT==k,n=TM.filter(t=>t.run||(t.done&&!t.ack)).length;
-  return '<nav class="tabs sub"><button class=rsb data-a=rsback aria-label="Zurück zum Hauptmenü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Zurück</button><i class=rsd></i>'
-   +[['clock','Uhr & Timer',PI.clock],['music','Musik',PI.note],['pdf','Skript',PDI.doc]].map(([k,l,i])=>'<button class="'+(on(k)?'on':'')+'" data-a=rslt data-k='+k+'>'+i+l.replace('&','&amp;')+(k=='clock'?'<span class=dot id=rtb'+(n?'':' hidden')+'></span>':'')+'</button>').join('')+'</nav>';
+  return '<div class=rsi role=tablist aria-label="Live-Bereiche">'
+   +[['clock','Uhr & Timer',PI.clock],['music','Musik',PI.note],['pdf','Skript',PDI.doc]].map(([k,l,i])=>'<button role=tab aria-selected='+on(k)+' class="'+(on(k)?'on':'')+'" data-a=rslt data-k='+k+'>'+i+l.replace('&','&amp;')+(k=='clock'?'<span class=dot id=rtb'+(n?'':' hidden')+'></span>':'')+'</button>').join('')+'</div>';
 }
 let _rsw=innerWidth>=1100;addEventListener('resize',()=>{const w=innerWidth>=1100;if(w!=_rsw){_rsw=w;try{render()}catch(_){}}});
 let remU=null,RS=null,RE=null,remLast=null,remPubT=0,remBeat=0,remBad='',remVT=0,primeOn=false,PDMSG='',pdSplit=lsGet('tksplit')!='0';
@@ -1239,10 +1244,10 @@ function _render(){
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
   const rsC=!open&&!edit&&rsCap();document.documentElement.toggleAttribute('data-rs',rsC);
-  const nav=rsC&&RSB?rsNav():!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
+  const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
-  a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();fkChips();
+  a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav+(rsC?rsIsl():'');cuesDraw();funkDraw();fkChips();
    if(view=='search'&&!open&&!edit){const q=$('#sq');if(q&&!SQ&&document.activeElement!==q)q.focus()}
 }
 function closeSubs(){unsub.forEach(f=>f());unsub=[];SU=[];QU=[];selq=''}
@@ -1862,7 +1867,7 @@ const WMQ=window.matchMedia?matchMedia('(min-width:720px)'):{matches:true};
 function applyLT(){
   const eff=WMQ.matches&&LT=='lib'?'music':LT;
   live.dataset.t=LT;msrcDraw();
-  document.querySelectorAll('.tabs.sub [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k=='music'?(LT=='music'||LT=='lib'):b.dataset.k==LT));
+  document.querySelectorAll('.rsi [data-k]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.k=='music'?(LT=='music'||LT=='lib'):b.dataset.k==LT));b.classList.toggle('on',b.dataset.k=='music'?(LT=='music'||LT=='lib'):b.dataset.k==LT)});
   live.querySelectorAll('.lseg [data-k]').forEach(b=>{const on=b.dataset.k==eff;b.className=(on?'on ':'')+(b.classList.contains('lt-lib')?'lt-lib':'');b.setAttribute('aria-selected',on)});
   if(eff=='pdf'){pdDraw()}else if(eff!='clock'){drawPL();drawNow();pTime()}
 }
@@ -2335,9 +2340,8 @@ document.addEventListener('click',async ev=>{
   else if(a=='guest'){const nm=($('#gn')&&$('#gn').value||'').trim();if(nm.length<2)return alert('Bitte gib deinen Namen ein.');
     const pw=($('#pw')&&$('#pw').value||'').trim();if(!pw)return alert('Bitte gib das Zugangspasswort ein.');lsSet('tkpw',pw);
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
-  else if(a=='rsback'){RSB=false;render()}
   else if(a=='rslt'){const k=t.dataset.k;if(k=='music'&&LT=='music'){const b=document.querySelector('#msrc [data-k='+(SRC()=='spotify'?'local':'spotify')+']');b&&b.click()}else setLT(k)}
-  else if(a=='view'){let k=t.dataset.k;sub='';if(k=='home')RSB=true;if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
+  else if(a=='view'){let k=t.dataset.k;sub='';if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
   else if(a=='sub'){sub=t.dataset.k;render()}
   else if(a=='fkq')funkSend('help',t.dataset.t);
   else if(a=='phtog'){const ev=e||shEv();if(ev&&A){const ph=((ev.show&&ev.show.ph)||[]).map(x=>({...x}));if(ph[i]){ph[i].d=!ph[i].d;updateDoc(doc(db,'events',ev.id),{show:{...(ev.show||{}),ph}})}}}
