@@ -866,8 +866,8 @@ const liteName=()=>{const s=(U&&U.email?U.email.split('@')[0]:'Gast');return s.c
 document.addEventListener('keydown',ev=>{if(ev.key=='Enter'&&ev.target&&(ev.target.id=='lp'||ev.target.id=='lu')){const b=document.querySelector('[data-a=lilogin]');if(b)b.click()}});
 function liteView(){
   const t=today(),fd=k=>new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}),
-  my=CALLS.find(c=>c.k!='ack'&&c.u===U.uid),ms=my&&my.at&&my.at.toMillis?my.at.toMillis():Date.now(),ak=my?fkAcks(my.id):[],
-  st=my&&Date.now()-ms<6e5?(ak.length?'<div class="card lok">✅ '+esc(ak.map(a=>a.n).join(', '))+' hat deinen Hilfe-Ruf gesehen.</div>':'<div class="card lwait">📡 Hilfe-Ruf gesendet. Bitte kurz warten …</div>'):'',
+  ak=FKS.acks||[],
+  st=FKS.at&&Date.now()-FKS.at<6e5?(ak.length?'<div class="card lok">✅ '+esc(ak.join(', '))+' hat deinen Hilfe-Ruf gesehen.</div>':'<div class="card lwait">📡 Hilfe-Ruf gesendet. Bitte kurz warten …</div>'):'',
   up=evLoaded?(SE().filter(e=>e.date>=t).map(e=>{const pl=[e.room,e.place].filter(Boolean).join(' · ');return '<div class="card lev"><div class=m>'+esc(rel(e.date))+' · '+esc(fd(e.date))+'</div><b>'+esc(e.title)+'</b><div>'+(e.time?'🕐 '+esc(e.time)+' Uhr':'')+(pl?' &nbsp; 📍 '+esc(pl):'')+'</div>'+(e.notes?'<div class=m>'+esc(e.notes)+'</div>':'')+(e.by===U.uid?'<p style="margin:10px 0 0"><button data-a=lidel data-id="'+esc(e.id)+'">Löschen</button></p>':'')+'</div>'}).join('')||'<p class=m>Keine Termine in nächster Zeit.</p>'):'<p class=m>Lädt …</p>',
   fm=LF?'<div class=card><h2>Neuer Termin</h2><p class=m style="margin:8px 0 0">Titel</p><input type=text id=li-t placeholder="z. B. Technik-Check" autocomplete=off><p class=m style="margin:0">Datum</p><input type=date id=li-d value="'+t+'"><p class=m style="margin:0">Uhrzeit (optional)</p><input type=time id=li-h><p class=m style="margin:0">Ort (optional)</p><input type=text id=li-o autocomplete=off><p class=m style="margin:0">Notiz (optional)</p><textarea id=li-n rows=2></textarea><button class="p lbig" data-a=lisave>Termin speichern</button><p style="margin:10px 0 0"><button data-a=licancel>Abbrechen</button></p></div>':'<button class="p lbig" data-a=linew>＋ Neuen Termin eintragen</button>';
   return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><button data-a=out>Abmelden</button></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Deine Termine</h3>'+up+'</div><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">🆘 HILFE RUFEN<small>Tippen – die Technik wird sofort benachrichtigt</small></button>'}
@@ -2575,7 +2575,7 @@ function pulse(c){const p=g$('pulse');if(!p)return;
   if(c=='y'){if((typeof FKP!='undefined'&&FKP.length)||Date.now()<PH){YQ=true;return}}else PH=Date.now()+2800;
 p.classList.remove('on');p.classList.toggle('y',c=='y');void p.offsetWidth;p.classList.add('on');clearTimeout(pulseT);pulseT=setTimeout(()=>p.classList.remove('on'),2800)}
 function callStart(){
-  if(!A||!U||callU)return;callInit=true;
+  if(!A||!U||callU||isLiteU())return;callInit=true;
   callU=onSnapshot(query(collection(db,'calls'),orderBy('at','desc'),limit(60)),sn=>{
     CALLS=sn.docs.map(d=>({id:d.id,...d.data()}));
     if(!callInit)sn.docChanges().forEach(c=>{
@@ -2600,7 +2600,7 @@ function funkAck(d){
   flash('Quittiert ✓');funkRedraw();
 }
 function fkWait(){
-  if(A||FKS.es||!window.EventSource||!U)return;let es;try{es=new EventSource(NTFY_SRV+'/'+ntfyMe()+'/sse?since=20s')}catch(_){return}FKS.es=es;
+  if((A&&!isLiteU())||FKS.es||!window.EventSource||!U)return;let es;try{es=new EventSource(NTFY_SRV+'/'+ntfyMe()+'/sse?since=20s')}catch(_){return}FKS.es=es;
   es.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(_){return}if(!m||m.event!='message'||!String(m.title||'').startsWith('Funk quittiert'))return;if(m.time&&m.time*1000<FKS.at-5000)return;const n=String(m.message||'').replace(/ hat deinen Ruf gesehen$/,'');if(!FKS.acks.includes(n)){FKS.acks.push(n);flash('✓ '+n+' hat quittiert');try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}funkRedraw()}};
   es.onerror=()=>{};setTimeout(()=>{try{es.close()}catch(_){}FKS.es=null},6e5);
 }
@@ -3091,12 +3091,12 @@ function funkSend(k,why){
   const wi=g$('fkw'),w=String(wi?wi.value:(lsGet('tkfkw')||'')).trim().slice(0,60),cd={n:myN(),w,r:e?(e.room||e.place||''):'',t:e?e.title:'',dv:fkDev(),g,...(isLiteU()?{l:1}:{})};
   addDoc(collection(db,'calls'),{k,u:U.uid,...cd,at:serverTimestamp()}).catch(x=>{if(A)fail(x)});
   ntfy('Funk: '+FK[k][0],fkWho({...cd,r:cd.r||cd.t}),k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
-  if(!A){FKS.at=Date.now();FKS.acks=[];fkWait()}
+  if(!A||isLiteU()){FKS.at=Date.now();FKS.acks=[];fkWait()}
   CALLS.forEach(c=>{const ms=c.at&&c.at.toMillis?c.at.toMillis():0;if(ms&&Date.now()-ms>36e5)deleteDoc(doc(db,'calls',c.id)).catch(()=>{})});
   if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');else if(!A)flash('Hilfe gesendet – die Admins wurden benachrichtigt');
   funkRedraw();setTimeout(funkRedraw,2600);
 }
-function funkRedraw(){funkDraw();if(view=='more'&&sub=='funk')render()}
+function funkRedraw(){funkDraw();if(isLiteU())render();if(view=='more'&&sub=='funk')render()}
 function funkPanel(){
   const f=t=>t&&t.toDate?t.toDate().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
   const sent=Date.now()-funkLast<2500;
