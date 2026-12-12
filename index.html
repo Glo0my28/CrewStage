@@ -353,6 +353,11 @@ html[data-style=pro][data-bg=tech]:not([data-stage]) body::before{animation:none
  linear-gradient(90deg,var(--gl2) 1px,transparent 1px) 0 0/26px 26px}
 html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.28) 100%)}
 @media(prefers-color-scheme:light){html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(40,50,110,.10) 100%)}}
+/* ===== Profi-Seitenleiste: Live-Unterpunkte statt Tab-Leiste oben ===== */
+html[data-rs] #live .lseg{display:none}
+.tabs.sub .rsb{color:var(--t);font-weight:600}.tabs.sub .rsb svg{width:20px;height:20px}
+.tabs.sub .rsd{display:block;flex:none;height:1px;margin:2px 12px 4px;background:var(--b)}
+.tabs.sub button{line-height:1.15;text-align:center}
 /* ===== Hintergrund-Varianten (nur Profi-Stil, nicht im Bühnenmodus) ===== */
 @property --gh{syntax:'<number>';inherits:true;initial-value:255}
 html{transition:--gh 2.4s ease}
@@ -842,8 +847,8 @@ html.spfit,html.spfit body{overflow:hidden}
 .lok{background:rgba(52,199,89,.20)!important}.lwait{background:rgba(255,159,10,.18)!important}
 .lhelp{position:fixed;right:max(16px,calc((100vw - var(--w))/2 + 16px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:16px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;font:700 15px system-ui;box-shadow:0 8px 22px rgba(229,56,59,.45)}
 .lhelp svg{width:20px;height:20px}
-.lgm{width:24px;height:24px;border-radius:7px;overflow:hidden;display:inline-grid;place-items:center;background:var(--a);font-size:13px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}.lgm img{width:100%;height:100%;display:block}
-.credit{display:flex;align-items:center;gap:10px;margin:22px 4px 6px;opacity:.9}.credit .lgm{width:34px;height:34px;border-radius:10px;font-size:18px}.credit b{display:block;font-size:14px}.credit .m{font-size:12px}
+.lgm{width:34px;height:34px;border-radius:10px;overflow:hidden;display:inline-grid;place-items:center;background:var(--a);font-size:13px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}.lgm img{width:100%;height:100%;display:block}
+.credit{display:flex;align-items:center;gap:10px;margin:22px 4px 6px;opacity:.9}.credit .lgm{width:56px;height:56px;border-radius:16px;font-size:26px}.credit{gap:14px}.credit b{display:block;font-size:17px}.credit .m{font-size:13px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -933,6 +938,15 @@ const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSe
 let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const isLive=()=>A&&mode=='live'&&!isLiteU();
+// Profi-Stil (breit): Uhr/Musik/Skript wandern in die Seitenleiste, "Zurück" führt ins Hauptmenü
+let RSB=true;
+const rsCap=()=>document.documentElement.dataset.style=='pro'&&innerWidth>=1100&&isLive()&&view=='home';
+function rsNav(){
+  const on=k=>k=='music'?(LT=='music'||LT=='lib'):LT==k,n=TM.filter(t=>t.run||(t.done&&!t.ack)).length;
+  return '<nav class="tabs sub"><button class=rsb data-a=rsback aria-label="Zurück zum Hauptmenü"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Zurück</button><i class=rsd></i>'
+   +[['clock','Uhr & Timer',PI.clock],['music','Musik',PI.note],['pdf','Skript',PDI.doc]].map(([k,l,i])=>'<button class="'+(on(k)?'on':'')+'" data-a=rslt data-k='+k+'>'+i+l.replace('&','&amp;')+(k=='clock'?'<span class=dot id=rtb'+(n?'':' hidden')+'></span>':'')+'</button>').join('')+'</nav>';
+}
+let _rsw=innerWidth>=1100;addEventListener('resize',()=>{const w=innerWidth>=1100;if(w!=_rsw){_rsw=w;try{render()}catch(_){}}});
 let remU=null,RS=null,RE=null,remLast=null,remPubT=0,remBeat=0,remBad='',remVT=0,primeOn=false,PDMSG='',pdSplit=lsGet('tksplit')!='0';
 function stopData(){try{ntfyStop()}catch(_){}[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=null;CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
 function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';lsSet('tkok_'+(U&&U.uid),'');render()}
@@ -979,7 +993,7 @@ const sk=e=>+e.s1&&+e.s1!=99?LS[+e.s1][0]:(e.time||'99:99');
 const SE=()=>EV.slice().sort((a,b)=>a.date==b.date?(sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0):(a.date<b.date?-1:1));
 const fd=(k,o)=>new Date(k+'T12:00').toLocaleDateString('de-DE',o);
 const prog=(r,k)=>{r=r||[];return[r.filter(x=>x[k]).length,r.length]};
-const IC={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',you:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',more:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'};
+const IC={logo:'<rect x="6.5" y="5" width="11" height="7" rx="2.6"/><path d="M12 2v3"/><ellipse cx="12" cy="12.6" rx="3.7" ry="1"/><path d="M9 13.6l-3.7 8M15 13.6l3.7 8"/>',home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',you:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',more:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'};
 const DK=['mo','di','mi','do','fr'],DN=['Mo','Di','Mi','Do','Fr'];
 const wk=k=>{const g=new Date(k+'T12:00').getDay();return g>=1&&g<=5?DK[g-1]:null};
 const lessonsOf=e=>{let a=+e.s1||0,b=+e.s2||a;if(!a||a==99)return[];
@@ -1224,7 +1238,8 @@ function _render(){
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button class=demob data-a=demo>🎭 Demo ausprobieren</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
-  const nav=!open&&!edit?`<nav class=tabs>${[['home','Heute'],...(isLive()&&innerWidth>=720?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
+  const rsC=!open&&!edit&&rsCap();document.documentElement.toggleAttribute('data-rs',rsC);
+  const nav=rsC&&RSB?rsNav():!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav;cuesDraw();funkDraw();fkChips();
@@ -1847,6 +1862,7 @@ const WMQ=window.matchMedia?matchMedia('(min-width:720px)'):{matches:true};
 function applyLT(){
   const eff=WMQ.matches&&LT=='lib'?'music':LT;
   live.dataset.t=LT;msrcDraw();
+  document.querySelectorAll('.tabs.sub [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k=='music'?(LT=='music'||LT=='lib'):b.dataset.k==LT));
   live.querySelectorAll('.lseg [data-k]').forEach(b=>{const on=b.dataset.k==eff;b.className=(on?'on ':'')+(b.classList.contains('lt-lib')?'lt-lib':'');b.setAttribute('aria-selected',on)});
   if(eff=='pdf'){pdDraw()}else if(eff!='clock'){drawPL();drawNow();pTime()}
 }
@@ -1856,6 +1872,7 @@ function drawBadge(){
   const b=g$('ltb');if(!b)return;
   const n=TM.filter(t=>t.run||(t.done&&!t.ack)).length,d=TM.some(t=>t.done&&!t.ack);
   b.hidden=!n;b.textContent=n;b.className='lbadge'+(d?' done':'');
+  const r=g$('rtb');if(r)r.hidden=!n;
 }
 function drawNow(){
   pubSoon();
@@ -2318,7 +2335,9 @@ document.addEventListener('click',async ev=>{
   else if(a=='guest'){const nm=($('#gn')&&$('#gn').value||'').trim();if(nm.length<2)return alert('Bitte gib deinen Namen ein.');
     const pw=($('#pw')&&$('#pw').value||'').trim();if(!pw)return alert('Bitte gib das Zugangspasswort ein.');lsSet('tkpw',pw);
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
-  else if(a=='view'){let k=t.dataset.k;sub='';if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
+  else if(a=='rsback'){RSB=false;render()}
+  else if(a=='rslt'){const k=t.dataset.k;if(k=='music'&&LT=='music'){const b=document.querySelector('#msrc [data-k='+(SRC()=='spotify'?'local':'spotify')+']');b&&b.click()}else setLT(k)}
+  else if(a=='view'){let k=t.dataset.k;sub='';if(k=='home')RSB=true;if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
   else if(a=='sub'){sub=t.dataset.k;render()}
   else if(a=='fkq')funkSend('help',t.dataset.t);
   else if(a=='phtog'){const ev=e||shEv();if(ev&&A){const ph=((ev.show&&ev.show.ph)||[]).map(x=>({...x}));if(ph[i]){ph[i].d=!ph[i].d;updateDoc(doc(db,'events',ev.id),{show:{...(ev.show||{}),ph}})}}}
