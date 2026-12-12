@@ -440,6 +440,7 @@ button:has(>.i){display:inline-flex;align-items:center;justify-content:center;ga
 /* Funk: still, roter Puls statt Ton */
 #pulse{position:fixed;inset:0;z-index:200;pointer-events:none;opacity:0;background:rgba(255,40,40,.14);box-shadow:inset 0 0 0 6px rgba(255,59,48,.95),inset 0 0 180px 50px rgba(255,59,48,.8)}
 #pulse.on{animation:pls .9s ease-in-out 3 both}
+#pulse.y{background:rgba(255,190,0,.12);box-shadow:inset 0 0 0 8px rgba(255,196,0,.98),inset 0 0 180px 50px rgba(255,196,0,.75)}
 @keyframes pls{0%,100%{opacity:0}45%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#pulse.on{animation:none!important;opacity:1}}
 #funkb{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-170%);z-index:210;width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;background:#c1121f;color:#fff;box-shadow:0 14px 40px rgba(193,18,31,.5);transition:transform .25s}
@@ -729,6 +730,14 @@ html[data-style=pro] .sbk #sbDk,html[data-stage] .sbk #sbDk{color:#ffd45a}
 .sqb{flex:none;font-size:12px;font-weight:700;color:var(--a);padding:0 6px}
 .spr .bb{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
 #msrc,.msrc{display:none!important}
+[data-l=snd]{display:none!important}
+#spp .sps{padding:10px 14px}#spp .sps .sp-sr{margin:0}
+@media(min-width:900px){
+#live[data-src=spotify] #lpm>#spp{grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+#spp .sps{grid-column:1/-1}
+#spp .spc,#spp .spq{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.spfit,html.spfit body{overflow:hidden}
+}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -1278,9 +1287,9 @@ const cDel=id=>tx('c','readwrite',s=>s.delete(id));
 const cKeys=()=>tx('c','readonly',s=>s.getAllKeys());
 
 // Ton (nur für Timer)
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume().catch(()=>{});return AC}
-function beep(){navigator.vibrate&&navigator.vibrate([200,100,200]);if(!sndOn)return;const c=ac();if(!c)return;[0,.28,.56].forEach(d=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+d;o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.25)})}
-function ring(){if(alarmI)return;beep();alarmI=setInterval(()=>{if(!TM.some(t=>t.done&&!t.ack)){clearInterval(alarmI);alarmI=0;return}beep()},2500)}
+function ac(){try{audSes()}catch(_){}if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume().catch(()=>{});return AC}
+function beep(){} // Timer machen nie einen Ton
+function ring(){pulse('y')} // Timer abgelaufen: Bildschirmrand 3x gelb, danach läuft die Leiste unten weiter
 
 // Timer
 function addTimer(dur,label,kind){TM.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),label:label||'',dur,end:Date.now()+dur,left:dur,run:true,done:false,ack:false,kind:kind||''});saveTM();drawTimers()}
@@ -1313,7 +1322,7 @@ function runTick(){
 }
 function liveTick(){try{_liveTick()}catch(e){}}
 function _liveTick(){
-  const now=Date.now();let ch=false;
+  const now=Date.now();let ch=false;try{ypend()}catch(_){}
   TM.forEach(t=>{if(t.run){t.left=Math.max(0,t.end-now);if(t.left<=0){t.done=true;t.ack=false;t.run=false;ch=true;try{ring()}catch(_){}}}});
   if(ch){saveTM();drawTimers()}
   if(!liveBuilt||live.hidden)return;
@@ -2053,14 +2062,14 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(REMON()&&remClick(l,k,f)){}
     else if(l=='wl'){wlOn=!wlOn;lsSet('tkwl',wlOn?'1':'0');drawTools();wakeSet()}
     else if(l=='st'){stageOn=!stageOn;lsSet('tkstage',stageOn?'1':'0');drawTools();document.documentElement.toggleAttribute('data-stage',stageOn)}
-    else if(l=='snd'){sndOn=!sndOn;lsSet('tksnd',sndOn?'1':'0');drawTools();if(sndOn)ac()}
-    else if(l=='tadd'){ac();addTimer(+t.dataset.m*60000,'')}
-    else if(l=='tcus'){ac();const m=parseInt(g$('lm').value,10)||0,x=parseInt(g$('lsec').value,10)||0,tot=(m*60+x)*1000;if(tot<=0)return alert('Bitte Minuten oder Sekunden eingeben.');addTimer(tot,g$('ll').value.trim());g$('lm').value=g$('lsec').value=g$('ll').value=''}
+    else if(l=='snd'){sndOn=!sndOn;lsSet('tksnd',sndOn?'1':'0');drawTools()}
+    else if(l=='tadd'){addTimer(+t.dataset.m*60000,'')}
+    else if(l=='tcus'){const m=parseInt(g$('lm').value,10)||0,x=parseInt(g$('lsec').value,10)||0,tot=(m*60+x)*1000;if(tot<=0)return alert('Bitte Minuten oder Sekunden eingeben.');addTimer(tot,g$('ll').value.trim());g$('lm').value=g$('lsec').value=g$('ll').value=''}
     else if(l=='rstart'){lsSet('tkrun',JSON.stringify({d:today(),t:Date.now()}));runTick()}
     else if(l=='rreset'){lsSet('tkrun','');runTick()}
     else if(l=='clfs')promoOpen();
     else if(l=='pair')airPick();
-    else if(l=='tat'){const v=g$('ltt').value;if(!v)return alert('Bitte eine Uhrzeit wählen.');ac();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);const df=d-Date.now();if(df<=0)return alert('Diese Uhrzeit ist heute schon vorbei.');addTimer(df,'bis '+v+' Uhr','at')}
+    else if(l=='tat'){const v=g$('ltt').value;if(!v)return alert('Bitte eine Uhrzeit wählen.');const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);const df=d-Date.now();if(df<=0)return alert('Diese Uhrzeit ist heute schon vorbei.');addTimer(df,'bis '+v+' Uhr','at')}
     else if(l=='tp'&&tm){if(tm.run){tm.left=Math.max(0,tm.end-Date.now());tm.run=false}else{if(tm.left<=0||tm.done)tm.left=tm.dur;tm.end=Date.now()+tm.left;tm.run=true;tm.done=false;tm.ack=false}saveTM();drawTimers()}
     else if(l=='tr'&&tm){tm.run=false;tm.left=tm.dur;tm.done=false;tm.ack=false;saveTM();drawTimers()}
     else if(l=='td'&&tm){TM=TM.filter(x=>x.id!=id);saveTM();drawTimers()}
@@ -2449,7 +2458,11 @@ async function ntfyTest(){
 // ---- Funk: still, roter Puls + Vibration ----
 const FK={help:['Hilfe an Technik'],sound:['Ton-Problem'],light:['Licht-Problem'],stop:['Pause / Stopp']};
 let callU=null,CALLS=[],callInit=true,funkRx=lsGet('tkfunk')!='0',funkOpen=false,funkLast=0,funkT=0,pulseT=0;
-function pulse(){const p=g$('pulse');if(!p)return;p.classList.remove('on');void p.offsetWidth;p.classList.add('on');clearTimeout(pulseT);pulseT=setTimeout(()=>p.classList.remove('on'),2800)}
+var PH=0,YQ=false; // Hilfe hat Vorrang: PH = Ende des roten Blinkens, YQ = gelbes Blinken wartet
+function ypend(){if(YQ&&!(typeof FKP!='undefined'&&FKP.length)&&Date.now()>=PH){YQ=false;if(TM.some(t=>t.done&&!t.ack))pulse('y')}}
+function pulse(c){const p=g$('pulse');if(!p)return;
+  if(c=='y'){if((typeof FKP!='undefined'&&FKP.length)||Date.now()<PH){YQ=true;return}}else PH=Date.now()+2800;
+p.classList.remove('on');p.classList.toggle('y',c=='y');void p.offsetWidth;p.classList.add('on');clearTimeout(pulseT);pulseT=setTimeout(()=>p.classList.remove('on'),2800)}
 function callStart(){
   if(!A||!U||callU)return;callInit=true;
   callU=onSnapshot(query(collection(db,'calls'),orderBy('at','desc'),limit(20)),sn=>{
@@ -2518,7 +2531,7 @@ function sbTick(){
   const on=sbOn(),h=document.documentElement;
   if(h.classList.contains('sb')!==on)h.classList.toggle('sb',on);
   if(!on){if(FKP.length)FKP=[];return}
-  sbInit();const d=sbData();
+  sbInit();ypend();const d=sbData();
   sbTxt('sbCl',new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
   sbTxt('sbTl',d.timer.l);sbTxt('sbTv',d.timer.v);const tm=g$('sbTm');tm&&tm.classList.toggle('warn',d.timer.w);
   sbTxt('sbEv',d.ev||'–');
@@ -2526,8 +2539,7 @@ function sbTick(){
   sbTxt('sbSv',d.song||'Nichts ausgewählt');
   { // Zustände: rot = Hilfe, gelb = Timer abgelaufen. Der grüne Fortschritt läuft getrennt und bleibt immer sichtbar.
     const act=[];
-    if(FKP.length)act.push('r');
-    if(d.timer.ring)act.push('y');
+    if(FKP.length)act.push('r');else if(d.timer.ring)act.push('y'); // Hilfe hat Vorrang vor Timer
     sbLayer(act,1);
     const bar=g$('sbar'),hp=d.frac!=null&&!!d.song;
     if(bar){
@@ -3372,13 +3384,15 @@ document.addEventListener('click',e=>{
 var DIMLV=Math.min(80,Math.max(5,+lsGet('tkdimlv')||25)),DIMT=(()=>{const v=parseFloat(lsGet('tkdimt'));return isFinite(v)&&v>=0&&v<=10?v:1.5})();
 function volEff(){return VOL*(DUK?DIMLV/100:1)}
 const SRC=()=>lsGet('tkmsrc')=='spotify'?'spotify':'local';
+// Safari-Audiositzung: Mit Spotify auf demselben iPad "ambient" (mischt sich, unterbricht Spotify nicht), mit eigenen Dateien "playback"
+function audSes(){try{if(navigator.audioSession){const t=SRC()=='spotify'?'ambient':'playback';if(navigator.audioSession.type!==t)navigator.audioSession.type=t}}catch(_){}}
 
 // ---- iPad: Lautstärke der eigenen Dateien über Web Audio regeln (Safari ignoriert audio.volume) ----
 var AUV=1,ROUTED=false,DKr=0;
 function routeAudio(){
   if(volOK||lsGet('tkroute')=='0')return;
   try{
-    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+    audSes();
     const c=ac();if(!c||!c.createMediaElementSource)return;
     const src=c.createMediaElementSource(AU),g=c.createGain();src.connect(g);g.connect(c.destination);g.gain.value=1;AUV=1;
     Object.defineProperty(AU,'volume',{configurable:true,get(){return AUV},set(v){v=Math.max(0,Math.min(1,+v||0));AUV=v;try{g.gain.setTargetAtTime(v,c.currentTime,.012)}catch(_){g.gain.value=v}}});
@@ -3534,8 +3548,21 @@ async function spCtl(k){
 }
 
 // ---- Oberfläche (Musik-Tab) ----
+function spFit(){
+  try{
+    const e=g$('spp'),h=document.documentElement;
+    const on=!!e&&!live.hidden&&live.dataset.t=='music'&&SRC()=='spotify'&&innerWidth>=900;
+    if(h.classList.contains('spfit')!==on)h.classList.toggle('spfit',on);
+    if(!on){if(e&&e.style.height)e.style.height='';return}
+    if(scrollY)scrollTo(0,0);
+    const sb=g$('sbar'),bh=sb&&getComputedStyle(sb).display!='none'?sb.offsetHeight:0;
+    const v=Math.max(300,Math.round(innerHeight-e.getBoundingClientRect().top-bh-14))+'px';
+    if(e.style.height!==v)e.style.height=v;
+  }catch(_){}
+}
+addEventListener('resize',spFit);addEventListener('orientationchange',()=>setTimeout(spFit,250));
 function msrcDraw(){
-  try{live.dataset.src=SRC();{const sp=SRC()=='spotify',a=g$('lmw'),b=g$('lmp');if(a)a.textContent='Musik · '+(sp?'Spotify':'Eigene Dateien')+' ⇄';if(b)b.textContent=sp?'Spotify ⇄':'Player ⇄'}document.querySelectorAll('#msrc button').forEach(b=>b.classList.toggle('on',b.dataset.k==SRC()));if(SRC()=='spotify')spDraw()}catch(_){}
+  try{audSes();live.dataset.src=SRC();{const sp=SRC()=='spotify',a=g$('lmw'),b=g$('lmp');if(a)a.textContent='Musik · '+(sp?'Spotify':'Eigene Dateien')+' ⇄';if(b)b.textContent=sp?'Spotify ⇄':'Player ⇄'}document.querySelectorAll('#msrc button').forEach(b=>b.classList.toggle('on',b.dataset.k==SRC()));if(SRC()=='spotify')spDraw();spFit()}catch(_){}
 }
 function spDraw(){
   const el=g$('spp');if(!el)return;
@@ -3546,14 +3573,15 @@ function spDraw(){
     el.innerHTML='<div class="tile pcard spc"><div class=sp-hd><span class=sp-dot></span><b>Spotify</b></div><p class=m style="margin:0 0 12px">'+(key=='a'?'Für die Fernsteuerung brauchst du eine kostenlose Spotify-Client-ID und ein Premium-Konto.':'Verbinde dein Spotify-Konto. Danach steuerst du hier Wiedergabe, Lautstärke und Warteschlange.')+'</p><div class=stack>'+(key=='b'?'<button class=p data-a=spgo>Mit Spotify verbinden</button>':'')+'<button data-a=spset>Einrichtung öffnen</button></div></div>';
     return;
   }
-  el.innerHTML='<div class="tile pcard spc"><div class=sp-hd><span class=sp-dot></span><b>Spotify</b><select id=spdev aria-label="Gerät"></select></div>'
+  el.innerHTML='<div class="tile plibc sps"><div class=sp-sr><input type=text id=spsr placeholder="Titel suchen und einreihen …" enterkeyhint=search autocomplete=off><button data-a=spsr>Suchen</button></div></div>'
+   +'<div class="tile pcard spc"><div class=sp-hd><span class=sp-dot></span><b>Spotify</b><select id=spdev aria-label="Gerät"></select></div>'
    +'<div class=pnp><div class=part id=spimg>'+PI.note+'</div><div class=pmeta><div class=pnow id=spn>–</div><div class=psub id=sps>–</div></div></div>'
    +'<div class=pseekw><input class=rg type=range id=spseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=spcur>0:00</span><span id=spdur>0:00</span></div></div>'
    +'<div class=ptr><button class=ic data-a=spc data-k=prev aria-label="Zurück">'+PI.prev+'</button><button class="ic big p" id=sppl data-a=spc data-k=play aria-label="Abspielen oder Pause">'+PI.play+'</button><button class=ic data-a=spc data-k=next aria-label="Weiter">'+PI.next+'</button></div>'
    +'<div class=pfx><div class=pvol>'+PI.vol+'<input class=rg type=range id=spvol min=0 max=100 value=50 aria-label="Lautstärke"><b id=spvt class=m>–</b></div><div class=pfade><button data-a=spc data-k=dim>Dimm</button><button data-a=spc data-k=fin>'+PI.fin+'Ein</button><button data-a=spc data-k=fout>'+PI.fout+'Aus</button></div></div>'
    +'<p class=m id=spnote style="font-size:13px;margin:0"></p></div>'
-   +'<div class="tile plibc spq"><div class=sp-hd><b>Warteschlange</b></div><div class=sp-sr><input type=text id=spsr placeholder="Titel suchen und einreihen …" enterkeyhint=search autocomplete=off><button data-a=spsr>Suchen</button></div><div id=spres></div><div id=spq></div></div>';
-  spUpd();spQDraw();
+   +'<div class="tile plibc spq"><div class=sp-hd><b>Warteschlange</b></div><div id=spres></div><div id=spq></div></div>';
+  spUpd();spQDraw();spFit();
 }
 function spUpd(){
   const set=(id,t)=>{const e=g$(id);if(e&&e.textContent!==t)e.textContent=t};
@@ -3734,6 +3762,6 @@ document.addEventListener('change',async e=>{
   else if(t.id=='spdev'&&t.value){const r=await spApi('PUT','/me/player',{device_ids:[t.value],play:!!SPS.pl});if(!r.ok)spNote(spErr(r));setTimeout(()=>{spPoll();spDevices()},600)}
 });
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&e.target.id=='spsr'){e.preventDefault();const b=document.querySelector('[data-a=spsr]');b&&b.click()}});
-setInterval(()=>{try{if(SRC()=='spotify'&&g$('spseek'))spUpd()}catch(_){}try{if(SRC()=='spotify'&&SPT)spAuto()}catch(_){}},500);
+setInterval(()=>{try{if(SRC()=='spotify'&&g$('spseek'))spUpd()}catch(_){}try{if(SRC()=='spotify'&&SPT)spAuto()}catch(_){}spFit()},500);
 if(SRC()=='spotify'&&SPT)setTimeout(spStart,800);
 </script></body></html>
