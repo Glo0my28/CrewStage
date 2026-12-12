@@ -8,9 +8,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="theme-color" content="#5b4bff">
-<meta name="apple-mobile-web-app-title" content="Technik">
+<meta name="apple-mobile-web-app-title" content="CrewStage">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Technik-Kalender</title>
+<title>CrewStage</title>
 <style>
 :root{color-scheme:light dark;--h:'Sora',system-ui,sans-serif;--bg:#eceefa;--c:rgba(255,255,255,.52);--c2:rgba(110,116,160,.13);--c3:rgba(255,255,255,.72);--f:rgba(255,255,255,.55);--t:#14151c;--m:#666b82;--a:#5b4bff;--a2:#ff8a3d;--ton:#4a3bea;--b:rgba(255,255,255,.62);--bi:rgba(110,116,160,.28);--sh:0 10px 34px rgba(48,52,120,.13),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.18);--w:560px;--g1:rgba(91,75,255,.30);--g2:rgba(255,138,61,.26);--g3:rgba(60,190,255,.24)}
 @media(prefers-color-scheme:dark){:root{--bg:#090a10;--c:rgba(34,36,52,.50);--c2:rgba(255,255,255,.08);--c3:rgba(255,255,255,.14);--f:rgba(255,255,255,.06);--t:#f1f2f8;--m:#9a9fb4;--a:#6b5bff;--ton:#fff;--b:rgba(255,255,255,.13);--bi:rgba(255,255,255,.16);--sh:0 10px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);--g1:rgba(107,91,255,.38);--g2:rgba(255,138,61,.20);--g3:rgba(40,170,255,.20)}}
@@ -963,7 +963,7 @@ function _render(){
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
-  if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Technik-Kalender</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
+  if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>CrewStage</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
@@ -1023,7 +1023,7 @@ const PUSHST={sw:'',vapid:'',tok:'',save:''};
 const vapidKey=()=>VAPID||lsGet('tkvapid');
 async function pushOn(silent){
   if(!('Notification' in window)){if(!silent)alert('Dieser Browser kann keine Benachrichtigungen. iPhone/iPad: In Safari über Teilen → „Zum Home-Bildschirm“ hinzufügen und die App von dort öffnen.');return}
-  if(Notification.permission=='denied'){if(!silent)alert('Benachrichtigungen sind blockiert. Bitte in den Settings (iOS: Settings → Mitteilungen → Technik) wieder erlauben.');render();return}
+  if(Notification.permission=='denied'){if(!silent)alert('Benachrichtigungen sind blockiert. Bitte in den Settings (iOS: Settings → Mitteilungen → CrewStage) wieder erlauben.');render();return}
   if(Notification.permission!='granted'){
     if(silent)return;
     let r;try{r=await Notification.requestPermission()}catch(_){r=await new Promise(res=>Notification.requestPermission(res))}
@@ -1041,7 +1041,7 @@ async function pushOn(silent){
     PUSHST.tok='ok';
     if(U){try{await setDoc(doc(db,'tokens',tok),{uid:U.uid,email:U.email||null,name:myN(),admin:!!A,ua:navigator.userAgent.slice(0,120),at:serverTimestamp()});PUSHST.save='ok'}
       catch(e){PUSHST.save=(e&&e.code=='permission-denied')?'Firestore-Regeln verbieten „tokens“':((e&&e.message)||'Fehler')}}
-    if(!fgOn){fgOn=true;onMessage(m,p=>{const n=p.notification||{},d=p.data||{};notify(n.title||d.title||'Technik-Kalender',n.body||d.body||'',{tag:p.messageId})})}
+    if(!fgOn){fgOn=true;onMessage(m,p=>{const n=p.notification||{},d=p.data||{};notify(n.title||d.title||'CrewStage',n.body||d.body||'',{tag:p.messageId})})}
   }catch(e){PUSHST.tok=(e&&e.message)||String(e);if(!silent)alert('Push-Fehler: '+PUSHST.tok)}
   render();
 }
@@ -1372,7 +1372,7 @@ async function addFiles(list){
 }
 
 // Wiedergabe
-function msMeta(t){try{if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:bn(t.name),artist:'Technik-Kalender'})}catch(e){}}
+function msMeta(t){try{if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:bn(t.name),artist:'CrewStage'})}catch(e){}}
 try{if('mediaSession' in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};h('play',()=>AU.play().catch(()=>{}));h('pause',()=>AU.pause());h('previoustrack',()=>go(-1));h('nexttrack',()=>go(1));h('stop',()=>{AU.pause();AU.currentTime=0})}}catch(e){}
 async function playKey(k,play,q,fromQ){
   const t=trk(k);if(!t)return;
@@ -2279,7 +2279,7 @@ function patchImage(e){
 
 // ---- ntfy: zuverlässige Meldungen (App „ntfy“, Themen abonnieren) ----
 // Themen: Admin = NTFY_TOPIC · Alle = NTFY_TOPIC_Alle · Persönlich = NTFY_TOPIC_u_<uid>
-const NTFY_SRV='https://ntfy.sh',NTFY_TOPIC='Technik_Manager_StU';
+const NTFY_SRV='https://ntfy.sh',NTFY_TOPIC='CrewStage_StU';
 const ntfyTopics=to=>!to||to=='admin'?[NTFY_TOPIC]:to=='all'?[NTFY_TOPIC+'_Alle']:[].concat(to).filter(Boolean).map(u=>NTFY_TOPIC+'_u_'+u);
 const ntfyMe=()=>U?NTFY_TOPIC+'_u_'+U.uid:'';
 const NQK='tknq';let NQ=[],nqBusy=false,nqT=0;
