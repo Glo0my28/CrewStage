@@ -343,7 +343,7 @@ img.plan{width:100%;border-radius:14px;margin:6px 0;cursor:zoom-in;display:block
 /* ===== Profi-Stil: technischer Hintergrund (feines Raster + kühle Lichtkegel) ===== */
 html[data-style=pro]{--gl:rgba(30,40,100,.075);--gl2:rgba(30,40,100,.04);--tg1:rgba(80,110,255,.13);--tg2:rgba(0,190,215,.09);--tg3:rgba(255,138,61,.06)}
 @media(prefers-color-scheme:dark){html[data-style=pro]{--gl:rgba(130,150,255,.10);--gl2:rgba(130,150,255,.045);--tg1:rgba(75,95,255,.20);--tg2:rgba(0,185,215,.11);--tg3:rgba(255,138,61,.07)}}
-html[data-style=pro]:not([data-stage]) body::before{animation:none;will-change:auto;background:
+html[data-style=pro][data-bg=tech]:not([data-stage]) body::before{animation:none;will-change:auto;background:
  radial-gradient(62vmax 44vmax at 10% -10%,var(--tg1),transparent 62%),
  radial-gradient(48vmax 36vmax at 100% 2%,var(--tg2),transparent 66%),
  radial-gradient(52vmax 34vmax at 88% 114%,var(--tg3),transparent 66%),
@@ -351,8 +351,53 @@ html[data-style=pro]:not([data-stage]) body::before{animation:none;will-change:a
  linear-gradient(90deg,var(--gl) 1px,transparent 1px) 0 0/104px 104px,
  linear-gradient(var(--gl2) 1px,transparent 1px) 0 0/26px 26px,
  linear-gradient(90deg,var(--gl2) 1px,transparent 1px) 0 0/26px 26px}
-html[data-style=pro]:not([data-stage]) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.28) 100%)}
-@media(prefers-color-scheme:light){html[data-style=pro]:not([data-stage]) body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(40,50,110,.10) 100%)}}
+html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.28) 100%)}
+@media(prefers-color-scheme:light){html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(40,50,110,.10) 100%)}}
+/* ===== Hintergrund-Varianten (nur Profi-Stil, nicht im Bühnenmodus) ===== */
+@property --gh{syntax:'<number>';inherits:true;initial-value:255}
+html{transition:--gh 2.4s ease}
+html[data-style=pro]:is([data-bg=haze],[data-bg=pult],[data-bg=glow],[data-bg=off]):not([data-stage]) body::before{animation:none;will-change:auto}
+/* Aus: ruhige Fläche, spart Akku */
+html[data-style=pro][data-bg=off]:not([data-stage]) body::before{background:none}
+/* Haze: weiche Lichtkegel wie Bühnen-Spots, feines Rauschen */
+html[data-style=pro][data-bg=haze]:not([data-stage]) body::before{inset:-25%;background:
+ conic-gradient(from 168deg at 24% -6%,transparent 0deg,rgba(125,85,255,.30) 11deg,transparent 26deg),
+ conic-gradient(from 150deg at 80% -8%,transparent 0deg,rgba(255,140,60,.24) 10deg,transparent 24deg),
+ radial-gradient(46vmax 30vmax at 24% -4%,rgba(125,85,255,.22),transparent 70%),
+ radial-gradient(42vmax 28vmax at 80% -4%,rgba(255,140,60,.16),transparent 70%);
+ animation:hzdrift 46s ease-in-out infinite alternate;will-change:transform}
+html[data-style=pro][data-bg=haze]:not([data-stage]) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes hzdrift{0%{transform:translate3d(-2%,0,0) rotate(-1.2deg)}100%{transform:translate3d(2%,1%,0) rotate(1.2deg)}}
+/* Pult: dunkles Raster, Pegelstreifen am Rand */
+html[data-style=pro][data-bg=pult]:not([data-stage]) body::before{background:
+ linear-gradient(180deg,rgba(60,90,255,.10),transparent 38%),
+ linear-gradient(rgba(150,170,255,.16) 1px,transparent 1px) 0 0/52px 52px,
+ linear-gradient(90deg,rgba(150,170,255,.16) 1px,transparent 1px) 0 0/52px 52px,
+ linear-gradient(rgba(150,170,255,.07) 1px,transparent 1px) 0 0/13px 13px,
+ linear-gradient(90deg,rgba(150,170,255,.07) 1px,transparent 1px) 0 0/13px 13px}
+html[data-style=pro][data-bg=pult]:not([data-stage]) body::after{content:"";position:fixed;top:14px;right:7px;bottom:calc(14px + var(--sbh,0px));width:13px;z-index:-1;pointer-events:none;
+ background:linear-gradient(0deg,#2fe38a 0 58%,#ffd45a 58% 84%,#ff4d5e 84%);
+ -webkit-mask:linear-gradient(90deg,#000 0 5px,transparent 5px 8px,#000 8px),repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 8px);-webkit-mask-composite:source-in;
+ mask:linear-gradient(90deg,#000 0 5px,transparent 5px 8px,#000 8px),repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 8px);mask-composite:intersect;
+ opacity:.55;clip-path:inset(93% 0 0 0);transition:clip-path .6s ease}
+html[data-style=pro][data-bg=pult][data-play]:not([data-stage]) body::after{animation:pegel 1.1s steps(1,end) infinite}
+@keyframes pegel{0%{clip-path:inset(46% 0 0 0)}12%{clip-path:inset(34% 0 0 0)}25%{clip-path:inset(52% 0 0 0)}37%{clip-path:inset(28% 0 0 0)}50%{clip-path:inset(44% 0 0 0)}63%{clip-path:inset(58% 0 0 0)}75%{clip-path:inset(36% 0 0 0)}88%{clip-path:inset(48% 0 0 0)}100%{clip-path:inset(40% 0 0 0)}}
+/* Cue-Glow: Farbe folgt Song oder Cue-Fortschritt */
+html[data-style=pro][data-bg=glow]:not([data-stage]) body::before{background:
+ radial-gradient(70vmax 48vmax at 14% -10%,hsla(var(--gh,255),88%,60%,.30),transparent 64%),
+ radial-gradient(56vmax 40vmax at 96% 108%,hsla(calc(var(--gh,255) + 55),88%,56%,.20),transparent 66%),
+ linear-gradient(rgba(150,170,255,.05) 1px,transparent 1px) 0 0/26px 26px,
+ linear-gradient(90deg,rgba(150,170,255,.05) 1px,transparent 1px) 0 0/26px 26px}
+html[data-red] body::before,html[data-red] body::after{filter:grayscale(1) sepia(1) hue-rotate(-50deg) saturate(7) brightness(.55)}
+@media(prefers-reduced-motion:reduce){html[data-bg] body::before,html[data-bg] body::after{animation:none!important}}
+.bgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:10px}
+.bgg button{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px;text-align:left;font-size:14px}
+.bgg button i{display:block;height:46px;border-radius:10px;border:1px solid var(--b);background:#0a0b10}
+.bgg button.on{outline:2px solid var(--a);outline-offset:1px}
+.bgg i.t1{background:linear-gradient(rgba(130,150,255,.35) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,rgba(130,150,255,.35) 1px,transparent 1px) 0 0/12px 12px,radial-gradient(70% 90% at 10% 0,rgba(75,95,255,.55),transparent),#0a0b10}
+.bgg i.t2{background:conic-gradient(from 168deg at 24% -6%,transparent 0deg,rgba(125,85,255,.7) 11deg,transparent 26deg),conic-gradient(from 150deg at 80% -8%,transparent 0deg,rgba(255,140,60,.6) 10deg,transparent 24deg),#0a0b10}
+.bgg i.t3{background:linear-gradient(0deg,#2fe38a 0 40%,#ffd45a 40% 70%,#ff4d5e 70%) right 6px bottom 5px/6px 70% no-repeat,linear-gradient(rgba(150,170,255,.4) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgba(150,170,255,.4) 1px,transparent 1px) 0 0/14px 14px,#0a0b10}
+.bgg i.t4{background:radial-gradient(70% 90% at 15% 0,hsla(300,88%,60%,.7),transparent),radial-gradient(60% 80% at 100% 100%,hsla(200,88%,56%,.55),transparent),#0a0b10}
 /* iPad: Pro-Layout überschrieb den Platz unter der Statusleiste */
 html[data-style=pro].sb body{padding-bottom:calc(64px + var(--sbh))!important}
 html.sb #app::after{content:"";display:block;height:calc(var(--sbh) + 24px)}
@@ -447,6 +492,7 @@ button:has(>.i){display:inline-flex;align-items:center;justify-content:center;ga
 #funkb.on{transform:translate(-50%,0)}
 #funkb .t{flex:1;min-width:0}#funkb b{display:block;font:700 19px var(--h)}#funkb span{font-size:14px;opacity:.92}
 #funkb button{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.45)}
+#funkb{flex-wrap:wrap}#funkb .fkq{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}#funkb .fkq button{flex:1;min-width:104px;padding:10px 12px;font-size:15px}.fkr{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .fab.fk{background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(229,56,59,.45)}
 .fsh{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,8,18,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .fsh[hidden]{display:none}
@@ -2584,28 +2630,29 @@ function callStart(){
     CALLS=sn.docs.map(d=>({id:d.id,...d.data()}));
     if(!callInit)sn.docChanges().forEach(c=>{
       if(c.type!='added'||c.doc.metadata.hasPendingWrites)return;
-      const d=c.doc.data();if(d.k=='ack'){const mine=CALLS.find(x=>x.id==d.ref&&x.u===U.uid),ms0=d.at&&d.at.toMillis?d.at.toMillis():Date.now();if(mine&&d.u!==U.uid&&Date.now()-ms0<9e4){flash('✓ '+d.n+' hat quittiert');try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}return}if(d.u===U.uid)return;
+      const d=c.doc.data();if(d.k=='ack'){const mine=CALLS.find(x=>x.id==d.ref&&x.u===U.uid),ms0=d.at&&d.at.toMillis?d.at.toMillis():Date.now();if(mine&&d.u!==U.uid&&Date.now()-ms0<9e4){flash('✓ '+d.n+(d.r?': '+d.r:' hat quittiert'));try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}return}if(d.u===U.uid)return;
       const ms=d.at&&d.at.toMillis?d.at.toMillis():Date.now();if(Date.now()-ms>90000)return;
       funkAlert({...d,id:c.doc.id});
     });
     callInit=false;funkDraw();if(isLiteU())render();
   },()=>{});
 }
+const FKQ=['Bin unterwegs','5 Minuten','Gleich da'];
 var FKD={k:'',t:0},FKB=null,FKS={at:0,acks:[],es:null};
 const fkWho=d=>d.l?('🆘 '+d.n+' braucht Hilfe!'+(d.g?' — '+d.g:'')):[d.n,d.w,d.r||d.t].filter(Boolean).join(' · ')+(d.dv?' · '+d.dv:'')+(d.g?' — '+d.g:'');
 const fkDev=()=>{const u=navigator.userAgent;return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':'Computer'};
 const fkAcks=id=>CALLS.filter(a=>a.k=='ack'&&a.ref==id);
-function funkAck(d){
-  if(!U||!d)return;let id=d.id;
+function funkAck(d,r){
+  if(!U||!d)return;r=String(r||'').slice(0,40);let id=d.id;
   if(!id){const now=Date.now(),c=CALLS.find(c=>c.k!='ack'&&c.k==d.k&&c.u!==U.uid&&(!(c.at&&c.at.toMillis)||now-c.at.toMillis()<18e4));if(c){id=c.id;d=c}}
   if(!id||fkAcks(id).some(a=>a.u==U.uid))return;
-  addDoc(collection(db,'calls'),{k:'ack',ref:id,u:U.uid,n:myN(),at:serverTimestamp()}).catch(()=>flash('Quittung konnte nicht gesendet werden'));
-  if(d.u&&d.u!==U.uid)ntfy('Funk quittiert',myN()+' hat deinen Ruf gesehen',3,['white_check_mark'],d.u);
-  flash('Quittiert ✓');funkRedraw();
+  {const ack={k:'ack',ref:id,u:U.uid,n:myN(),at:serverTimestamp()},bad=()=>flash('Quittung konnte nicht gesendet werden');addDoc(collection(db,'calls'),r?{...ack,r}:ack).catch(()=>r?addDoc(collection(db,'calls'),ack).catch(bad):bad())}
+  if(d.u&&d.u!==U.uid)ntfy('Funk quittiert',myN()+' hat deinen Ruf gesehen'+(r?' · '+r:''),3,['white_check_mark'],d.u);
+  flash(r?'Gesendet: '+r+' ✓':'Quittiert ✓');funkRedraw();
 }
 function fkWait(){
   if((A&&!isLiteU())||FKS.es||!window.EventSource||!U)return;let es;try{es=new EventSource(NTFY_SRV+'/'+ntfyMe()+'/sse?since=20s')}catch(_){return}FKS.es=es;
-  es.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(_){return}if(!m||m.event!='message'||!String(m.title||'').startsWith('Funk quittiert'))return;if(m.time&&m.time*1000<FKS.at-5000)return;const n=String(m.message||'').replace(/ hat deinen Ruf gesehen$/,'');if(!FKS.acks.includes(n)){FKS.acks.push(n);flash('✓ '+n+' hat quittiert');try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}funkRedraw()}};
+  es.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(_){return}if(!m||m.event!='message'||!String(m.title||'').startsWith('Funk quittiert'))return;if(m.time&&m.time*1000<FKS.at-5000)return;const mm=/^(.*?) hat deinen Ruf gesehen(?: · (.*))?$/.exec(String(m.message||'')),n=mm?mm[1]+(mm[2]?': '+mm[2]:''):String(m.message||'');if(!FKS.acks.includes(n)){FKS.acks.push(n);flash('✓ '+n+' hat quittiert');try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}funkRedraw()}};
   es.onerror=()=>{};setTimeout(()=>{try{es.close()}catch(_){}FKS.es=null},6e5);
 }
 function funkAlert(d){
@@ -2613,8 +2660,8 @@ function funkAlert(d){
   {const key=((FK[d.k]||FK.help)[0])+'|'+fkWho(d),now=Date.now();if(key==FKD.k&&now-FKD.t<20000)return;FKD={k:key,t:now}}
   pulse();try{navigator.vibrate&&navigator.vibrate([260,110,260,110,520])}catch(e){}
   const b=g$('funkb'),lab=(FK[d.k]||FK.help)[0],who=fkWho(d);FKB=d;
-  b.innerHTML='<div class=t><b>'+esc(lab)+'</b><span>'+esc(who)+'</span></div><button data-a=funkok>Quittieren</button>';
-  b.classList.add('on');clearTimeout(funkT);funkT=setTimeout(()=>b.classList.remove('on'),10000);
+  b.innerHTML='<div class=t><b>'+esc(lab)+'</b><span>'+esc(who)+'</span></div><div class=fkq><button data-a=funkok>Quittieren</button>'+FKQ.map(q=>'<button data-a=funkok data-r="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>';
+  b.classList.add('on');clearTimeout(funkT);funkT=setTimeout(()=>b.classList.remove('on'),15000);
   if(sbOn()){sbInit();FKP.push({lab,who,d});sbAl();sbTick()}
   if(document.visibilityState!='visible')notify('Funk: '+lab,who,{silent:true,tag:'funk',renotify:true});
 }
@@ -2740,11 +2787,23 @@ function applyLook(){
   r.classList.toggle('glassoff',lsGet('tkglass')=='0');
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=L[1];
 }
+const BGS=[['tech','Technisch','t1'],['haze','Haze','t2'],['pult','Pult','t3'],['glow','Cue-Glow','t4'],['off','Aus','']];
+const bgNow=()=>lsGet('tkbg')||'tech';
+function bgCard(){const b=bgNow();return '<div class=card><b>Hintergrund</b><p class=m style="margin:6px 0 0">Nur im Profi-Stil. <b>Haze</b>: weiche Lichtkegel mit leichtem Rauschen. <b>Pult</b>: Raster mit Pegelstreifen, der sich bei Musik bewegt. <b>Cue-Glow</b>: Farbe folgt dem Song oder Cue. <b>Aus</b> spart Akku.</p><div class=bgg>'+BGS.map(x=>'<button class="'+(b==x[0]?'on':'')+'" data-n=bg data-v='+x[0]+'><i class='+(x[2]||'')+'></i>'+x[1]+'</button>').join('')+'</div></div>'}
+function bgGlow(){
+  if(bgNow()!='glow')return;
+  try{let h;
+    if(AU&&!AU.paused&&curKey)h=[...String(curKey)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%360;
+    else{const e=typeof shEv=='function'?shEv():null,n=e?(lsGet('tkcue_'+e.id)||'').split(',').filter(Boolean).length:0;h=(262+n*47)%360}
+    document.documentElement.style.setProperty('--gh',h)}catch(_){}
+}
+setInterval(bgGlow,3000);
+['play','pause','ended'].forEach(n=>AU.addEventListener(n,()=>{document.documentElement.toggleAttribute('data-play',!AU.paused&&!AU.ended);bgGlow()}));
 function lookView(){
   const k=+lsGet('tklook')||0,off=lsGet('tkglass')=='0';
   const st=lsGet('tkstyle')||'pro';
   return '<h3>Darstellung</h3><div class=card><b>Stil</b><p class=m style="margin:6px 0 10px">Profi: ruhig und flach wie ein Mischpult. Modern: Glas, Farbverläufe, bunt. Gilt nur auf diesem Gerät.</p><div class=seg><button class="'+(st=='pro'?'on':'')+'" data-n=style data-v=pro>Profi</button><button class="'+(st=='modern'?'on':'')+'" data-n=style data-v=modern>Modern</button></div></div><div class=card><b>Akzentfarbe</b><div class=swr>'+LOOKS.map((l,i)=>'<button class="swc'+(i==k?' on':'')+'" data-a=look data-k='+i+' style="background:linear-gradient(135deg,'+l[1]+','+l[2]+')" aria-label="'+l[0]+'"></button>').join('')+'</div><p class=m style="margin:10px 0 0">Gilt nur auf diesem Gerät.</p></div>'
-   +'<div class=card><b>Glas-Effekt</b><p class=m style="margin:6px 0 10px">Der Unschärfe-Effekt sieht edel aus, kostet aber Leistung. Auf älteren iPads läuft die App ohne ihn flüssiger.</p><button data-a=glass>'+(off?'Glas-Effekt einschalten':'Glas-Effekt ausschalten')+'</button></div>'+thCard();
+   +(st=='pro'?bgCard():'')+'<div class=card><b>Glas-Effekt</b><p class=m style="margin:6px 0 10px">Der Unschärfe-Effekt sieht edel aus, kostet aber Leistung. Auf älteren iPads läuft die App ohne ihn flüssiger.</p><button data-a=glass>'+(off?'Glas-Effekt einschalten':'Glas-Effekt ausschalten')+'</button></div>'+thCard();
 }
 applyLook();
 
@@ -3107,7 +3166,7 @@ function funkPanel(){
   const loc='<input id=fkw type=text maxlength=60 placeholder="Wo bist du? z. B. Bühne links, Regie" autocomplete=off aria-label="Standort" value="'+esc(lsGet('tkfkw')||'')+'" style="width:100%;margin:0 0 10px">';
   const st=!A&&FKS.at?'<div style="margin:10px 0 0">'+(FKS.acks.length?'<span class="stt ok">✓ quittiert von '+esc(FKS.acks.join(', '))+'</span>':'<span class="stt warn">Gesendet · wartet auf Quittung</span>')+'</div>':'';
   if(!A)return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'+st+'<p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen und, wenn du willst, deinem Grund.</p>';
-  const log=CALLS.filter(c=>c.k!='ack').slice(0,6).map(c=>{const ak=fkAcks(c.id),ms=c.at&&c.at.toMillis?c.at.toMillis():Date.now(),mine=c.u===U.uid,me=ak.some(a=>a.u==U.uid),old=Date.now()-ms>12e4,chip=ak.length?'<span class="stt ok">✓ '+esc(ak.map(a=>a.n).join(', '))+'</span>':'<span class="stt '+(old?'bad':'warn')+'">'+(old?'nicht quittiert':'offen')+'</span>',btn=!mine&&!me&&!old?'<button class=p data-a=fkack data-id="'+esc(c.id)+'">Quittieren</button>':'';return '<div class=fl><span class=m>'+f(c.at)+'</span><div><b>'+esc((FK[c.k]||FK.help)[0])+'</b> <span class=m>'+esc(fkWho(c))+'</span><div style="margin-top:4px">'+chip+'</div></div>'+btn+'</div>'}).join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
+  const log=CALLS.filter(c=>c.k!='ack').slice(0,6).map(c=>{const ak=fkAcks(c.id),ms=c.at&&c.at.toMillis?c.at.toMillis():Date.now(),mine=c.u===U.uid,me=ak.some(a=>a.u==U.uid),old=Date.now()-ms>12e4,chip=ak.length?'<span class="stt ok">✓ '+esc(ak.map(a=>a.n+(a.r?' ('+a.r+')':'')).join(', '))+'</span>':'<span class="stt '+(old?'bad':'warn')+'">'+(old?'nicht quittiert':'offen')+'</span>',btn=!mine&&!me&&!old?'<span class=fkr><button class=p data-a=fkack data-id="'+esc(c.id)+'">Quittieren</button>'+FKQ.slice(0,2).map(q=>'<button data-a=fkack data-id="'+esc(c.id)+'" data-r="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</span>':'';return '<div class=fl><span class=m>'+f(c.at)+'</span><div><b>'+esc((FK[c.k]||FK.help)[0])+'</b> <span class=m>'+esc(fkWho(c))+'</span><div style="margin-top:4px">'+chip+'</div></div>'+btn+'</div>'}).join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
   return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
    +'<div class=fk-row>'+['sound','light','stop'].map(k=>'<button data-a=fk data-k='+k+'>'+FK[k][0]+'</button>').join('')+'</div>'
    +'<label class=fk-sw><input type=checkbox data-a=funkrx '+(funkRx?'checked':'')+'> Funk auf diesem Gerät empfangen</label>'
@@ -3254,8 +3313,8 @@ document.addEventListener('click',async ev=>{
     else if(a=='fk')funkSend(k,(g$('fkr')||{}).value)
     else if(a=='funkrx'){funkRx=t.checked;lsSet('tkfunk',funkRx?'':'0')}
     else if(a=='tmok'){tmAck(k)}
-    else if(a=='funkok'){funkAck(FKB);g$('funkb').classList.remove('on')}
-    else if(a=='fkack'){funkAck(CALLS.find(c=>c.id==t.dataset.id))}
+    else if(a=='funkok'){funkAck(FKB,t.dataset.r);g$('funkb').classList.remove('on')}
+    else if(a=='fkack'){funkAck(CALLS.find(c=>c.id==t.dataset.id),t.dataset.r)}
     else if(a=='sbgo')sbGo(t.dataset.k);
     else if(a=='sbc')sbCtl(t.dataset.k);
     else if(a=='promox')promoClose();
@@ -3484,6 +3543,7 @@ document.addEventListener('keydown',e=>{if(!SC.e||!((g$('lscn')&&!g$('lscn').hid
 
 // ===== Shows verwalten, exportieren, importieren, Stil =====
 document.documentElement.dataset.style=lsGet('tkstyle')||'pro';
+document.documentElement.dataset.bg=lsGet('tkbg')||'tech';bgGlow();
 function showsView(){
   const ed=SHE&&SHOWS.find(x=>x.id==SHE),used=id=>EV.filter(e=>e.show==id).length;
   const form=`<div class=card><b>${ed?'Show bearbeiten':'Neue Show'}</b><input type=text id=shn placeholder="Name, z. B. Sommerkonzert" maxlength=80 value="${esc(ed?ed.n:'')}"><textarea id=shs rows=8 placeholder="Eine Szene pro Zeile: Name | Ton-Szene | Licht-Szene | Notiz&#10;Intro | 1 | Preset 3 | Band kommt auf die Bühne">${esc(ed?ed.scenes:'')}</textarea><div class=stack><button class=p data-n=shsave>${ed?'Speichern':'Show anlegen'}</button>${ed?'<button data-n=shcancel>Abbrechen</button>':''}</div></div>`;
@@ -3499,7 +3559,8 @@ async function shExport(list,fn){
 document.addEventListener('click',async e=>{
   const t=e.target.closest&&e.target.closest('[data-n]');if(!t)return;const n=t.dataset.n,id=t.dataset.id,sh=SHOWS.find(x=>x.id==id);
   try{
-    if(n=='style'){lsSet('tkstyle',t.dataset.v);document.documentElement.dataset.style=t.dataset.v;render()}
+    if(n=='bg'){lsSet('tkbg',t.dataset.v);document.documentElement.dataset.bg=t.dataset.v;bgGlow();render()}
+    else if(n=='style'){lsSet('tkstyle',t.dataset.v);document.documentElement.dataset.style=t.dataset.v;render()}
     else if(n=='shsave'){const nm=($('#shn').value||'').trim().slice(0,80),sc=($('#shs').value||'').trim();if(!nm||!sc)return alert('Name und mindestens eine Szene eintragen.');if(SHE)await updateDoc(doc(db,'shows',SHE),{n:nm,scenes:sc});else await addDoc(collection(db,'shows'),{n:nm,scenes:sc,at:serverTimestamp()});SHE=null;render()}
     else if(n=='shedit'){SHE=id;render();scrollTo(0,0)}
     else if(n=='shcancel'){SHE=null;render()}
