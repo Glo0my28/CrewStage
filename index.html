@@ -858,7 +858,7 @@ let mdU=null,mfU=null,SMD=[],SFD=[];
 const myN=()=>(CN||(U&&(U.displayName||(isLiteU()?liteName():U.email)))||'Gast');
 // ===== Einfach-Modus: Benutzername + Passwort, reduzierte Ansicht =====
 const LITE_DOM='@crewstage.lite'; // Benutzername wird intern zu name@crewstage.lite
-let LL=/[?&]einfach/.test(location.search)||lsGet('tklite')=='1',liErr='',LF=null;
+let LL=/[?&]einfach/.test(location.search)||(()=>{try{return localStorage.getItem('tklite')=='1'}catch(e){return false}})(),liErr='',LF=null;
 const isLiteU=()=>!!(U&&U.email&&U.email.toLowerCase().endsWith(LITE_DOM));
 const isLite=()=>isLiteU()&&A;
 const AA=()=>A&&!isLiteU();
