@@ -953,6 +953,13 @@ function rsIsl(){
   return '<div class=rsi role=tablist aria-label="Live-Bereiche">'
    +[['clock','Uhr & Timer',PI.clock],['music','Musik',PI.note],['pdf','Skript',PDI.doc]].map(([k,l,i])=>'<button role=tab aria-selected='+on(k)+' class="'+(on(k)?'on':'')+'" data-a=rslt data-k='+k+'>'+i+l.replace('&','&amp;')+(k=='clock'?'<span class=dot id=rtb'+(n?'':' hidden')+'></span>':'')+'</button>').join('')+'</div>';
 }
+function rsFit(){
+  const i=document.querySelector('.rsi'),h=document.querySelector('.hhead .hello');
+  if(!i||!h)return;
+  const hh=h.parentNode.getBoundingClientRect();
+  h.style.flex='none';h.style.width=Math.max(0,Math.round(i.offsetLeft+i.offsetWidth-hh.left))+'px';
+}
+addEventListener('resize',rsFit);try{document.fonts&&document.fonts.ready.then(rsFit)}catch(_){}
 let _rsw=innerWidth>=1100;addEventListener('resize',()=>{const w=innerWidth>=1100;if(w!=_rsw){_rsw=w;try{render()}catch(_){}}});
 let remU=null,RS=null,RE=null,remLast=null,remPubT=0,remBeat=0,remBad='',remVT=0,primeOn=false,PDMSG='',pdSplit=lsGet('tksplit')!='0';
 function stopData(){try{ntfyStop()}catch(_){}[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=null;CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
@@ -1249,7 +1256,7 @@ function _render(){
   const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
-  a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav+(rsC?rsIsl():'');cuesDraw();funkDraw();fkChips();
+  a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav+(rsC?rsIsl():'');rsFit();cuesDraw();funkDraw();fkChips();
    if(view=='search'&&!open&&!edit){const q=$('#sq');if(q&&!SQ&&document.activeElement!==q)q.focus()}
 }
 function closeSubs(){unsub.forEach(f=>f());unsub=[];SU=[];QU=[];selq=''}
@@ -3834,6 +3841,21 @@ function spFit(){
   }catch(_){}
 }
 addEventListener('resize',spFit);addEventListener('orientationchange',()=>setTimeout(spFit,250));
+function srcSwitch(k){
+  lsSet('tkmsrc',k=='spotify'?'spotify':'');
+  if(k=='spotify'){try{AU.pause()}catch(_){}spStart()}else{if(SPS.pl)spApi('PUT','/me/player/pause').then(()=>setTimeout(spPoll,400))}
+  msrcDraw();
+}
+function srcClose(){const d=document.getElementById('srcq');if(d)d.remove()}
+function srcAsk(k){
+  srcClose();
+  const sp=k=='spotify',d=document.createElement('div');
+  d.id='srcq';d.className='fsh';d.dataset.a='srcno';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Quelle wechseln');
+  d.innerHTML='<div class=fsb data-a=noop><h3 style="margin:0 0 6px">Quelle wechseln?</h3><p class=m style="margin:0 0 16px">Zu <b>'+(sp?'Spotify':'Eigene Dateien')+'</b> wechseln? '+(sp?'Der Player mit eigenen Dateien wird dabei pausiert.':'Spotify wird dabei pausiert.')+'</p><div class=stack><button class=p data-a=srcyes data-k='+k+' id=srcy>Wechseln</button><button data-a=srcno>Abbrechen</button></div></div>';
+  document.body.appendChild(d);
+  try{document.getElementById('srcy').focus()}catch(_){}
+}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')srcClose()});
 function msrcDraw(){
   try{audSes();live.dataset.src=SRC();{const sp=SRC()=='spotify',a=g$('lmw'),b=g$('lmp');if(a)a.textContent='Musik · '+(sp?'Spotify':'Eigene Dateien')+' ⇄';if(b)b.textContent=sp?'Spotify ⇄':'Player ⇄'}document.querySelectorAll('#msrc button').forEach(b=>b.classList.toggle('on',b.dataset.k==SRC()));if(SRC()=='spotify')spDraw();spFit()}catch(_){}
 }
@@ -4018,10 +4040,10 @@ document.addEventListener('click',async ev=>{
     if(a=='msrc'){
       if(k=='spotify'&&!SPID()){view='set';sub='spot';if(isLive()){mode='plan';lsSet('tkmode','plan')}render();return}
       if(SRC()==k)return;
-      lsSet('tkmsrc',k=='spotify'?'spotify':'');
-      if(k=='spotify'){try{AU.pause()}catch(_){}spStart()}else{if(SPS.pl)spApi('PUT','/me/player/pause').then(()=>setTimeout(spPoll,400))}
-      msrcDraw();
+      srcAsk(k);
     }
+    else if(a=='srcyes'){srcClose();if(SRC()!=k)srcSwitch(k)}
+    else if(a=='srcno')srcClose();
     else if(a=='spc')spCtl(k);
     else if(a=='spgo')spLogin();
     else if(a=='spset'){if(isLive()){mode='plan';lsSet('tkmode','plan')}view='set';sub='spot';render()}
