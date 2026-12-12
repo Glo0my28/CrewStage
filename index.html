@@ -649,7 +649,20 @@ html[data-style=pro] .fab.fk{background:rgba(229,56,59,.13);color:#ff9a9a;border
  html[data-style=pro] .fab.fk{left:21px;right:auto;width:calc(var(--rail) - 28px);bottom:calc(26px + var(--sbh,0px));padding:11px 0;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.02em}
  html[data-style=pro] .fab.fk svg{width:22px;height:22px}
 }
-</style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
+/* ===== Präsentation (CrewStage) + Gast-QR im gleichen Look ===== */
+.promo{position:fixed;inset:0;z-index:160;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.2vh,34px);padding:24px max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:radial-gradient(120% 80% at 50% -10%,#2a1d86 0,#120c3c 45%,#07060f 100%);color:#fff;text-align:center;cursor:pointer;-webkit-user-select:none;user-select:none;overflow-x:hidden;overflow-y:auto;animation:fi .25s both}
+.promo[hidden]{display:none}
+.promo::after{content:'';position:fixed;left:50%;bottom:-18vh;width:140vw;height:40vh;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,138,61,.35),transparent);pointer-events:none}
+.promo>.pr-name{margin-top:auto}.promo>.pr-clock,.promo>.qrb{margin-bottom:auto}
+.pr-name{font:700 clamp(40px,min(11vw,13vh),132px)/1 var(--h,system-ui);letter-spacing:-.02em;position:relative;z-index:1}
+.pr-name b{color:#ff8a3d;font-weight:700}
+.pr-emb{width:min(36vh,64vw);height:auto;flex:none;filter:drop-shadow(0 22px 50px rgba(91,75,255,.5));position:relative;z-index:1}
+.pr-clock{font:700 clamp(44px,min(15vw,19vh),190px)/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;position:relative;z-index:1}
+.pr-h{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;font-size:12px;color:rgba(255,255,255,.45);z-index:1}
+.pr-qr .pr-name{font-size:clamp(32px,min(9vw,8vh),84px)}
+.pr-qr .pr-emb{width:min(20vh,34vw)}
+.pr-qr .qrb{width:min(320px,64vw,38vh);position:relative;z-index:1;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+</style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
 function show(m){
@@ -1140,7 +1153,7 @@ matchMedia('(min-width:900px)').addEventListener('change',()=>render());
 setInterval(()=>{const c=document.getElementById('clk'),l=document.getElementById('cks');if(c)c.textContent=hhmm();if(l)l.textContent=lessonNow()},10000);
 // ---- Live-Modus: Uhr, Timer, Player (liegt außerhalb von render(), damit nichts unterbrochen wird) ----
 const live=document.getElementById('live');
-let liveOn=false,liveBuilt=false,wlOn=lsGet('tkwl')!='0',stageOn=lsGet('tkstage')=='1',sndOn=lsGet('tksnd')!='0',WL=null,AC=null,alarmI=0,fading=false;
+var PRO=false;let liveOn=false,liveBuilt=false,wlOn=lsGet('tkwl')!='0',stageOn=lsGet('tkstage')=='1',sndOn=lsGet('tksnd')!='0',WL=null,AC=null,alarmI=0,fading=false;
 let TM=[];try{const a=JSON.parse(localStorage.getItem('tktm')||'[]');if(Array.isArray(a))TM=a.filter(t=>t&&typeof t=='object'&&t.id&&isFinite(t.dur)&&isFinite(t.left)&&isFinite(t.end))}catch(e){}
 const saveTM=()=>{try{localStorage.setItem('tktm',JSON.stringify(TM))}catch(e){}};
 const AU=new Audio();AU.preload='auto';let volOK=false;try{AU.volume=.5;volOK=AU.volume==.5;AU.volume=1}catch(e){}
@@ -1218,7 +1231,7 @@ function nextLine(){
 setInterval(liveTick,250);
 
 // Display wach halten und Bühnenmodus (dunkel)
-async function wakeSet(){try{const need=(wlOn&&liveOn)||(IPAD&&!!remU);if(need&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!need&&WL){await WL.release();WL=null}}catch(e){}}
+async function wakeSet(){try{const need=PRO||(wlOn&&liveOn)||(IPAD&&!!remU);if(need&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!need&&WL){await WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){wakeSet();if(IPAD)remPub()}});
 {const ob=document.createElement('div');ob.id='offb';ob.textContent='Offline · gespeicherte Daten werden angezeigt';document.body.appendChild(ob);const up=()=>ob.classList.toggle('on',!navigator.onLine);addEventListener('online',()=>{up();if(IPAD)remPub()});addEventListener('offline',up);up()}
 function drawTools(){
@@ -1847,7 +1860,7 @@ function buildLive(){
   liveBuilt=true;
   live.innerHTML=`<div class=lv>
 <div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw>Musik</span><span class=lp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button><button role=tab data-l=lt data-k=pdf>${PDI.doc}<span>Skript</span></button></div>
-<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
+<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button><button data-l=promo id=bpro>🎬 Präsentation</button></div>
 <div class=lwall><section class="tile lclock" data-l=clfs role=button tabindex=0 aria-label="Uhr im Vollbild"><div class=lc id=lc></div><div class=ld id=ld></div><div class=ln id=ln></div></section>
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
@@ -1943,6 +1956,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='rstart'){lsSet('tkrun',JSON.stringify({d:today(),t:Date.now()}));runTick()}
     else if(l=='rreset'){lsSet('tkrun','');runTick()}
     else if(l=='clfs')clfsOpen();
+    else if(l=='promo')promoOpen();
     else if(l=='tat'){const v=g$('ltt').value;if(!v)return alert('Bitte eine Uhrzeit wählen.');ac();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);const df=d-Date.now();if(df<=0)return alert('Diese Uhrzeit ist heute schon vorbei.');addTimer(df,'bis '+v+' Uhr','at')}
     else if(l=='tp'&&tm){if(tm.run){tm.left=Math.max(0,tm.end-Date.now());tm.run=false}else{if(tm.left<=0||tm.done)tm.left=tm.dur;tm.end=Date.now()+tm.left;tm.run=true;tm.done=false;tm.ack=false}saveTM();drawTimers()}
     else if(l=='tr'&&tm){tm.run=false;tm.left=tm.dur;tm.done=false;tm.ack=false;saveTM();drawTimers()}
@@ -2192,7 +2206,7 @@ document.addEventListener('click',async e=>{
     else if(n=='tps'){const it=lines($('#f-i').value);if(!it.length)return alert('Die Liste „Benötigt“ ist leer.');const nm=(prompt('Name der Vorlage:')||'').trim().slice(0,60);if(nm){await addDoc(collection(db,'templates'),{n:nm,items:it});alert('Vorlage gespeichert.')}}
     else if(n=='tpd'){const x=TPL.find(v=>v.id==$('#f-tpl').value);if(x&&confirm('Vorlage „'+x.n+'“ löschen?'))await deleteDoc(doc(db,'templates',x.id))}
     else if(n=='plx'){edit.plan='';$('#f-plh').textContent='Plan wird beim Speichern entfernt'}
-    else if(n=='gqr'){const l=location.origin+location.pathname+'?gast',m=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm'),q=(m.default||m)(0,'M');q.addData(l);q.make();ovl(`<div class=qrb>${q.createSvgTag({scalable:true,cellSize:4,margin:2})}<p><b>Gast-Zugang</b><br>Scannen und das Passwort eingeben</p></div>`)}
+    else if(n=='gqr'){const l=location.origin+location.pathname+'?gast',m=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm'),q=(m.default||m)(0,'M');q.addData(l);q.make();promoQR(q.createSvgTag({scalable:true,cellSize:4,margin:2}))}
   }catch(x){alert(x.code=='permission-denied'?'Keine Berechtigung. Sind die neuen Firestore-Regeln veröffentlicht?':x.message)}
 });
 
@@ -2437,7 +2451,30 @@ function clfsTick(){
   sbTxt('cfsI',[d.timer.v!='–'?'⏱ '+d.timer.l+' '+d.timer.v:'',d.ev?'Event läuft seit '+d.ev:''].filter(Boolean).join('   ·   '));
 }
 setInterval(clfsTick,250);
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&CFS)clfsClose()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(CFS)clfsClose();if(PRO)promoClose()}});
+// ---- Präsentation: Name, Logo, genaue Uhr (Vollbild) ----
+function brandEmb(p){return `<svg class="pr-emb" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="${p}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d86"/><stop offset="1" stop-color="#0a0818"/></linearGradient><linearGradient id="${p}m" x1="0" y1="196" x2="0" y2="512" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8f5cff" stop-opacity=".7"/><stop offset="1" stop-color="#8f5cff" stop-opacity="0"/></linearGradient><clipPath id="${p}c"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#${p}c)"><rect width="512" height="512" fill="url(#${p}b)"/><polygon points="214,196 298,196 480,512 32,512" fill="url(#${p}m)"/><ellipse cx="256" cy="470" rx="190" ry="34" fill="#ff8a3d" opacity=".45"/><rect x="240" y="78" width="32" height="40" rx="8" fill="#8f7dff"/><rect x="186" y="108" width="140" height="92" rx="30" fill="#fff"/><ellipse cx="256" cy="196" rx="60" ry="16" fill="#ffbe8c"/><ellipse cx="256" cy="197" rx="40" ry="10" fill="#ff8a3d"/></g></svg>`}
+function promoOpen(){
+  const o=g$('promo');if(!o)return;
+  o.innerHTML='<div class="pr-name">Crew<b>Stage</b></div>'+brandEmb('pe')+'<div class="pr-clock" id="prT"></div><div class="pr-h">Tippen zum Schließen</div>';
+  PRO=true;o.hidden=false;promoTick();try{wakeSet()}catch(_){}
+  try{const f=o.requestFullscreen||o.webkitRequestFullscreen;if(f)Promise.resolve(f.call(o)).catch(()=>{})}catch(_){}
+}
+function promoClose(){
+  PRO=false;const o=g$('promo');if(o){o.hidden=true;o.innerHTML=''}
+  try{wakeSet()}catch(_){}
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}
+}
+function promoTick(){if(!PRO)return;sbTxt('prT',new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))}
+setInterval(promoTick,250);
+document.addEventListener('fullscreenchange',()=>{if(PRO&&!document.fullscreenElement)promoClose()});
+// Gast-QR im gleichen Look, ohne Uhr
+function promoQR(svg){
+  const o=document.createElement('div');o.className='promo pr-qr';o.setAttribute('role','button');
+  o.innerHTML='<div class="pr-name">Crew<b>Stage</b></div>'+brandEmb('pq')+'<div class="qrb">'+svg+'<p><b>Gast-Zugang</b><br>Scannen und das Passwort eingeben</p></div><div class="pr-h">Tippen zum Schließen</div>';
+  o.onclick=()=>o.remove();document.body.appendChild(o);
+}
+
 
 // ---- Darstellung: Akzentfarbe + Glas-Effekt (lokal pro Gerät) ----
 const LOOKS=[['Violett','#5b4bff','#8b6bff','#ff8a3d'],['Blau','#1e7bff','#46b3ff','#ff8a3d'],['Grün','#12a150','#3ccf7a','#ff8a3d'],['Pink','#e0307f','#ff6fae','#ffb020'],['Orange','#f26a1b','#ffa14a','#5b4bff'],['Türkis','#0aa5a5','#36d1d1','#ff6a5c']];
@@ -2864,6 +2901,7 @@ document.addEventListener('click',async ev=>{
     else if(a=='sbgo')sbGo(t.dataset.k);
     else if(a=='sbc')sbCtl(t.dataset.k);
     else if(a=='clfsx')clfsClose();
+    else if(a=='promox')promoClose();
     else if(a=='sbok'){FKP.shift();g$('funkb').classList.remove('on');if(!FKP.length){const b=g$('sbar');b&&b.classList.remove('al');sbRP=false;clearTimeout(sbPT)}sbTick()}
     else if(a=='funktest'){pulse();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
     else if(a=='docadd'){g$('docfile').click()}
