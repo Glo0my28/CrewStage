@@ -690,6 +690,31 @@ html[data-lv] #app::after{display:none!important}
 html[data-style=pro] .sbk #sbDk,html[data-stage] .sbk #sbDk{color:#ffd45a}
 .sbk #sbDk.on{background:linear-gradient(180deg,#ffd23f,#e0a100);color:#1a1200;border-color:transparent;box-shadow:0 0 22px rgba(255,190,0,.55)}
 .prow.sw::before{justify-content:flex-end;padding:0 16px 0 0}
+
+/* ===== Spotify, Dimm ===== */
+.msrc{grid-column:1/-1;margin:0 0 4px}
+#spp{display:none;grid-column:1/-1}
+#live[data-src=spotify] #lpm>.pcard,#live[data-src=spotify] #lpm>.plibc{display:none}
+#live[data-src=spotify] #lpm>#spp{display:grid;gap:var(--gap,14px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){#live[data-src=spotify] #lpm>#spp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+#spp .tile{margin:0;display:block}
+.sp-hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.sp-hd b{font-size:17px}
+.sp-dot{width:12px;height:12px;border-radius:50%;background:#1ed760;box-shadow:0 0 12px #1ed760}
+.sp-hd select{margin:0 0 0 auto;width:auto;max-width:60%;padding:8px 12px;font-size:14px;border-radius:99px}
+.part.cov{background-size:cover;background-position:center;color:transparent}
+.sp-sr{display:flex;gap:8px;margin-bottom:12px}.sp-sr input{margin:0;flex:1}
+.spr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bi)}
+.spr .spm{flex:1;min-width:0}.spr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spr small{color:var(--m);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spr button{min-height:40px;padding:8px 12px;font-size:14px;flex:none}.spr button svg{width:18px;height:18px}
+#spq h4,#spres h4{margin:14px 0 4px;font-size:13px;color:var(--m);text-transform:uppercase;letter-spacing:.08em}
+#sbDk.on,.pfade button.on{background:linear-gradient(160deg,#ffb04a,#e8791a);color:#fff;border-color:transparent}
+.dmw label{display:block;margin:16px 0 4px}.dmw .fl{display:block;margin-bottom:8px;color:var(--m)}.dmw input[type=range]{width:100%;margin:0}
+.sp-ol{padding-left:20px;margin:10px 0 14px;display:grid;gap:12px}.sp-ol li{line-height:1.45}
+.sp-uri{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--c2);font:13px/1.35 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.pill{padding:4px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--c2);color:var(--m)}.pill.ok{background:rgba(30,215,96,.2);color:#0a8a3a}
+.row2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.msrc{display:flex}.msrc button{flex:1}
+.sp-sr button{flex:none}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -915,7 +940,7 @@ function histView(){
    +(past.length?'<div class=cols>'+past.map(e=>{const a=ATT[e.id];return `<div>${rw(e)}<div class=m style="margin:-4px 14px 8px">${a&&a.length?'Anwesend ('+a.length+'): '+esc(a.join(', ')):'Anwesenheit nicht eingetragen'}</div></div>`}).join('')+'</div>':'<div class="card m">Noch keine vergangenen Termine.</div>');
 }
 const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['look','Darstellung','Akzentfarbe und Glas-Effekt','🎨'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']];
-const SMA=[['pw','Zugangspasswort','Passwort der Gruppe ändern','🔑'],['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜']];
+const SMA=[['pw','Zugangspasswort','Passwort der Gruppe ändern','🔑'],['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜'],['spot','Spotify','Fernsteuerung für den Musik-Player','🟢'],['dim','Dimmen &amp; Lautstärke','Dimm-Pegel, Dauer, iPad-Lautstärke','🔉']];
 const WIDE=()=>matchMedia('(min-width:900px)').matches;
 function splitView(title,groups,def,bodyFn){
   const cur=sub||(WIDE()?def:'');
@@ -931,6 +956,7 @@ function setv(){
     else if(k=='plan')b=plCard();
     else if(k=='push')b=pushView();
     else if(k=='cal')b='<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
+    else if(A&&k=='spot')b=spView();else if(A&&k=='dim')b=dimView();
     else if(A&&k=='pw')b=pwCard();
     else if(A&&k=='plans')b=plAll();
     else if(A&&k=='hist')b=histView();
@@ -1031,7 +1057,7 @@ function form(){
 function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='scin'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='dmlv'||ae.id=='dmt'||ae.id=='spid'||ae.id=='spvol'||ae.id=='spseek'||ae.id=='spsr'||ae.id=='scin'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
@@ -1321,7 +1347,7 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const fail=x=>alert(x&&x.code=='permission-denied'?'Keine Berechtigung. Sind die neuen Firestore-Regeln veröffentlicht und bist du als Admin eingetragen?':(x&&x.message)||String(x));
 let PM=lsGet('tkpm');if(!['single','all','shuffle'].includes(PM))PM='single';
 let LV={src:lsGet('tksrc')=='dev'?'dev':'sh',fid:''},curKey='',QK=[],SH=[],SHI=0,MENU='',MV='',UPMSG='',PSTAT='',CACHED=new Set(),loadTok=0,upBusy=false,fadeI=0,fadeV=1;
-let VOL=(()=>{const v=parseFloat(lsGet('tkvol'));return isFinite(v)&&v>=0&&v<=1?v:1})();if(volOK)AU.volume=VOL;
+let VOL=(()=>{const v=parseFloat(lsGet('tkvol'));return isFinite(v)&&v>=0&&v<=1?v:1})();if(volOK)AU.volume=volEff();
 let QQ=[],LB='lib',CTX='',SW=null,SWT=0,toastT=0;try{const a=JSON.parse(lsGet('tkqq')||'[]');if(Array.isArray(a))QQ=a.filter(x=>typeof x=='string')}catch(e){}
 const FDS=[2,3,5,10,15];let FD=FDS.includes(+lsGet('tkfd'))?+lsGet('tkfd'):5,pendIn=false,LT=['music','lib','pdf'].includes(lsGet('tklt'))?lsGet('tklt'):'clock';
 const src=()=>A?LV.src:'dev';
@@ -1466,19 +1492,19 @@ async function playKey(k,play,q,fromQ){
 }
 function startDefault(play){const q=curKeys();if(!q.length){alert('In diesem Ordner liegen noch keine Dateien.');return}playKey(PM=='shuffle'?shuf(q)[0]:q[0],play!==false,q)}
 function go(d){const was=!AU.paused;if(d>0){const qk=nextQ();if(qk){playKey(qk,was,null,true);return}}if(!curKey){startDefault(was);return}const k=stepKey(d,false);if(k)playKey(k,was);else if(d<0)AU.currentTime=0}
-function fadeStop(){if(fadeI){clearInterval(fadeI);fadeI=0}if(volOK)AU.volume=VOL}
+function fadeStop(){if(fadeI){clearInterval(fadeI);fadeI=0}if(volOK)AU.volume=volEff()}
 function fadeTo(from,to,sec,done){
   fadeStop();const t0=Date.now();AU.volume=from;
   fadeI=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/(sec*1000));AU.volume=Math.max(0,Math.min(1,from+(to-from)*k));
     if(k>=1){clearInterval(fadeI);fadeI=0;done&&done();drawNow()}},50);
   drawNow();
 }
-function fadeOut(){if(AU.paused||fadeI||!volOK)return;fadeTo(AU.volume,0,FD,()=>{AU.pause();AU.volume=VOL})}
+function fadeOut(){if(AU.paused||fadeI||!volOK)return;fadeTo(AU.volume,0,FD,()=>{AU.pause();AU.volume=volEff()})}
 function fadeIn(){
   if(!volOK||fadeI||PSTAT)return;
   if(!curKey){const q=curKeys();if(!q.length)return alert('In diesem Ordner liegen noch keine Dateien.');pendIn=true;playKey(PM=='shuffle'?shuf(q)[0]:q[0],true,q);return}
   if(!AU.paused)return;
-  AU.volume=0;AU.play().then(()=>fadeTo(0,VOL,FD)).catch(()=>{AU.volume=VOL});
+  AU.volume=0;AU.play().then(()=>fadeTo(0,volEff(),FD)).catch(()=>{AU.volume=volEff()});
 }
 function pTime(){
   if(!liveBuilt)return;
@@ -1541,7 +1567,7 @@ function remExec(c){
   else if(a=='seek'){if(isFinite(AU.duration)&&c.f>=0&&c.f<=1)AU.currentTime=c.f*AU.duration}
   else if(a=='pm'&&['single','all','shuffle'].includes(c.v)){PM=c.v;lsSet('tkpm',PM);AU.loop=pLoop&&PM=='single';SH=[];drawNow()}
   else if(a=='loop'){pLoop=!pLoop;lsSet('tkloop',pLoop?'1':'');AU.loop=pLoop&&PM=='single';drawNow()}
-  else if(a=='vol'){if(volOK&&c.v>=0&&c.v<=1){VOL=+c.v;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=VOL}}
+  else if(a=='vol'){if(volOK&&c.v>=0&&c.v<=1){VOL=+c.v;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=volEff()}}
   else if(a=='fin')fadeIn()
   else if(a=='fout')fadeOut()
   else if(a=='go'){const q=(Array.isArray(c.q)?c.q:[]).filter(k=>typeof k=='string'&&trk(k));if(trk(c.k))playKey(c.k,c.p!==false,q.length?q:undefined)}
@@ -1642,7 +1668,7 @@ const PI={
 const WMQ=window.matchMedia?matchMedia('(min-width:720px)'):{matches:true};
 function applyLT(){
   const eff=WMQ.matches&&LT=='lib'?'music':LT;
-  live.dataset.t=LT;
+  live.dataset.t=LT;msrcDraw();
   live.querySelectorAll('.lseg [data-k]').forEach(b=>{const on=b.dataset.k==eff;b.className=(on?'on ':'')+(b.classList.contains('lt-lib')?'lt-lib':'');b.setAttribute('aria-selected',on)});
   if(eff=='pdf'){pdDraw()}else if(eff!='clock'){drawPL();drawNow();pTime()}
 }
@@ -1929,6 +1955,7 @@ function buildLive(){
 <div class=tcus><span class=m>Bis</span><input type=time id=ltt aria-label="Uhrzeit"><button data-l=tat>Countdown bis Uhrzeit</button></div>
 </section><section class="tile lrun" id=lrun><h4>Event läuft seit</h4><div class=lrt id=lrt>–:––:––</div><div class=lrs id=lrs></div><div class=lrb id=lrb></div></section><div class=tml2 id=ltl></div><section class="tile lscn" id=lscn hidden></section><section class="tile lcues" id=lcues hidden></section><section class="tile lpatch" id=lpatch hidden></section></div></div>
 <section class=lmusic id=lpm>
+<div class="seg msrc" id=msrc role=group aria-label="Musikquelle"><button data-a=msrc data-k=local>Eigene Dateien</button><button data-a=msrc data-k=spotify>Spotify</button></div><div id=spp></div>
 <div class=pmini id=pmini data-l=lt data-k=music role=button aria-label="Zum Player"><span class=pmt id=pmt></span><button class=p id=pmp data-l=pplay aria-label="Abspielen oder Pause"></button></div>
 <div class="tile pcard">
 <div class=prem id=prem hidden></div>
@@ -1961,7 +1988,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
   applyLT();pdBind();pdGrip();pdLoad();drawRem();drawRunBtns();
   drawTools();drawTimers();drawPL();drawNow();refreshCached();
   idbAll().then(r=>{if(r.length){PLI=r.concat(PLI.filter(x=>typeof x.id=='string'));drawPL();drawNow()}}).catch(()=>{});
-  live.addEventListener('input',e=>{const el=e.target,i=el.id;if(el.classList&&el.classList.contains('rg'))el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(i=='pseek'&&!REMON()&&isFinite(AU.duration))AU.currentTime=el.value/1000*AU.duration;if(i=='pvol'){if(REMON())remVol(+el.value);else{VOL=+el.value;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=VOL}}});
+  live.addEventListener('input',e=>{const el=e.target,i=el.id;if(el.classList&&el.classList.contains('rg'))el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');if(i=='pseek'&&!REMON()&&isFinite(AU.duration))AU.currentTime=el.value/1000*AU.duration;if(i=='pvol'){if(REMON())remVol(+el.value);else{VOL=+el.value;lsSet('tkvol',String(VOL));if(!fadeI)AU.volume=volEff()}}});
   live.addEventListener('change',e=>{if(e.target.id=='pseek'&&REMON()&&RS){const f=e.target.value/1000;remSend({a:'seek',f});RS.pos=f*(RS.dur||0);RS.rx=Date.now()}if(e.target.id=='pfile')addFiles(e.target.files).then(()=>{e.target.value=''}).catch(x=>{e.target.value='';fail(x)})});
   let DR=null;
   const drPos=e=>{
@@ -2470,6 +2497,7 @@ function sbData(){
   let song='',pl=false;
   let left=null;
   try{if(REMON()){song=(RS&&RS.n)||'';pl=!!(RS&&RS.pl)}else{const t=trk(curKey);song=t?bn(t.name):'';pl=!!t&&!AU.paused;if(pl&&isFinite(AU.duration)&&AU.duration>0){left=AU.duration-AU.currentTime}}}catch(_){}
+  if(SRC()=='spotify'&&SPT){song=SPS.name?SPS.name+(SPS.art?' · '+SPS.art:''):'';pl=!!SPS.pl;left=SPS.dur&&SPS.pl?(SPS.dur-spProg())/1000:null}
   return{timer,ev:r?hms(now-r.start):'',song,pl,left};
 }
 function sbTick(){
@@ -2500,6 +2528,7 @@ function sbGo(k){
   try{setLT(k)}catch(_){}
 }
 function sbCtl(k){
+  if(SRC()=='spotify'&&SPT){spCtl(k);setTimeout(sbTick,250);return}
   try{
     if(k=='play'){fadeStop();if(!curKey)startDefault(true);else if(AU.paused)AU.play().catch(()=>{});else AU.pause()}
     else if(k=='next')go(1);
@@ -2603,12 +2632,8 @@ function shView(){
 }
 const shJ2=()=>{try{return JSON.parse(lsGet('tkse')||'{}')}catch(_){return{}}};
 function seSet(f){if(!curKey)return;const m=shJ2(),o=m[curKey]||{};f(o);if(!o.s&&!o.e)delete m[curKey];else m[curKey]=o;lsSet('tkse',JSON.stringify(m));render()}
-function stopAudio(sec){if(AU.paused)return;if(volOK&&sec)fadeTo(AU.volume,0,sec,()=>{AU.pause();AU.volume=VOL});else AU.pause()}
-function duck(){
-  if(!volOK)return flash('Auf diesem Gerät lässt sich die Lautstärke nicht per App regeln.');
-  DUK=!DUK;{const dk=g$('sbDk');if(dk)dk.classList.toggle('on',DUK)}const to=DUK?VOL*.25:VOL;clearInterval(DKi);
-  DKi=setInterval(()=>{const d=to-AU.volume;if(Math.abs(d)<.02){AU.volume=to;clearInterval(DKi)}else AU.volume=Math.max(0,Math.min(1,AU.volume+d*.25))},40);render();
-}
+function stopAudio(sec){if(AU.paused)return;if(volOK&&sec)fadeTo(AU.volume,0,sec,()=>{AU.pause();AU.volume=volEff()});else AU.pause()}
+function duck(){dimToggle()}
 AU.addEventListener('playing',()=>{const o=shJ2()[curKey];if(o&&o.s&&AU.currentTime<o.s-.3)AU.currentTime=o.s});
 setInterval(()=>{const o=shJ2()[curKey];if(o&&o.e&&!AU.paused&&AU.currentTime>=o.e&&!fadeI)stopAudio(FD)},200);
 function fkChips(){
@@ -3158,7 +3183,7 @@ applyTh();
 var SBL='';function shSub(k,t){if(SBL!=k){SBL=k;STAB=t;lsSet('tkst',t)}return showPage()}
 
 // ---- Rechner, Schnellnotiz, Teilen ----
-var CV={d:'',b:'',t:'20'},TAPS=[];
+var CALC={d:'',b:'',t:'20'},TAPS=[];
 function shMore(){var e=shEv();if(!e)return'';return '<!--T:live--><h3>Schnellnotiz</h3><div class=card><textarea id=qnote data-k="'+e.id+'" rows=3 placeholder="Notiz für diese Show (nur auf diesem Gerät) …">'+esc(lsGet('tkqn_'+e.id))+'</textarea></div><!--T:prep--><h3>Teilen</h3><div class=card><p class=m style="margin-top:0">Fasst Ablauf, Phasen, Eingangsliste, Steckbrief und Kontakte als Text zusammen.</p><button data-x=shexp>📤 Show-Mappe teilen / kopieren</button></div>'}
 function shText(){var e=shEv();if(!e)return'';var s=e.show||{},L=[e.title+' · '+e.date,''],cu=lines(e.cues||'');
  if(cu.length)L.push('ABLAUF'),cu.forEach(function(c,i){L.push((i+1)+'. '+c)}),L.push('');
@@ -3167,10 +3192,10 @@ function shText(){var e=shEv();if(!e)return'';var s=e.show||{},L=[e.title+' · '
  if(s.ven)L.push('RAUM',s.ven,'');
  if((s.con||[]).length){L.push('KONTAKTE');s.con.forEach(function(x){L.push([x.n,x.t,x.r].filter(Boolean).join(' | '))})}
  return L.join('\n')}
-function calcView(){return '<h3>Tontechnik-Rechner</h3><div class=card><b>Delay-Line</b><p class=m style="margin:4px 0 8px">Laufzeit des Schalls über die Entfernung.</p><label>Entfernung (m)<input id=cdm type=number inputmode=decimal value="'+esc(CV.d)+'"></label><label>Temperatur (°C)<input id=cdt type=number inputmode=decimal value="'+esc(CV.t)+'"></label><div class=cres id=cdr></div></div><div class=card><b>Tempo → Delay</b><label>BPM<input id=cbp type=number inputmode=decimal value="'+esc(CV.b)+'"></label><button data-x=tap style="margin:8px 0">👆 Tap-Tempo</button><div id=cbr></div></div>'}
-function calcUpd(){var d=$('#cdm'),b=$('#cbp');if(!d||!b)return;CV.d=d.value;CV.b=b.value;CV.t=$('#cdt').value;var m=parseFloat(CV.d),t=parseFloat(CV.t),r=$('#cdr'),c=331.3+.606*(isNaN(t)?20:t);
+function calcView(){return '<h3>Tontechnik-Rechner</h3><div class=card><b>Delay-Line</b><p class=m style="margin:4px 0 8px">Laufzeit des Schalls über die Entfernung.</p><label>Entfernung (m)<input id=cdm type=number inputmode=decimal value="'+esc(CALC.d)+'"></label><label>Temperatur (°C)<input id=cdt type=number inputmode=decimal value="'+esc(CALC.t)+'"></label><div class=cres id=cdr></div></div><div class=card><b>Tempo → Delay</b><label>BPM<input id=cbp type=number inputmode=decimal value="'+esc(CALC.b)+'"></label><button data-x=tap style="margin:8px 0">👆 Tap-Tempo</button><div id=cbr></div></div>'}
+function calcUpd(){var d=$('#cdm'),b=$('#cbp');if(!d||!b)return;CALC.d=d.value;CALC.b=b.value;CALC.t=$('#cdt').value;var m=parseFloat(CALC.d),t=parseFloat(CALC.t),r=$('#cdr'),c=331.3+.606*(isNaN(t)?20:t);
  r.innerHTML=m>0?(m/c*1000).toFixed(1)+' ms<br><span class=m style="font-size:14px;font-weight:500">+ ca. 10 ms Haas-Zugabe: '+(m/c*1000+10).toFixed(1)+' ms · Schall '+c.toFixed(0)+' m/s</span>':'<span class=m style="font-size:14px;font-weight:500">Entfernung eingeben</span>';
- var bp=parseFloat(CV.b),o=$('#cbr');if(!(bp>0)){o.innerHTML='';return}var q=60000/bp;
+ var bp=parseFloat(CALC.b),o=$('#cbr');if(!(bp>0)){o.innerHTML='';return}var q=60000/bp;
  o.innerHTML='<table class=shtb><tr><th>Note</th><th>ms</th><th>Hz</th></tr>'+[['1/1',4],['1/2',2],['1/4',1],['1/8',.5],['1/16',.25],['1/8 punktiert',.75],['1/4 Triole',2/3]].map(function(x){var v=q*x[1];return '<tr><td>'+x[0]+'</td><td>'+v.toFixed(1)+'</td><td>'+(1000/v).toFixed(2)+'</td></tr>'}).join('')+'</table>'}
 var _r2=render;render=function(){_r2();try{calcUpd()}catch(_){}};
 document.addEventListener('input',function(e){var i=e.target&&e.target.id;if(i=='cdm'||i=='cdt'||i=='cbp')calcUpd();else if(i=='qnote'){lsSet('tkqn_'+(e.target.dataset.k||'g'),e.target.value)}});
@@ -3325,4 +3350,284 @@ document.addEventListener('click',e=>{
   else if(n=='hcopy'){const m=hiGet(),S=sceneRows(),tx=Object.keys(m).filter(k=>m[k].length).sort((a,b)=>a-b).map(k=>'Szene '+(+k+1)+(S[k]?' · '+S[k].n:'')+'\n'+m[k].map(x=>hiT(x.t)+'  '+x.n).join('\n')).join('\n\n');
     if(navigator.share)navigator.share({title:'Wiedergabe-Verlauf',text:tx}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>flash('Kopiert'))}
 });
+
+// ===== Spotify-Fernsteuerung, Dimm-Einstellungen, App-Lautstärke auf dem iPad =====
+var DIMLV=Math.min(80,Math.max(5,+lsGet('tkdimlv')||25)),DIMT=(()=>{const v=parseFloat(lsGet('tkdimt'));return isFinite(v)&&v>=0&&v<=10?v:1.5})();
+function volEff(){return VOL*(DUK?DIMLV/100:1)}
+const SRC=()=>lsGet('tkmsrc')=='spotify'?'spotify':'local';
+
+// ---- iPad: Lautstärke der eigenen Dateien über Web Audio regeln (Safari ignoriert audio.volume) ----
+var AUV=1,ROUTED=false,DKr=0;
+function routeAudio(){
+  if(volOK||lsGet('tkroute')=='0')return;
+  try{
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+    const c=ac();if(!c||!c.createMediaElementSource)return;
+    const src=c.createMediaElementSource(AU),g=c.createGain();src.connect(g);g.connect(c.destination);g.gain.value=1;AUV=1;
+    Object.defineProperty(AU,'volume',{configurable:true,get(){return AUV},set(v){v=Math.max(0,Math.min(1,+v||0));AUV=v;try{g.gain.setTargetAtTime(v,c.currentTime,.012)}catch(_){g.gain.value=v}}});
+    ROUTED=true;volOK=true;AU.volume=volEff();
+    const un=()=>{try{ac()}catch(_){}};
+    ['pointerdown','touchend','keydown'].forEach(n=>document.addEventListener(n,un,{passive:true}));
+    AU.addEventListener('play',un);document.addEventListener('visibilitychange',un);
+    AU.addEventListener('playing',()=>{try{if(AC&&AC.state!='running'){AC.resume().catch(()=>{});flash('Audio wird freigegeben: einmal auf den Bildschirm tippen')}}catch(_){}});
+  }catch(e){ROUTED=false}
+}
+routeAudio();
+
+// ---- Dimm: Pegel und Dauer sind in den Einstellungen einstellbar ----
+function dimMark(){document.querySelectorAll('#sbDk,[data-a=spc][data-k=dim],[data-a=dimb]').forEach(b=>b.classList.toggle('on',DUK))}
+function dimToggle(){
+  if(SRC()=='spotify'&&SPT){DUK=!DUK;dimMark();spDim();return}
+  if(!volOK)return flash('Auf diesem Gerät lässt sich die Lautstärke nicht per App regeln.');
+  DUK=!DUK;dimMark();clearInterval(DKr);clearInterval(DKi);
+  const from=AU.volume,to=volEff(),T=DIMT*1000,t0=Date.now();
+  if(fadeI)return;
+  if(!T){AU.volume=to;return}
+  DKr=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/T);AU.volume=from+(to-from)*k;if(k>=1)clearInterval(DKr)},30);
+}
+
+// ---- Spotify: Anmeldung (PKCE, ohne Server) ----
+const SPID=()=>lsGet('tkspid'),SPR=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+var SPT=(()=>{try{return JSON.parse(lsGet('tksp')||'null')}catch(_){return null}})();
+var SPS={ok:false,pl:false,name:'',art:'',img:'',prog:0,dur:0,at:0,vol:null,dev:null,err:'',hold:0},SPQ={cur:null,q:[]},SPD=[],SPBusy=false,SPB=50,SPr=0,SPpoll=0,SPqT=0,SPdrag=false,SPres=[],SPnote='',SPnoteT=0;
+const SPSCOPE='user-read-playback-state user-modify-playback-state user-read-currently-playing';
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function spLogin(){
+  const id=SPID();if(!id)return alert('Trag zuerst die Client-ID ein.');
+  if(!window.crypto||!crypto.subtle)return alert('Die Anmeldung geht nur über https.');
+  const v=b64u(crypto.getRandomValues(new Uint8Array(48)));lsSet('tkspv',v);
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:SPR(),code_challenge_method:'S256',code_challenge:ch,scope:SPSCOPE,state:'tkspot'});
+}
+function spSave(j){SPT={a:j.access_token,r:j.refresh_token||(SPT&&SPT.r)||'',e:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000};lsSet('tksp',JSON.stringify(SPT))}
+function spOut(){SPT=null;lsSet('tksp','');lsSet('tkmsrc','');SPS={...SPS,ok:false,pl:false,name:'',err:''};spStop();try{msrcDraw()}catch(_){}try{render()}catch(_){}}
+(async function spCallback(){
+  const q=new URLSearchParams(location.search);if(q.get('state')!='tkspot')return;
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(_){}
+  if(q.get('error'))return alert('Spotify hat die Verbindung abgelehnt: '+q.get('error'));
+  const code=q.get('code'),v=lsGet('tkspv');if(!code||!v)return;
+  try{
+    const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:SPR(),client_id:SPID(),code_verifier:v})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||r.status);
+    spSave(j);lsSet('tkspv','');lsSet('tkmsrc','spotify');view='set';sub='spot';try{render()}catch(_){}try{flash('Spotify verbunden ✓')}catch(_){}spStart();
+  }catch(x){alert('Spotify-Anmeldung fehlgeschlagen: '+x.message+'\nPrüfe, ob die Adresse unter „Redirect URIs“ genau stimmt.')}
+})();
+async function spToken(){
+  if(!SPT)return '';
+  if(Date.now()<SPT.e)return SPT.a;
+  if(!SPT.r)return '';
+  try{
+    const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:SPT.r,client_id:SPID()})});
+    const j=await r.json();
+    if(!r.ok){if(j.error=='invalid_grant')spOut();return ''}
+    spSave(j);return SPT.a;
+  }catch(_){return SPT?SPT.a:''}
+}
+async function spApi(method,path,body){
+  const t=await spToken();if(!t)return{ok:false,status:401,msg:'',reason:''};
+  try{
+    const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:Object.assign({Authorization:'Bearer '+t},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+    let j=null;if(r.status!=204&&r.status!=202){try{j=await r.json()}catch(_){}}
+    if(r.status==429)SPS.hold=Date.now()+((+r.headers.get('Retry-After')||3)*1000);
+    return{ok:r.ok,status:r.status,data:j,msg:j&&j.error?(j.error.message||''):'',reason:j&&j.error?(j.error.reason||''):''};
+  }catch(e){return{ok:false,status:0,msg:'kein Netz',reason:'OFFLINE'}}
+}
+function spErr(r){
+  if(r.reason=='NO_ACTIVE_DEVICE'||r.status==404)return 'Kein aktives Spotify-Gerät. Öffne Spotify auf dem Lautsprecher, Computer oder iPad, starte kurz einen Titel oder wähle oben ein Gerät.';
+  if(r.reason=='PREMIUM_REQUIRED')return 'Für die Fernsteuerung braucht der Spotify-Account Premium.';
+  if(r.reason=='VOLUME_CONTROL_DISALLOW')return 'Dieses Gerät erlaubt keine Lautstärke per Fernsteuerung (typisch für die Spotify-App auf iPhone und iPad). Regle dort mit den Tasten oder nimm einen Lautsprecher/Computer als Gerät.';
+  if(r.status==401)return 'Die Verbindung ist abgelaufen. Bitte unter Settings → Spotify neu verbinden.';
+  if(r.status==0)return 'Kein Netz.';
+  if(r.status==429)return 'Spotify bremst gerade. Gleich nochmal.';
+  return 'Spotify: '+(r.msg||('Fehler '+r.status))+(r.status==403?' (Bei Apps im Entwicklungsmodus muss dein Account im Dashboard unter „User Management“ stehen.)':'');
+}
+function spNote(m){SPnote=m||'';clearTimeout(SPnoteT);if(m)SPnoteT=setTimeout(()=>{SPnote='';spUpd()},9000);spUpd()}
+const spProg=()=>SPS.prog+(SPS.pl?Date.now()-SPS.at:0);
+
+// ---- Zustand abfragen ----
+async function spPoll(){
+  if(SPBusy||!SPT||Date.now()<SPS.hold||document.visibilityState!='visible')return;
+  SPBusy=true;
+  try{
+    const r=await spApi('GET','/me/player');
+    if(r.status==200&&r.data){
+      const d=r.data,it=d.item||{},im=(it.album&&it.album.images)||[];
+      SPS={...SPS,ok:true,pl:!!d.is_playing,name:it.name||'',art:(it.artists||[]).map(a=>a.name).join(', ')||(it.show&&it.show.name)||'',img:(im[1]||im[0]||{}).url||'',prog:d.progress_ms||0,dur:it.duration_ms||0,at:Date.now(),vol:d.device?d.device.volume_percent:null,dev:d.device||null,err:''};
+      if(!DUK&&!SPr&&SPS.vol!=null)SPB=SPS.vol;
+    }else if(r.status==204)SPS={...SPS,ok:true,pl:false,name:'',art:'',img:'',prog:0,dur:0,dev:null,err:'noactive'};
+    else if(r.status==401){SPS={...SPS,err:spErr(r)}}
+    else SPS={...SPS,err:spErr(r)};
+  }finally{SPBusy=false}
+  spUpd();
+}
+async function spQueue(){const r=await spApi('GET','/me/player/queue');if(r.ok&&r.data){SPQ={cur:r.data.currently_playing,q:(r.data.queue||[]).slice(0,25)}}spQDraw()}
+async function spDevices(){const r=await spApi('GET','/me/player/devices');if(r.ok&&r.data){SPD=r.data.devices||[]}spUpd()}
+function spStart(){
+  if(!SPT||SPpoll)return;
+  spPoll();spQueue();spDevices();
+  SPpoll=setInterval(()=>{spPoll();if(Date.now()-SPqT>15000){SPqT=Date.now();if(LT=='music'&&SRC()=='spotify'){spQueue();spDevices()}}},2500);
+}
+function spStop(){clearInterval(SPpoll);SPpoll=0;clearInterval(SPr);SPr=0}
+
+// ---- Befehle ----
+const spVol=async v=>{v=Math.max(0,Math.min(100,Math.round(v)));const r=await spApi('PUT','/me/player/volume?volume_percent='+v+(SPS.dev&&SPS.dev.id?'&device_id='+SPS.dev.id:''));if(r.ok){SPS.vol=v}return r};
+function spRamp(to,sec,done){
+  clearInterval(SPr);const from=SPS.vol==null?SPB:SPS.vol;
+  if(!sec||sec<=0||from===to){spVol(to).then(r=>{if(!r.ok)spNote(spErr(r));SPr=0;done&&done()});return}
+  const t0=Date.now();let busy=false,last=-1;
+  SPr=setInterval(async()=>{
+    const k=Math.min(1,(Date.now()-t0)/(sec*1000)),v=Math.round(from+(to-from)*k);
+    if(busy&&k<1)return;if(v===last&&k<1)return;
+    busy=true;last=v;const r=await spVol(v);busy=false;
+    if(!r.ok&&r.status!=429){clearInterval(SPr);SPr=0;spNote(spErr(r));return}
+    if(k>=1){clearInterval(SPr);SPr=0;done&&done()}
+  },260);
+}
+function spDim(){if(DUK&&SPS.vol!=null)SPB=SPS.vol;spRamp(DUK?Math.round(SPB*DIMLV/100):SPB,DIMT)}
+function spFadeOut(){
+  if(!SPS.pl)return;if(!DUK&&SPS.vol!=null)SPB=SPS.vol;
+  spRamp(0,FD,async()=>{await spApi('PUT','/me/player/pause');SPS.pl=false;await spVol(DUK?SPB*DIMLV/100:SPB);spUpd()});
+}
+async function spFadeIn(){
+  if(SPS.pl)return;await spVol(0);
+  const r=await spApi('PUT','/me/player/play');
+  if(!r.ok){spNote(spErr(r));await spVol(DUK?SPB*DIMLV/100:SPB);return}
+  SPS.pl=true;SPS.at=Date.now();spUpd();spRamp(DUK?Math.round(SPB*DIMLV/100):SPB,FD);
+}
+async function spCtl(k){
+  if(!SPT)return;let r;
+  try{
+    if(k=='play'){
+      if(SPS.pl){r=await spApi('PUT','/me/player/pause');if(r.ok){SPS.pl=false;SPS.prog=spProg();SPS.at=Date.now()}}
+      else{
+        r=await spApi('PUT','/me/player/play');
+        if(!r.ok&&(r.status==404||r.reason=='NO_ACTIVE_DEVICE')){await spDevices();const d=SPD.find(x=>x.is_active)||SPD[0];if(d)r=await spApi('PUT','/me/player',{device_ids:[d.id],play:true})}
+        if(r.ok){SPS.pl=true;SPS.at=Date.now()}
+      }
+    }
+    else if(k=='next'){r=await spApi('POST','/me/player/next');setTimeout(spQueue,700)}
+    else if(k=='prev')r=await spApi('POST','/me/player/previous');
+    else if(k=='dim'){dimToggle();return}
+    else if(k=='fin'){spFadeIn();return}
+    else if(k=='fout'){spFadeOut();return}
+    if(r&&!r.ok)spNote(spErr(r));else spNote('');
+  }finally{spUpd();setTimeout(spPoll,400)}
+}
+
+// ---- Oberfläche (Musik-Tab) ----
+function msrcDraw(){
+  try{live.dataset.src=SRC();document.querySelectorAll('#msrc button').forEach(b=>b.classList.toggle('on',b.dataset.k==SRC()));if(SRC()=='spotify')spDraw()}catch(_){}
+}
+function spDraw(){
+  const el=g$('spp');if(!el)return;
+  const key=!SPID()?'a':!SPT?'b':'c';
+  if(el.dataset.k===key&&key=='c'){spUpd();return}
+  el.dataset.k=key;
+  if(key!='c'){
+    el.innerHTML='<div class="tile pcard spc"><div class=sp-hd><span class=sp-dot></span><b>Spotify</b></div><p class=m style="margin:0 0 12px">'+(key=='a'?'Für die Fernsteuerung brauchst du eine kostenlose Spotify-Client-ID und ein Premium-Konto.':'Verbinde dein Spotify-Konto. Danach steuerst du hier Wiedergabe, Lautstärke und Warteschlange.')+'</p><div class=stack>'+(key=='b'?'<button class=p data-a=spgo>Mit Spotify verbinden</button>':'')+'<button data-a=spset>Einrichtung öffnen</button></div></div>';
+    return;
+  }
+  el.innerHTML='<div class="tile pcard spc"><div class=sp-hd><span class=sp-dot></span><b>Spotify</b><select id=spdev aria-label="Gerät"></select></div>'
+   +'<div class=pnp><div class=part id=spimg>'+PI.note+'</div><div class=pmeta><div class=pnow id=spn>–</div><div class=psub id=sps>–</div></div></div>'
+   +'<div class=pseekw><input class=rg type=range id=spseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=spcur>0:00</span><span id=spdur>0:00</span></div></div>'
+   +'<div class=ptr><button class=ic data-a=spc data-k=prev aria-label="Zurück">'+PI.prev+'</button><button class="ic big p" id=sppl data-a=spc data-k=play aria-label="Abspielen oder Pause">'+PI.play+'</button><button class=ic data-a=spc data-k=next aria-label="Weiter">'+PI.next+'</button></div>'
+   +'<div class=pfx><div class=pvol>'+PI.vol+'<input class=rg type=range id=spvol min=0 max=100 value=50 aria-label="Lautstärke"><b id=spvt class=m>–</b></div><div class=pfade><button data-a=spc data-k=dim>Dimm</button><button data-a=spc data-k=fin>'+PI.fin+'Ein</button><button data-a=spc data-k=fout>'+PI.fout+'Aus</button></div></div>'
+   +'<p class=m id=spnote style="font-size:13px;margin:0"></p></div>'
+   +'<div class="tile plibc spq"><div class=sp-hd><b>Warteschlange</b></div><div class=sp-sr><input type=text id=spsr placeholder="Titel suchen und einreihen …" enterkeyhint=search autocomplete=off><button data-a=spsr>Suchen</button></div><div id=spres></div><div id=spq></div></div>';
+  spUpd();spQDraw();
+}
+function spUpd(){
+  const set=(id,t)=>{const e=g$(id);if(e&&e.textContent!==t)e.textContent=t};
+  if(!g$('spn'))return;
+  const none=SPS.err=='noactive'||!SPS.name;
+  set('spn',SPS.name||(SPS.err=='noactive'?'Kein aktives Gerät':'Nichts läuft'));
+  set('sps',SPS.name?SPS.art+(SPS.dev?'  ·  '+SPS.dev.name:''):(SPS.err&&SPS.err!='noactive'?SPS.err:'Starte Spotify auf einem Gerät oder wähle oben eins.'));
+  const im=g$('spimg');if(im){const u=SPS.img?'url("'+SPS.img+'")':'';if(im.dataset.u!==u){im.dataset.u=u;im.style.backgroundImage=u;im.classList.toggle('cov',!!u);im.firstElementChild&&(im.firstElementChild.style.display=u?'none':'')}}
+  const pp=g$('sppl');if(pp){const h=SPS.pl?PI.pause:PI.play;if(pp.dataset.h!==(SPS.pl?'1':'0')){pp.dataset.h=SPS.pl?'1':'0';pp.innerHTML=h}}
+  const pr=spProg(),sk=g$('spseek');
+  if(sk&&!SPdrag)sk.value=SPS.dur?Math.min(1000,Math.round(pr/SPS.dur*1000)):0;
+  set('spcur',fmtT(pr/1000));set('spdur',fmtT(SPS.dur/1000));
+  const vs=g$('spvol');if(vs&&document.activeElement!==vs){const v=SPS.vol==null?'':SPS.vol;if(v!==''&&+vs.value!==v)vs.value=v}
+  const can=!SPS.dev||SPS.dev.supports_volume!==false;
+  if(vs)vs.disabled=!can;set('spvt',SPS.vol==null?'–':SPS.vol+' %');
+  const dv=g$('spdev');
+  if(dv&&document.activeElement!==dv){
+    const list=SPD.length?SPD:(SPS.dev?[SPS.dev]:[]);
+    const h=(list.length?'':'<option value="">Kein Gerät</option>')+list.map(d=>'<option value="'+esc(d.id)+'"'+(d.is_active?' selected':'')+'>'+esc(d.name)+'</option>').join('');
+    if(dv.dataset.h!==h){dv.dataset.h=h;dv.innerHTML=h}
+  }
+  const nt=g$('spnote');if(nt){const m=SPnote||(!can&&SPS.dev?'„'+SPS.dev.name+'“ erlaubt keine Lautstärke per App. Dimm und Fader gehen dort nicht.':'');if(nt.textContent!==m)nt.textContent=m}
+  dimMark();
+}
+function spQDraw(){
+  const el=g$('spq');if(!el)return;
+  const row=(t,i)=>'<div class=spr><div class=spm><b>'+esc(t.name)+'</b><small>'+esc((t.artists||[]).map(a=>a.name).join(', ')||(t.show&&t.show.name)||'')+'</small></div>'+(i>=0?'<button data-a=spskip data-i='+i+' aria-label="Bis hierher springen">'+PI.next+'</button>':'')+'</div>';
+  el.innerHTML=(SPQ.cur?'<h4>Läuft jetzt</h4>'+row(SPQ.cur,-1):'')+'<h4>Als Nächstes</h4>'+(SPQ.q.length?SPQ.q.map((t,i)=>row(t,i)).join(''):'<p class=m style="margin:0">Die Warteschlange ist leer.</p>');
+}
+function spResDraw(){
+  const el=g$('spres');if(!el)return;
+  el.innerHTML=SPres.length?'<h4>Suchergebnisse</h4>'+SPres.map(t=>'<div class=spr><div class=spm><b>'+esc(t.name)+'</b><small>'+esc(t.artists.map(a=>a.name).join(', '))+'</small></div><button data-a=spadd data-u="'+esc(t.uri)+'">+ Einreihen</button></div>').join(''):'';
+}
+
+
+// ---- Einstellungen ----
+function spView(){
+  const id=SPID(),ok=!!SPT;
+  const st=ok?'<span class="pill ok">Verbunden</span>':'<span class=pill>Nicht verbunden</span>';
+  return '<h3>Spotify</h3><div class="card keep"><div class=row2><b>Fernsteuerung</b>'+st+'</div><p class=m style="margin:8px 0 0">Der Musik-Player lässt sich auf Spotify umschalten (Live → Musik). Spotify spielt dann auf einem Gerät deiner Wahl, die App ist die Fernbedienung: Play/Pause, Weiter, Zurück, Lautstärke, Dimm und Warteschlange. Es braucht ein Spotify-Premium-Konto.</p></div>'
+   +'<div class="card keep"><b>Einrichtung</b><ol class=sp-ol><li>Öffne <b>developer.spotify.com/dashboard</b> und erstelle eine App (Web API).</li><li>Trag bei „Redirect URIs“ genau diese Adresse ein:<div class=sp-uri id=spuri>'+esc(SPR())+'</div><button data-a=spcopy>Adresse kopieren</button></li><li>Im Entwicklungsmodus unter „User Management“ deinen Spotify-Account (E-Mail) hinzufügen.</li><li>Die <b>Client ID</b> der App hier einfügen:<input type=text id=spid placeholder="Client ID" value="'+esc(id)+'" autocomplete=off autocapitalize=off spellcheck=false style="margin-top:8px"></li></ol>'
+   +'<div class=stack>'+(ok?'<button data-a=spdevs>Geräte prüfen</button><button class=x data-a=spout>Trennen</button>':'<button class=p data-a=spgo '+(id?'':'disabled')+'>Mit Spotify verbinden</button>')+'</div>'
+   +(ok?'<p class=m id=spdv style="margin:12px 0 0">'+(SPD.length?'Geräte: '+SPD.map(d=>esc(d.name)+(d.supports_volume===false?' (ohne Fern-Lautstärke)':'')).join(', '):'Tippe auf „Geräte prüfen“.')+'</p>':'')+'</div>'
+   +'<div class="card"><b>Lautstärke und iPad</b><p class=m style="margin:8px 0 0">Spotify erlaubt die Fern-Lautstärke nur bei Geräten, die das unterstützen (Computer, die meisten Lautsprecher). Die Spotify-App auf iPhone und iPad lässt sich nicht fernregeln, und die System-Lautstärke des iPad kann eine Web-App grundsätzlich nicht verändern. Lege Spotify dafür auf einen Lautsprecher oder Computer als Wiedergabegerät.</p></div>';
+}
+function dimView(){
+  return '<h3>Dimmen &amp; Lautstärke</h3><div class="card keep dmw"><b>Dimm-Knopf</b><p class=m style="margin:6px 0 4px">Der „Dimm“-Knopf in der unteren Leiste senkt die Musik auf den Pegel unten und holt sie beim nächsten Tippen wieder zurück. Gilt für eigene Dateien und für Spotify.</p>'
+   +'<label><span class=fl>Dimm-Pegel: <b id=dmlvt>'+DIMLV+' %</b> der normalen Lautstärke</span><input type=range id=dmlv min=5 max=80 step=5 value='+DIMLV+'></label>'
+   +'<label><span class=fl>Dauer bis zum Pegel: <b id=dmtt>'+(DIMT?DIMT+' s':'sofort')+'</b></span><input type=range id=dmt min=0 max=10 step=0.5 value='+DIMT+'></label>'
+   +'<div class=stack><button data-a=dimb class="'+(DUK?'on':'')+'">'+(DUK?'Dimm ist an: zurückholen':'Dimm testen')+'</button></div></div>'
+   +'<div class=card><b>Lautstärke auf dem iPad</b><p class=m style="margin:6px 0 10px">Safari erlaubt Web-Apps nicht, die iPad-Lautstärke zu ändern. Damit Dimm und Ein-/Ausblenden trotzdem gehen, regelt die App die Lautstärke ihrer eigenen Musik selbst. Die Hardware-Tasten bleiben der Hauptregler.</p><p class=m style="margin:0 0 10px">Status: <b>'+(ROUTED?'App-Lautstärke aktiv ✓':volOK?'Gerät erlaubt direkte Regelung ✓':'nicht verfügbar')+'</b></p>'
+   +'<button data-a=routetog>'+(lsGet('tkroute')=='0'?'App-Lautstärke einschalten (lädt neu)':'App-Lautstärke ausschalten (lädt neu)')+'</button></div>';
+}
+
+// ---- Aktionen ----
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest&&ev.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a,k=t.dataset.k;
+  try{
+    if(a=='msrc'){
+      if(k=='spotify'&&!SPID()){view='set';sub='spot';if(isLive()){mode='plan';lsSet('tkmode','plan')}render();return}
+      if(SRC()==k)return;
+      lsSet('tkmsrc',k=='spotify'?'spotify':'');
+      if(k=='spotify'){try{AU.pause()}catch(_){}spStart()}else{if(SPS.pl)spApi('PUT','/me/player/pause').then(()=>setTimeout(spPoll,400))}
+      msrcDraw();
+    }
+    else if(a=='spc')spCtl(k);
+    else if(a=='spgo')spLogin();
+    else if(a=='spset'){if(isLive()){mode='plan';lsSet('tkmode','plan')}view='set';sub='spot';render()}
+    else if(a=='spout'){if(confirm('Spotify trennen?'))spOut()}
+    else if(a=='spcopy'){try{await navigator.clipboard.writeText(SPR());flash('Adresse kopiert')}catch(_){prompt('Adresse kopieren:',SPR())}}
+    else if(a=='spdevs'){await spDevices();render()}
+    else if(a=='spsr'){const q=((g$('spsr')||{}).value||'').trim();if(!q)return;const r=await spApi('GET','/search?type=track&limit=6&q='+encodeURIComponent(q));if(r.ok&&r.data){SPres=(r.data.tracks&&r.data.tracks.items)||[];spResDraw();if(!SPres.length)spNote('Nichts gefunden.')}else spNote(spErr(r))}
+    else if(a=='spadd'){const r=await spApi('POST','/me/player/queue?uri='+encodeURIComponent(t.dataset.u));if(r.ok){flash('In der Warteschlange');SPres=[];spResDraw();setTimeout(spQueue,500)}else spNote(spErr(r))}
+    else if(a=='spskip'){const n=+t.dataset.i+1;for(let i=0;i<n;i++){const r=await spApi('POST','/me/player/next');if(!r.ok){spNote(spErr(r));break}await new Promise(z=>setTimeout(z,280))}setTimeout(()=>{spPoll();spQueue()},500)}
+    else if(a=='dimb'){dimToggle();render()}
+    else if(a=='routetog'){lsSet('tkroute',lsGet('tkroute')=='0'?'':'0');location.reload()}
+  }catch(x){try{fail(x)}catch(_){}}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t||!t.id)return;
+  if(t.id=='dmlv'){DIMLV=+t.value;lsSet('tkdimlv',String(DIMLV));const x=g$('dmlvt');if(x)x.textContent=DIMLV+' %';if(DUK&&SRC()=='local'&&volOK&&!fadeI)AU.volume=volEff()}
+  else if(t.id=='dmt'){DIMT=+t.value;lsSet('tkdimt',String(DIMT));const x=g$('dmtt');if(x)x.textContent=DIMT?DIMT+' s':'sofort'}
+  else if(t.id=='spid'){lsSet('tkspid',t.value.trim())}
+  else if(t.id=='spvol'){SPdrag=true;clearTimeout(t._t);const v=+t.value;const x=g$('spvt');if(x)x.textContent=v+' %';t._t=setTimeout(async()=>{if(DUK){DUK=false;dimMark()}clearInterval(SPr);SPr=0;const r=await spVol(v);if(!r.ok)spNote(spErr(r));else SPB=v;SPdrag=false},220)}
+  else if(t.id=='spseek'){SPdrag=true}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;if(!t||!t.id)return;
+  if(t.id=='spseek'){const p=Math.round(+t.value/1000*SPS.dur);const r=await spApi('PUT','/me/player/seek?position_ms='+p);SPdrag=false;if(r.ok){SPS.prog=p;SPS.at=Date.now()}else spNote(spErr(r))}
+  else if(t.id=='spdev'&&t.value){const r=await spApi('PUT','/me/player',{device_ids:[t.value],play:!!SPS.pl});if(!r.ok)spNote(spErr(r));setTimeout(()=>{spPoll();spDevices()},600)}
+});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&e.target.id=='spsr'){e.preventDefault();const b=document.querySelector('[data-a=spsr]');b&&b.click()}});
+setInterval(()=>{try{if(SRC()=='spotify'&&g$('spseek'))spUpd()}catch(_){}},500);
+if(SRC()=='spotify'&&SPT)setTimeout(spStart,800);
 </script></body></html>
