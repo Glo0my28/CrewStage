@@ -641,6 +641,7 @@ html[data-style=pro] .tile h4{text-transform:uppercase;letter-spacing:.09em;font
 .scn-go{display:flex;flex-direction:column;gap:var(--g,12px);min-width:150px}.scn-go button{flex:1;font-size:18px;font-weight:700;border-radius:16px;min-height:64px}
 .scn-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:var(--g,12px)}.scn-list button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:14px}.scn-list i{font:700 12px var(--h);font-style:normal;min-width:24px;color:var(--m)}.scn-list .on{background:color-mix(in srgb,var(--a) 18%,transparent);box-shadow:inset 0 0 0 1px var(--a)}
 .scn-midi{margin-top:var(--g,12px);font-size:13px}
+.spl{display:inline-flex;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}.spl small{color:var(--m);font-size:13px}.spl:active{opacity:.6}
 .sct{width:100%;border-collapse:collapse;font-size:14px}.sct th{text-align:left;color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:6px 8px}.sct td{padding:8px;border-top:1px solid var(--bi)}
 @media(max-width:560px){.scn{grid-template-columns:1fr}.scn-go{flex-direction:row}}
 .sctb{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
@@ -1013,7 +1014,7 @@ function setv(){
   });
 }
 function moreView(){
-  return splitView('Mehr',[['Show',[['show','Show-Mappe','Cues, Phasen, Eingangsliste, Steckbrief, KI-Import','🎬'],['sbd','Show-Werkzeuge','Soundboard, Notizen, Equipment','🔊'],['calc','Tontechnik-Rechner','Delay-Line, Tempo, Tap-Tempo','🧮'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️']]],['Kommunikation',[['msg','Nachrichten','An alle oder persönlich','💬'],['funk','Funk','Hilfe an Technik, Schellruf','📡']]],['Wissen &amp; Zugänge',[['docs','Dokumente','Anleitungen, Riders und Pläne','📚'],['vault','Zugänge &amp; WLAN','Passwörter speichern und verschicken','🔑'],['tut','Tutorial','Erklärt die App','🧭']]],['Verwaltung',[['people','Personen','Angemeldete Personen entfernen','👥']]]],'show',k=>k=='show'?showPage():k=='calc'?calcView():k=='sbd'?showTab():k=='inv'?shSub(k,'prep'):k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+  const LV=isLive()&&innerWidth>=720;if(LV&&(sub=='show'||sub=='sbd'))sub='';return splitView('Mehr',[[LV?'Werkzeuge':'Show',[['show','Show-Mappe','Cues, Phasen, Eingangsliste, Steckbrief, KI-Import','🎬'],['sbd','Show-Werkzeuge','Soundboard, Notizen, Equipment','🔊'],['calc','Tontechnik-Rechner','Delay-Line, Tempo, Tap-Tempo','🧮'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️']].filter(x=>!(LV&&(x[0]=='show'||x[0]=='sbd')))],['Kommunikation',[['msg','Nachrichten','An alle oder persönlich','💬'],['funk','Funk','Hilfe an Technik, Schellruf','📡']]],['Wissen &amp; Zugänge',[['docs','Dokumente','Anleitungen, Riders und Pläne','📚'],['vault','Zugänge &amp; WLAN','Passwörter speichern und verschicken','🔑'],['tut','Tutorial','Erklärt die App','🧭']]],['Verwaltung',[['people','Personen','Angemeldete Personen entfernen','👥']]]],LV?'calc':'show',k=>k=='show'?showPage():k=='calc'?calcView():k=='sbd'?showTab():k=='inv'?shSub(k,'prep'):k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
 }
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
@@ -3498,7 +3499,7 @@ const SPID=()=>lsGet('tkspid'),SPR=()=>location.origin+location.pathname.replace
 var SPT=(()=>{try{return JSON.parse(lsGet('tksp')||'null')}catch(_){return null}})();
 var SPS={ok:false,pl:false,name:'',art:'',img:'',prog:0,dur:0,at:0,vol:null,dev:null,err:'',hold:0},SPQ={cur:null,q:[]},SPD=[],SPBusy=false,SPB=50,SPr=0,SPpoll=0,SPqT=0,SPdrag=false,SPres=[],SPnote='',SPnoteT=0,SPARM='',SPARMB=false,SPARMT=0,SPlast='',SPdr=null;
 var SPQo=(()=>{try{const a=JSON.parse(lsGet('tkspq')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.u):[]}catch(_){return[]}})();
-const SPSCOPE='user-read-playback-state user-modify-playback-state user-read-currently-playing';
+const SPSCOPE='user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function spLogin(){
   const id=SPID();if(!id)return alert('Trag zuerst die Client-ID ein.');
@@ -3646,11 +3647,11 @@ function spDraw(){
   if(el.dataset.k===key&&key=='c'){spUpd();return}
   el.dataset.k=key;
   if(key!='c'){
-    el.innerHTML='<div class="tile pcard spc"><div class=sp-hd><span class=sp-dot></span><b>Spotify</b></div><p class=m style="margin:0 0 12px">'+(key=='a'?'Für die Fernsteuerung brauchst du eine kostenlose Spotify-Client-ID und ein Premium-Konto.':'Verbinde dein Spotify-Konto. Danach steuerst du hier Wiedergabe, Lautstärke und Warteschlange.')+'</p><div class=stack>'+(key=='b'?'<button class=p data-a=spgo>Mit Spotify verbinden</button>':'')+'<button data-a=spset>Einrichtung öffnen</button></div></div>';
+    el.innerHTML='<div class="tile pcard spc"><div class=sp-hd><span class=spl data-a=spopen role=button tabindex=0><span class=sp-dot></span><b>Spotify</b><small>↗</small></span></div><p class=m style="margin:0 0 12px">'+(key=='a'?'Für die Fernsteuerung brauchst du eine kostenlose Spotify-Client-ID und ein Premium-Konto.':'Verbinde dein Spotify-Konto. Danach steuerst du hier Wiedergabe, Lautstärke und Warteschlange.')+'</p><div class=stack>'+(key=='b'?'<button class=p data-a=spgo>Mit Spotify verbinden</button>':'')+'<button data-a=spset>Einrichtung öffnen</button></div></div>';
     return;
   }
-  el.innerHTML='<div class="tile plibc sps"><div class=sp-sr><input type=text id=spsr placeholder="Titel suchen und einreihen …" enterkeyhint=search autocomplete=off><button data-a=spsr>Suchen</button></div></div>'
-   +'<div class="tile pcard spc"><div class=sp-hd><span class=sp-dot></span><b>Spotify</b><select id=spdev aria-label="Gerät"></select></div>'
+  el.innerHTML='<div class="tile plibc sps"><div class=sp-sr><input type=text id=spsr placeholder="Titel suchen und einreihen …" enterkeyhint=search autocomplete=off><button data-a=spsr>Suchen</button><button data-a=sppl>Playlists</button></div></div>'
+   +'<div class="tile pcard spc"><div class=sp-hd><span class=spl data-a=spopen role=button tabindex=0><span class=sp-dot></span><b>Spotify</b><small>↗</small></span><select id=spdev aria-label="Gerät"></select></div>'
    +'<div class=pnp><div class=part id=spimg>'+PI.note+'</div><div class=pmeta><div class=pnow id=spn>–</div><div class=psub id=sps>–</div></div></div>'
    +'<div class=pseekw><input class=rg type=range id=spseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=spcur>0:00</span><span id=spdur>0:00</span></div></div>'
    +'<div class=ptr><button class=ic data-a=spc data-k=prev aria-label="Zurück">'+PI.prev+'</button><button class="ic big p" id=sppl data-a=spc data-k=play aria-label="Abspielen oder Pause">'+PI.play+'</button><button class=ic data-a=spc data-k=next aria-label="Weiter">'+PI.next+'</button></div>'
@@ -3738,9 +3739,32 @@ function spQDraw(){
   if(nat.length)h+='<h4>Danach (Spotify-Warteschlange, '+nat.length+')</h4>'+nat.map((t,i)=>'<div class=spr><div class=spm><b>'+nm(t)+'</b><small>'+ar(t)+(SPARM&&t.uri==SPARM?' · aus deiner Reihenfolge':'')+'</small></div><button data-a=spskip data-i="'+i+'" aria-label="Bis hierher springen">'+PI.next+'</button></div>').join('');
   el.innerHTML=h;
 }
+var SPPL=null;
+function spPlErr(r){return r.status==403?'Keine Berechtigung für Playlists. Bitte unter Settings → Spotify „Trennen“ und neu verbinden. Bei fremden oder von Spotify erstellten Playlists gibt Spotify den Inhalt nicht frei (nur eigene oder gemeinsam bearbeitete).':spErr(r)}
+async function spPlOpen(){
+  const r=await spApi('GET','/me/playlists?limit=50');
+  if(!r.ok||!r.data)return spNote(spPlErr(r));
+  SPres=[];SPPL={lists:((r.data.items)||[]).filter(Boolean),cur:null};spPlDraw();
+}
+async function spPlItems(id){
+  const pl=SPPL&&SPPL.lists.find(x=>x.id==id);
+  const r=await spApi('GET','/playlists/'+encodeURIComponent(id)+'/items?limit=100');
+  if(!r.ok||!r.data)return spNote(spPlErr(r));
+  const it=(r.data.items||[]).map(x=>x&&(x.item||x.track)).filter(t=>t&&t.uri&&Array.isArray(t.artists));
+  SPPL={lists:SPPL?SPPL.lists:[],cur:{id,name:pl?pl.name:'Playlist',total:r.data.total||it.length}};
+  SPres=it;spResDraw();
+  if(!it.length)spNote('Dieser Playlist-Inhalt wird von Spotify nicht freigegeben (nur eigene oder gemeinsam bearbeitete Playlists).');
+}
+function spPlDraw(){
+  const el=g$('spres');if(!el)return;
+  if(!SPPL||SPPL.cur){return}
+  const L=SPPL.lists;
+  el.innerHTML='<div class=sph><h4>Deine Playlists</h4><button class=x data-a=spsc aria-label="Schließen">✕ Schließen</button></div>'+(L.length?L.map(p=>{const n=(p.items&&p.items.total!=null)?p.items.total:(p.tracks&&p.tracks.total!=null?p.tracks.total:null);return '<div class="spr" data-a=sppo data-id="'+esc(p.id)+'" style="cursor:pointer"><div class=spm><b>'+esc(p.name||'Playlist')+'</b><small>'+(n!=null?n+' Titel':'')+(p.owner&&p.owner.display_name?(n!=null?' · ':'')+esc(p.owner.display_name):'')+'</small></div><span class=chev>›</span></div>'}).join(''):'<p class=m>Keine Playlists gefunden.</p>');
+}
 function spResDraw(){
   const el=g$('spres');if(!el)return;
-  el.innerHTML=SPres.length?'<div class=sph><h4>Suchergebnisse</h4><button class=x data-a=spsc aria-label="Suche schließen">✕ Schließen</button></div>'+SPres.map(t=>'<div class=spr><div class=spm><b>'+esc(t.name)+'</b><small>'+esc(t.artists.map(a=>a.name).join(', '))+'</small></div><div class=bb><button class=p data-a=spplay data-u="'+esc(t.uri)+'" aria-label="Jetzt abspielen">'+PI.play+'</button><button data-a=spadd data-f=1 data-u="'+esc(t.uri)+'">⤒ Nächster</button><button data-a=spadd data-u="'+esc(t.uri)+'">＋ Ende</button></div></div>').join(''):'';
+  const pc=SPPL&&SPPL.cur;
+  el.innerHTML=SPres.length||pc?'<div class=sph><h4>'+(pc?esc(pc.name)+' · '+SPres.length+(pc.total>SPres.length?' von '+pc.total:'')+' Titel':'Suchergebnisse')+'</h4>'+(pc?'<button data-a=sppl>‹ Playlists</button>':'')+'<button class=x data-a=spsc aria-label="Schließen">✕ Schließen</button></div>'+SPres.map(t=>'<div class=spr><div class=spm><b>'+esc(t.name)+'</b><small>'+esc((t.artists||[]).map(a=>a.name).join(', '))+'</small></div><div class=bb><button class=p data-a=spplay data-u="'+esc(t.uri)+'" aria-label="Jetzt abspielen">'+PI.play+'</button><button data-a=spadd data-f=1 data-u="'+esc(t.uri)+'">⤒ Nächster</button><button data-a=spadd data-u="'+esc(t.uri)+'">＋ Ende</button></div></div>').join(''):'';
 }
 // Ziehen zum Umsortieren
 document.addEventListener('pointerdown',e=>{
@@ -3808,7 +3832,10 @@ document.addEventListener('click',async ev=>{
     else if(a=='spout'){if(confirm('Spotify trennen?'))spOut()}
     else if(a=='spcopy'){try{await navigator.clipboard.writeText(SPR());flash('Adresse kopiert')}catch(_){prompt('Adresse kopieren:',SPR())}}
     else if(a=='spdevs'){await spDevices();render()}
-    else if(a=='spsr'){const q=((g$('spsr')||{}).value||'').trim();if(!q)return;const r=await spApi('GET','/search?type=track&limit=6&q='+encodeURIComponent(q));if(r.ok&&r.data){SPres=(r.data.tracks&&r.data.tracks.items)||[];spResDraw();if(!SPres.length)spNote('Nichts gefunden.')}else spNote(spErr(r))}
+    else if(a=='spopen'){let hid=false;const f=()=>{if(document.hidden)hid=true};document.addEventListener('visibilitychange',f,{once:true});location.href='spotify:';setTimeout(()=>{document.removeEventListener('visibilitychange',f);if(!hid&&!document.hidden)window.open('https://open.spotify.com/','_blank')},1200)}
+    else if(a=='sppl')spPlOpen();
+    else if(a=='sppo')spPlItems(t.dataset.id);
+    else if(a=='spsr'){SPPL=null;const q=((g$('spsr')||{}).value||'').trim();if(!q)return;const r=await spApi('GET','/search?type=track&limit=6&q='+encodeURIComponent(q));if(r.ok&&r.data){SPres=(r.data.tracks&&r.data.tracks.items)||[];spResDraw();if(!SPres.length)spNote('Nichts gefunden.')}else spNote(spErr(r))}
     else if(a=='spadd'){const x=SPres.find(z=>z.uri==t.dataset.u);if(x){const f=t.dataset.f=='1';spqIns({u:x.uri,n:x.name,a:(x.artists||[]).map(q=>q.name).join(', '),d:x.duration_ms||0},f);flash(f?'Als Nächstes eingereiht':'Ans Ende gestellt')}}
     else if(a=='spskip'){
       const i=+t.dataset.i,n=i+1,ai=SPARM?(SPQ.q||[]).findIndex(x=>x.uri==SPARM):-1;
@@ -3817,7 +3844,7 @@ document.addEventListener('click',async ev=>{
       setTimeout(()=>{spPoll();spQueue()},500);
     }
     else if(a=='spplay'){const x=SPres.find(z=>z.uri==t.dataset.u);if(x){const r=await spApi('PUT','/me/player/play'+spDevQ(),{uris:[x.uri]});if(r.ok){const im=(x.album&&x.album.images)||[];SPlast=x.uri;SPS={...SPS,pl:true,uri:x.uri,name:x.name,art:(x.artists||[]).map(q=>q.name).join(', '),img:(im[1]||im[0]||{}).url||SPS.img,dur:x.duration_ms||0,prog:0,at:Date.now(),hold:Date.now()+900};spNote('');spUpd();setTimeout(()=>{spPoll();spQueue()},1000)}else spNote(spErr(r))}}
-    else if(a=='spsc'){SPres=[];const i=g$('spsr');if(i)i.value='';spResDraw()}
+    else if(a=='spsc'){SPPL=null;SPres=[];const i=g$('spsr');if(i)i.value='';spResDraw()}
     else if(a=='spqr'){const i=+k;if(SPQo[i]&&SPQo[i].u!=SPARM){SPQo.splice(i,1);spqSave();spQDraw()}}
     else if(a=='spqt'){const i=+k;if(SPQo[i]&&SPQo[i].u!=SPARM){const x=SPQo.splice(i,1)[0];SPQo.splice(spqLock()?1:0,0,x);spqSave();spQDraw()}}
     else if(a=='spqp'){const r=await spqPlay(+k);if(r&&!r.ok)spNote(spErr(r))}
