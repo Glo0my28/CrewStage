@@ -340,6 +340,8 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .cue{display:block;width:100%;text-align:left;margin-top:8px;padding:14px;font-size:18px;border-radius:16px}.cue.on{opacity:.4;text-decoration:line-through}.cue.nx{border:2px solid var(--a2);background:rgba(255,138,61,.18)}
 img.plan{width:100%;border-radius:14px;margin:6px 0;cursor:zoom-in;display:block}
 
+/* iPad: Pro-Layout überschrieb den Platz unter der Statusleiste */
+html[data-style=pro].sb body{padding-bottom:calc(64px + var(--sbh))!important}
 /* ===== Demo-Modus ===== */
 .dmb{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 8px 6px 14px;border-radius:99px;background:linear-gradient(135deg,color-mix(in srgb,var(--a2) 88%,#fff),var(--a2));color:#1b1000;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 24px rgba(255,138,61,.35),inset 0 1px 0 rgba(255,255,255,.6)}
 .dml{font:700 14px var(--h);white-space:nowrap}
