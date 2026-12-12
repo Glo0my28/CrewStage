@@ -340,8 +340,22 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .cue{display:block;width:100%;text-align:left;margin-top:8px;padding:14px;font-size:18px;border-radius:16px}.cue.on{opacity:.4;text-decoration:line-through}.cue.nx{border:2px solid var(--a2);background:rgba(255,138,61,.18)}
 img.plan{width:100%;border-radius:14px;margin:6px 0;cursor:zoom-in;display:block}
 
+/* ===== Profi-Stil: technischer Hintergrund (feines Raster + kühle Lichtkegel) ===== */
+html[data-style=pro]{--gl:rgba(30,40,100,.075);--gl2:rgba(30,40,100,.04);--tg1:rgba(80,110,255,.13);--tg2:rgba(0,190,215,.09);--tg3:rgba(255,138,61,.06)}
+@media(prefers-color-scheme:dark){html[data-style=pro]{--gl:rgba(130,150,255,.10);--gl2:rgba(130,150,255,.045);--tg1:rgba(75,95,255,.20);--tg2:rgba(0,185,215,.11);--tg3:rgba(255,138,61,.07)}}
+html[data-style=pro]:not([data-stage]) body::before{animation:none;will-change:auto;background:
+ radial-gradient(62vmax 44vmax at 10% -10%,var(--tg1),transparent 62%),
+ radial-gradient(48vmax 36vmax at 100% 2%,var(--tg2),transparent 66%),
+ radial-gradient(52vmax 34vmax at 88% 114%,var(--tg3),transparent 66%),
+ linear-gradient(var(--gl) 1px,transparent 1px) 0 0/104px 104px,
+ linear-gradient(90deg,var(--gl) 1px,transparent 1px) 0 0/104px 104px,
+ linear-gradient(var(--gl2) 1px,transparent 1px) 0 0/26px 26px,
+ linear-gradient(90deg,var(--gl2) 1px,transparent 1px) 0 0/26px 26px}
+html[data-style=pro]:not([data-stage]) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.28) 100%)}
+@media(prefers-color-scheme:light){html[data-style=pro]:not([data-stage]) body::after{background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(40,50,110,.10) 100%)}}
 /* iPad: Pro-Layout überschrieb den Platz unter der Statusleiste */
 html[data-style=pro].sb body{padding-bottom:calc(64px + var(--sbh))!important}
+html.sb #app::after{content:"";display:block;height:calc(var(--sbh) + 24px)}
 /* ===== Demo-Modus ===== */
 .dmb{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 8px 6px 14px;border-radius:99px;background:linear-gradient(135deg,color-mix(in srgb,var(--a2) 88%,#fff),var(--a2));color:#1b1000;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 24px rgba(255,138,61,.35),inset 0 1px 0 rgba(255,255,255,.6)}
 .dml{font:700 14px var(--h);white-space:nowrap}
@@ -1192,7 +1206,7 @@ const live=document.getElementById('live');
 var PRO=false;let liveOn=false,liveBuilt=false,wlOn=lsGet('tkwl')!='0',stageOn=lsGet('tkstage')=='1',sndOn=lsGet('tksnd')!='0',WL=null,AC=null,alarmI=0,fading=false;
 let TM=[];try{const a=JSON.parse(localStorage.getItem('tktm')||'[]');if(Array.isArray(a))TM=a.filter(t=>t&&typeof t=='object'&&t.id&&isFinite(t.dur)&&isFinite(t.left)&&isFinite(t.end))}catch(e){}
 const saveTM=()=>{try{localStorage.setItem('tktm',JSON.stringify(TM))}catch(e){}};
-const AU=new Audio();AU.preload='auto';let volOK=false;try{AU.volume=.5;volOK=AU.volume==.5;AU.volume=1}catch(e){}
+const AU=new Audio();AU.preload='auto';try{AU.setAttribute('x-webkit-airplay','allow')}catch(e){}const airOK=typeof AU.webkitShowPlaybackTargetPicker=='function'||!!(AU.remote&&AU.remote.prompt);function airPick(){try{if(AU.webkitShowPlaybackTargetPicker){AU.webkitShowPlaybackTargetPicker();return}if(AU.remote&&AU.remote.prompt){AU.remote.prompt().catch(()=>{});return}}catch(e){}}let volOK=false;try{AU.volume=.5;volOK=AU.volume==.5;AU.volume=1}catch(e){}
 let PLI=[],pUrl='',pLoop=lsGet('tkloop')=='1',memNote=false;
 const g$=id=>document.getElementById(id);
 const fmtT=x=>isFinite(x)?Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'):'0:00';
@@ -1286,7 +1300,7 @@ function showLive(on){
 }
 
 // Player: Einzeln / Alle / Shuffle, gemeinsame Ordner für Admins
-const MAXSH=40*1048576,CH=786432,pad=i=>String(i).padStart(4,'0');
+const MAXSH=250*1048576,MXT='250 MB',CH=786432,pad=i=>String(i).padStart(4,'0');
 const bn=n=>String(n||'').replace(/\.[^.]+$/,''),ext=n=>(String(n||'').match(/\.[^.]+$/)||[''])[0];
 const isAud=f=>/^audio\//.test(f.type)||/\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(f.name);
 const MIME={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',flac:'audio/flac'};
@@ -1411,7 +1425,7 @@ async function addFiles(list){
         try{UPMSG='Lädt hoch '+lab+' …';drawNow();await upShared(f,f.name,f.type,LV.fid,p=>{UPMSG='Lädt hoch '+lab+' · '+p+' %';drawNow()})}
         catch(x){bad.push(f.name+': '+(x&&x.code=='permission-denied'?'keine Berechtigung (Regeln prüfen)':(x&&x.message)||x))}
       }else{
-        if(sh)bad.push(f.name+': über 40 MB, nur auf diesem Gerät gespeichert');
+        if(sh)bad.push(f.name+': über '+MXT+', nur auf diesem Gerät gespeichert');
         await addLocal(f);
       }
     }
@@ -1607,6 +1621,7 @@ const PI={
  all:sv('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
  shuf:sv('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
  rep:sv('<path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/>'),
+ air:sv('<path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><path d="M12 15l5 6H7z"'+F+'/>'),
  vol:sv('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'),
  fin:sv('<path d="M7 17L17 7M8 7h9v9"/>'),
  fout:sv('<path d="M7 7l10 10M17 8v9H8"/>'),
@@ -1722,7 +1737,7 @@ async function pdAddFiles(list){
         try{PDMSG='Lädt hoch '+lab+' …';pdDraw();await upShared(f,f.name,'application/pdf','',p=>{PDMSG='Lädt hoch '+lab+' · '+p+' %';pdDraw()},{kind:'pdf'})}
         catch(x){bad.push(f.name+': '+(x&&x.code=='permission-denied'?'keine Berechtigung (Regeln prüfen)':(x&&x.message)||x))}
       }else{
-        if(A)bad.push(f.name+': über 40 MB, nur auf diesem Gerät gespeichert');
+        if(A)bad.push(f.name+': über '+MXT+', nur auf diesem Gerät gespeichert');
         const r={name:f.name,size:f.size,added:Date.now(),blob:f};
         try{r.id=await sAdd(r)}catch(e){r.id='m'+Date.now()+Math.random().toString(36).slice(2,6);mem=true}
         PDS.push(r);
@@ -1909,7 +1924,7 @@ function buildLive(){
 <div class=pnp><div class=part id=part>${PI.note}<span class=eq><i></i><i></i><i></i></span></div><div class=pmeta><div class=pnow id=pn></div><div class=psub id=ps></div></div></div>
 <div class=pnext id=pmh hidden></div>
 <div class=pseekw><input class=rg type=range id=pseek min=0 max=1000 value=0 aria-label="Position"><div class=ptime><span id=pcur>0:00</span><span id=pdur>0:00</span></div></div>
-<div class=ptr><button class=ic data-l=pprev aria-label="Zurück">${PI.prev}</button><button class="ic big p" id=pplay data-l=pplay aria-label="Abspielen"></button><button class=ic data-l=pnext aria-label="Weiter">${PI.next}</button></div>
+<div class=ptr><button class=ic data-l=pprev aria-label="Zurück">${PI.prev}</button><button class="ic big p" id=pplay data-l=pplay aria-label="Abspielen"></button><button class=ic data-l=pnext aria-label="Weiter">${PI.next}</button>${airOK?`<button class=ic data-l=pair aria-label="Wiedergabegerät wählen (AirPlay)" title="AirPlay / Wiedergabegerät">${PI.air}</button>`:''}</div>
 <div class=prm><div id=pmode role=group aria-label="Abspielmodus" style="display:contents"><button data-l=pm data-k=single>${PI.one}Einzeln</button><button data-l=pm data-k=all>${PI.all}Alle</button><button data-l=pm data-k=shuffle>${PI.shuf}Shuffle</button></div><button data-l=ploop id=bloop aria-label="Wiederholen" title="Wiederholen">${PI.rep}Wdh.</button></div>
 ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=pvol min=0 max=1 step=.01 value=${VOL} style="--p:${VOL*100}%" aria-label="Lautstärke"></div>
 <div class=pfade><button data-l=pfin id=bfin>${PI.fin}Einblenden</button><button data-l=pfade id=bfade>${PI.fout}Ausblenden</button><button data-l=pfd id=bfd aria-label="Dauer der Ein- und Ausblendung"></button></div></div>`:'<p class=m style="font-size:12px;margin:0">Lautstärke und Ein-/Ausblenden gehen auf diesem Gerät nur mit den Lautstärketasten.</p>'}
@@ -1992,6 +2007,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='rstart'){lsSet('tkrun',JSON.stringify({d:today(),t:Date.now()}));runTick()}
     else if(l=='rreset'){lsSet('tkrun','');runTick()}
     else if(l=='clfs')promoOpen();
+    else if(l=='pair')airPick();
     else if(l=='tat'){const v=g$('ltt').value;if(!v)return alert('Bitte eine Uhrzeit wählen.');ac();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);const df=d-Date.now();if(df<=0)return alert('Diese Uhrzeit ist heute schon vorbei.');addTimer(df,'bis '+v+' Uhr','at')}
     else if(l=='tp'&&tm){if(tm.run){tm.left=Math.max(0,tm.end-Date.now());tm.run=false}else{if(tm.left<=0||tm.done)tm.left=tm.dur;tm.end=Date.now()+tm.left;tm.run=true;tm.done=false;tm.ack=false}saveTM();drawTimers()}
     else if(l=='tr'&&tm){tm.run=false;tm.left=tm.dur;tm.done=false;tm.ack=false;saveTM();drawTimers()}
@@ -2044,7 +2060,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='pmvgo'){const x=trk(k);MV=MENU='';drawPL();if(x&&x.m)await updateDoc(doc(db,'media',x.m.id),{fid:f||''})}
     else if(l=='pshare'){
       const x=trk(k);if(!x||!x.l)return;
-      if(x.size>MAXSH)return alert('Die Datei ist größer als 40 MB und kann nicht geteilt werden.');
+      if(x.size>MAXSH)return alert('Die Datei ist größer als '+MXT+' und kann nicht geteilt werden.');
       if(upBusy)return alert(BUSY);upBusy=true;
       try{UPMSG='Teilt '+x.name+' …';drawNow();await upShared(x.l.blob,x.name,x.l.type,'',p=>{UPMSG='Teilt '+x.name+' · '+p+' %';drawNow()});alert('Geteilt. Die Datei liegt jetzt unter „Gemeinsam“ im Hauptordner.')}
       catch(e){fail(e)}finally{upBusy=false;UPMSG='';MENU='';drawPL();drawNow()}
@@ -2951,7 +2967,7 @@ function docsView(){
     const menu=DMENU==m.id?'<div class=dmenu><button data-a=docshare data-id="'+m.id+'">'+ic('share')+'Teilen</button><button data-a=docren data-id="'+m.id+'">Umbenennen</button><button data-a=doccatset data-id="'+m.id+'">Kategorie: '+esc(m.cat||'Sonstiges')+'</button>'+(CACHED.has(m.id)?'':'<button data-a=docdl data-id="'+m.id+'">'+ic('down')+'Offline laden</button>')+'<button class=x data-a=docdel data-id="'+m.id+'">Löschen</button></div>':'';
     return '<div class=dw><div class=srow data-a=docopen data-id="'+m.id+'"><span class=sic>'+dIcon(m)+'</span><div class=rb><b>'+esc(bn(m.name))+'</b><span class=m>'+esc(meta)+'</span></div><button class=ib data-a=docmenu data-id="'+m.id+'" aria-label="Mehr">'+ic('more')+'</button></div>'+menu+'</div>';
   };
-  return '<h3>Dokumente</h3><p class=m style="margin-top:0">Anleitungen, Riders und Pläne für alle Admins. Dateien bis 40 MB. Was offline geladen ist, lässt sich auch ohne Netz öffnen.</p>'
+  return '<h3>Dokumente</h3><p class=m style="margin-top:0">Anleitungen, Riders und Pläne für alle Admins. Dateien bis '+MXT+'. Was offline geladen ist, lässt sich auch ohne Netz öffnen.</p>'
    +'<div class=dtop><div class=chipbar>'+chips+'</div><div class=stack><button class=p data-a=docadd>'+ic('plus')+'Hochladen</button><button data-a=docoff>'+ic('down')+'Alle offline</button></div></div>'
    +(DMSG?'<p class=m style="margin:0 0 12px">'+esc(DMSG)+'</p>':'')
    +(list.length?'<div class=slist>'+list.map(row).join('')+'</div>':'<div class="card m dempty">'+(all.length?'In dieser Kategorie liegt noch nichts.':'Noch keine Dokumente.<br>Tippe auf „Hochladen“ und wähle PDFs, Fotos oder andere Dateien.')+'</div>');
@@ -2964,7 +2980,7 @@ async function docAdd(list){
   try{
     for(let i=0;i<fs.length;i++){
       const f=fs[i],lab=(fs.length>1?'('+(i+1)+'/'+fs.length+') ':'')+f.name;
-      if(f.size>MAXSH){bad.push(f.name+': größer als 40 MB');continue}
+      if(f.size>MAXSH){bad.push(f.name+': größer als '+MXT);continue}
       try{DMSG='Lädt hoch '+lab+' …';docRefresh();await upShared(f,f.name,docMime(f),'',p=>{DMSG='Lädt hoch '+lab+' · '+p+' %';docRefresh()},{kind:'doc',cat})}
       catch(x){bad.push(f.name+': '+(x&&x.code=='permission-denied'?'keine Berechtigung (Regeln prüfen)':(x&&x.message)||x))}
     }
