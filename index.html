@@ -731,6 +731,8 @@ html[data-style=pro] .sbk #sbDk,html[data-stage] .sbk #sbDk{color:#ffd45a}
 .sqb{flex:none;font-size:12px;font-weight:700;color:var(--a);padding:0 6px}
 .spr .bb{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
 #msrc,.msrc{display:none!important}
+.shbl .shnm{font:700 19px var(--h);width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px dashed var(--b);border-radius:0;padding:4px 0;margin:2px 0 4px;color:var(--t);box-shadow:none;min-height:0}
+.shbl .shnm:focus{outline:none;border-bottom:1px solid var(--a)}
 #tmnb{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-190%);z-index:205;width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;background:#e0a100;color:#1a1200;box-shadow:0 14px 40px rgba(224,161,0,.5);transition:transform .25s;pointer-events:none}
 #tmnb.on{transform:translate(-50%,0);pointer-events:auto}
 #funkb.on~#tmnb.on{top:calc(98px + env(safe-area-inset-top))}
@@ -3309,8 +3311,16 @@ function shSaveSoon(){if(!A)return;clearTimeout(SHT);SHT=setTimeout(shSaveNow,15
 function shSaveNow(){if(!A)return;var js=JSON.stringify(shData());if(js==SHLAST){SHST=shId()?'✓ Gespeichert':'';drawShSt();return}
  if(!shId()){var e=shEv();lsSet('tkshid','s'+Date.now().toString(36));lsSet('tkshnm',e?e.title:'Show '+new Date().toLocaleDateString('de-DE'))}
  var id=shId(),nm=shName();setDoc(doc(db,'secrets','show_'+id),{k:'show',name:nm,by:myN(),at:serverTimestamp(),json:js}).then(function(){SHLAST=js;SHST='✓ Gespeichert '+shClock();drawShSt()}).catch(function(){SHST='⚠ Nur lokal (Cloud nicht erreichbar)';drawShSt()})}
+function shRename(v){
+  v=(v||'').trim().slice(0,60);if(!v||v==shName())return;
+  if(!shId())lsSet('tkshid','s'+Date.now().toString(36));
+  lsSet('tkshnm',v);const s=SHW2.find(function(x){return x.id==shId()});if(s)s.name=v;
+  SHLAST='';SHST='Speichert …';shSaveNow();try{hmidUpd()}catch(_){}
+}
+document.addEventListener('change',function(e){const t=e.target;if(t&&t.id=='shnm'){shRename(t.value);t.value=shName()}});
+document.addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target&&e.target.id=='shnm'){e.preventDefault();e.target.blur()}});
 function drawShSt(){var e=$('#shst');if(e)e.textContent=SHST||'Automatisch gespeichert'}
-function shBar(){var h='<div class="card shbar"><div class=shbl><span class=m>Aktive Show</span><b>'+esc(shName())+'</b><span class=m id=shst style="font-size:13px">'+esc(SHST||'Automatisch gespeichert')+'</span></div><div class=stack><button data-x=shnew>＋ Neu</button><button data-x=shlist class="'+(SHL?'p':'')+'">Shows ('+SHW2.length+')</button><button data-x=shexj>⬇ Export</button><button data-x=shimj>⬆ Import</button></div>';
+function shBar(){var h='<div class="card shbar"><div class=shbl><span class=m>Aktive Show · Name antippen zum Ändern</span><input class=shnm id=shnm type=text maxlength=60 value="'+esc(shName())+'" aria-label="Name der Veranstaltung" autocomplete=off autocapitalize=words spellcheck=false enterkeyhint=done><span class=m id=shst style="font-size:13px">'+esc(SHST||'Automatisch gespeichert')+'</span></div><div class=stack><button data-x=shnew>＋ Neu</button><button data-x=shlist class="'+(SHL?'p':'')+'">Shows ('+SHW2.length+')</button><button data-x=shexj>⬇ Export</button><button data-x=shimj>⬆ Import</button></div>';
  if(SHL)h+='<div class=shls>'+(SHW2.length?SHW2.slice().sort(function(a,b){return((b.at&&b.at.seconds)||0)-((a.at&&a.at.seconds)||0)}).map(function(s){var cur=s.id==shId();return '<div class="chr'+(cur?' on':'')+'" style="cursor:default"><span style="color:var(--t);font-weight:600">'+esc(s.name)+'<small class=m> · '+esc(s.by||'')+(s.at&&s.at.toDate?' · '+s.at.toDate().toLocaleDateString('de-DE'):'')+'</small></span><button data-x=shload data-k="'+esc(s.id)+'">'+(cur?'Neu laden':'Laden')+'</button><button class=x data-x=shdel data-k="'+esc(s.id)+'">✕</button></div>'}).join(''):'<p class=m>Noch keine gespeicherten Shows.</p>')+'</div>';
  return h+'</div>'}
 var SHF=document.createElement('input');SHF.type='file';SHF.accept='.json,application/json';SHF.hidden=true;document.body.appendChild(SHF);
