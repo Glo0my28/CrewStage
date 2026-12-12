@@ -202,7 +202,7 @@ html[data-stage]{color-scheme:dark;--bg:#000;--c:rgba(28,28,32,.85);--c2:rgba(25
 .plseg{position:sticky;top:-1px;z-index:3;width:100%;margin:0 0 10px;background:color-mix(in srgb,var(--bg) 80%,var(--c3))}
 .plseg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 6px}
 .prow[data-l=prow]{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.prow.sw::before{content:'＋ Warteschlange';position:absolute;left:0;top:0;bottom:0;width:calc(var(--sw,0)*1px);max-width:100%;overflow:hidden;white-space:nowrap;display:flex;align-items:center;padding-left:14px;border-radius:14px;background:var(--a);color:#fff;font-weight:600;font-size:14px;opacity:.55;z-index:1}
+.prow.sw::before{content:'＋';font-size:24px;position:absolute;left:0;top:0;bottom:0;width:calc(var(--sw,0)*1px);max-width:100%;overflow:hidden;white-space:nowrap;display:flex;align-items:center;padding-left:14px;border-radius:14px;background:var(--a);color:#fff;font-weight:600;font-size:14px;opacity:.55;z-index:1}
 .prow.sw.arm::before{opacity:1}
 .ptoast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--a);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:90vw;text-align:center}
 .ptoast.on{opacity:1;transform:translate(-50%,0)}
@@ -574,8 +574,8 @@ button.p{background:linear-gradient(135deg,var(--a),var(--a3));color:#fff;border
 .tabs button.on svg{filter:drop-shadow(0 2px 6px rgba(91,75,255,.55))}
 .card,.tile{border-radius:22px}
 .swr{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
-.sw{width:46px;height:46px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-.sw.on{border-color:var(--t);box-shadow:0 0 0 3px var(--bg),0 4px 14px rgba(0,0,0,.25)}
+.swc{width:46px;height:46px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.swc.on{border-color:var(--t);box-shadow:0 0 0 3px var(--bg),0 4px 14px rgba(0,0,0,.25)}
 .cgn{font:700 clamp(24px,5vw,40px)/1.15 var(--h);margin:4px 0}
 .cgbig{width:100%;font-size:34px;padding:22px 0;border-radius:24px;letter-spacing:.06em}
 button.big{padding:14px 18px;font-size:16px}
@@ -686,6 +686,10 @@ html[data-style=pro] .fab.fk{background:rgba(229,56,59,.13);color:#ff9a9a;border
 .prow.sw .pnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow.sw::before{position:absolute!important;pointer-events:none}
 html[data-lv] #app::after{display:none!important}
+.sbk #sbDk{background:rgba(255,196,0,.14);color:#c88a00;border:1px solid rgba(255,190,40,.6);box-shadow:0 0 14px rgba(255,190,0,.28),inset 0 0 12px rgba(255,190,0,.12);font-weight:700;padding:0 14px}
+html[data-style=pro] .sbk #sbDk,html[data-stage] .sbk #sbDk{color:#ffd45a}
+.sbk #sbDk.on{background:linear-gradient(180deg,#ffd23f,#e0a100);color:#1a1200;border-color:transparent;box-shadow:0 0 22px rgba(255,190,0,.55)}
+.prow.sw::before{justify-content:flex-end;padding:0 16px 0 0}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -2442,7 +2446,7 @@ function sbInit(){
    +'<div class="sbc sbn sbev" data-a=sbgo data-k=clock role=button tabindex=0 style="min-width:150px"><i>Event läuft seit</i><b id=sbEv>–</b></div>'
    +'<div class="sbc sbs sbn" id=sbS data-a=sbgo data-k=music role=button tabindex=0><i id=sbSl>Aktueller Song</i><b id=sbSv>–</b></div>'
    +'<div class=sbh><div class=sbt><i>Hilfe</i><b id=sbHv></b></div><button data-a=sbok>Bestätigen</button></div>'
-   +'<div class="sbk" role=group aria-label="Musik steuern"><button data-a=sbc data-k=play id=sbBp aria-label="Abspielen oder Pause"></button><button data-a=sbc data-k=next aria-label="Nächster Titel">'+PI.next+'</button><button data-a=sbc data-k=fin aria-label="Einblenden">'+PI.fin+'<span>Ein</span></button><button data-a=sbc data-k=fout aria-label="Ausblenden">'+PI.fout+'<span>Aus</span></button></div>';
+   +'<div class="sbk" role=group aria-label="Musik steuern"><button data-a=duck id=sbDk aria-label="Dimm: Musik leiser"><span>Dimm</span></button><button data-a=sbc data-k=play id=sbBp aria-label="Abspielen oder Pause"></button><button data-a=sbc data-k=next aria-label="Nächster Titel">'+PI.next+'</button><button data-a=sbc data-k=fin aria-label="Einblenden">'+PI.fin+'<span>Ein</span></button><button data-a=sbc data-k=fout aria-label="Ausblenden">'+PI.fout+'<span>Aus</span></button></div>';
 }
 function sbAl(){
   const b=g$('sbar');if(!b)return;b.classList.add('al');sbRP=false;
@@ -2541,7 +2545,7 @@ function applyLook(){
 function lookView(){
   const k=+lsGet('tklook')||0,off=lsGet('tkglass')=='0';
   const st=lsGet('tkstyle')||'pro';
-  return '<h3>Darstellung</h3><div class=card><b>Stil</b><p class=m style="margin:6px 0 10px">Profi: ruhig und flach wie ein Mischpult. Modern: Glas, Farbverläufe, bunt. Gilt nur auf diesem Gerät.</p><div class=seg><button class="'+(st=='pro'?'on':'')+'" data-n=style data-v=pro>Profi</button><button class="'+(st=='modern'?'on':'')+'" data-n=style data-v=modern>Modern</button></div></div><div class=card><b>Akzentfarbe</b><div class=swr>'+LOOKS.map((l,i)=>'<button class="sw'+(i==k?' on':'')+'" data-a=look data-k='+i+' style="background:linear-gradient(135deg,'+l[1]+','+l[2]+')" aria-label="'+l[0]+'"></button>').join('')+'</div><p class=m style="margin:10px 0 0">Gilt nur auf diesem Gerät.</p></div>'
+  return '<h3>Darstellung</h3><div class=card><b>Stil</b><p class=m style="margin:6px 0 10px">Profi: ruhig und flach wie ein Mischpult. Modern: Glas, Farbverläufe, bunt. Gilt nur auf diesem Gerät.</p><div class=seg><button class="'+(st=='pro'?'on':'')+'" data-n=style data-v=pro>Profi</button><button class="'+(st=='modern'?'on':'')+'" data-n=style data-v=modern>Modern</button></div></div><div class=card><b>Akzentfarbe</b><div class=swr>'+LOOKS.map((l,i)=>'<button class="swc'+(i==k?' on':'')+'" data-a=look data-k='+i+' style="background:linear-gradient(135deg,'+l[1]+','+l[2]+')" aria-label="'+l[0]+'"></button>').join('')+'</div><p class=m style="margin:10px 0 0">Gilt nur auf diesem Gerät.</p></div>'
    +'<div class=card><b>Glas-Effekt</b><p class=m style="margin:6px 0 10px">Der Unschärfe-Effekt sieht edel aus, kostet aber Leistung. Auf älteren iPads läuft die App ohne ihn flüssiger.</p><button data-a=glass>'+(off?'Glas-Effekt einschalten':'Glas-Effekt ausschalten')+'</button></div>'+thCard();
 }
 applyLook();
@@ -2602,7 +2606,7 @@ function seSet(f){if(!curKey)return;const m=shJ2(),o=m[curKey]||{};f(o);if(!o.s&
 function stopAudio(sec){if(AU.paused)return;if(volOK&&sec)fadeTo(AU.volume,0,sec,()=>{AU.pause();AU.volume=VOL});else AU.pause()}
 function duck(){
   if(!volOK)return flash('Auf diesem Gerät lässt sich die Lautstärke nicht per App regeln.');
-  DUK=!DUK;const to=DUK?VOL*.25:VOL;clearInterval(DKi);
+  DUK=!DUK;{const dk=g$('sbDk');if(dk)dk.classList.toggle('on',DUK)}const to=DUK?VOL*.25:VOL;clearInterval(DKi);
   DKi=setInterval(()=>{const d=to-AU.volume;if(Math.abs(d)<.02){AU.volume=to;clearInterval(DKi)}else AU.volume=Math.max(0,Math.min(1,AU.volume+d*.25))},40);render();
 }
 AU.addEventListener('playing',()=>{const o=shJ2()[curKey];if(o&&o.s&&AU.currentTime<o.s-.3)AU.currentTime=o.s});
@@ -3176,7 +3180,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 
 // ---- Neuer Show-Tab: Soundboard, Notizen, Equipment ----
 function showBoard(){var e=shEv(),k=e?e.id:'g',x=shExtra(),i=x.indexOf('<h3>Equipment-Inventar</h3>'),j=x.indexOf('<!--T:',i),inv=i<0?'':x.slice(i,j<0?undefined:j);
- var ctl='<div class="card sbctl"><div class=stack><button class="x big" data-a=panic>⛔ Panik · Ton ausblenden</button><button data-a=duck class="'+(DUK?'p':'')+'">🎙️ '+(DUK?'Ansage aktiv':'Ansage: Musik leiser')+'</button></div></div>';
+ var ctl='';
  return '<div class=shgrid><div>'+sbHtml()+ctl+'</div><div><h3>Notizen'+(e?' · '+esc(e.title):'')+'</h3><div class=card><textarea id=qnote data-k="'+esc(k)+'" rows=7 placeholder="Notizen für die Show (nur auf diesem Gerät) …">'+esc(lsGet('tkqn_'+k))+'</textarea></div>'+inv+'</div></div>'}
 
 // ---- Kanäle: Qu-5 lokal + S-Link Stagebox ----
