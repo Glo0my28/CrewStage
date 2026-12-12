@@ -643,6 +643,16 @@ html[data-style=pro] .tile h4{text-transform:uppercase;letter-spacing:.09em;font
 .scn-midi{margin-top:var(--g,12px);font-size:13px}
 .sct{width:100%;border-collapse:collapse;font-size:14px}.sct th{text-align:left;color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:6px 8px}.sct td{padding:8px;border-top:1px solid var(--bi)}
 @media(max-width:560px){.scn{grid-template-columns:1fr}.scn-go{flex-direction:row}}
+.sctb{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.scr{display:grid;grid-template-columns:34px minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1.6fr) auto;gap:6px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--f);border:1px solid var(--b)}
+.scr>b{display:grid;place-items:center;height:28px;border-radius:8px;background:var(--c2);font-size:13px}
+.scrh{background:none;border:0;padding:0 8px;color:var(--m);font:700 11px var(--h);letter-spacing:.08em;text-transform:uppercase}.scrh>*{background:none!important;height:auto!important}
+.scr input.scf{min-width:0;width:100%;margin:0;padding:9px 10px;font-size:15px;border-radius:9px}
+.scb{display:flex;gap:4px}.scb button{min-width:36px;padding:7px 8px;border-radius:9px}
+@media(max-width:720px){.scr{grid-template-columns:34px minmax(0,1fr) auto}.scr .scf:nth-of-type(n+2){grid-column:2/4}.scrh{display:none}.scr .scb{grid-column:3;grid-row:1}.scr input.scf:first-of-type{grid-column:2}}
+@media(min-width:900px){.snav{padding-bottom:130px}}
+html[data-style=pro].sb body{padding-bottom:calc(120px + var(--sbh))!important}
+@media(min-width:1100px){html[data-style=pro].sb body{padding-bottom:calc(64px + var(--sbh))!important}}
 /* ===== PC-Oberfläche: Seitenleiste (nur Profi-Stil) ===== */
 @media(min-width:1100px){
  html[data-style=pro]{--w:1240px;--rail:84px}
@@ -985,7 +995,9 @@ function splitView(title,groups,def,bodyFn){
   return `${pgh(title)}<div class="sgrid${cur?' in':''}"><div class=snav>${list}</div><div class=spane>${cur?`<button class=sback data-a=subback>‹ ${title}</button>`+bodyFn(cur):''}</div></div>`;
 }
 function setv(){
-  const g=[[null,SM.filter(x=>!(x[0]=='cal'&&U.isAnonymous))]];if(A)g.push(['Admin',SMA]);
+  const pk=(a,ks)=>ks.map(k=>a.find(x=>x[0]==k)).filter(x=>x&&!(x[0]=='cal'&&U.isAnonymous));
+  const g=[['Mein Konto',pk(SM,['acct','plan','push'])],['Termine &amp; Team',pk(SM,['cal','poll','def'])],['App &amp; Hilfe',pk(SM,['look','off','tut'])]];
+  if(A)g.push(['Admin · Gruppe',pk(SMA,['pw','plans','hist'])],['Admin · Technik',pk(SMA,['spot','dim'])]);
   return splitView('Settings',g,'acct',k=>{
     const nm=myN(),role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';let b='';
     if(k=='acct')b=`<div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button><button data-n=gqr>Gast-QR-Code</button>'}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
@@ -1094,7 +1106,7 @@ function form(){
 function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='dmlv'||ae.id=='dmt'||ae.id=='spid'||ae.id=='spvol'||ae.id=='spseek'||ae.id=='spsr'||ae.id=='scin'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&ae.classList.contains('pi'))return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='dmlv'||ae.id=='dmt'||ae.id=='spid'||ae.id=='spvol'||ae.id=='spseek'||ae.id=='spsr'||ae.id=='scin'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote)$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&(ae.classList.contains('pi')||ae.classList.contains('scf')))return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
@@ -3353,9 +3365,16 @@ function sceneDraw(){
   if(!h){el.hidden=true;return}
   el.hidden=false;el.innerHTML='<h4>'+esc(shName())+' · Szenen</h4>'+h;
 }
+function scRaw(){return lines(scGet().t).map(l=>{const p=l.split('|').map(x=>x.trim());return[p[0]||'',p[1]||'',p[2]||'',p[3]||'']})}
+function scSave(R,cur){scPut({t:R.map((r,i)=>[r[0]||('Szene '+(i+1)),r[1],r[2],r[3]].join(' | ').replace(/(\s*\|\s*)+$/,'')).join('\n'),cur:Math.max(0,Math.min(cur,R.length-1))});shSaveSoon()}
+function scTable(){const R=scRaw(),F=[['Name',0],['Ton (Qu-Nr.)',1],['Licht',2],['Notiz',3]];
+  return '<div class=sctb>'+(R.length?'<div class="scr scrh"><span>#</span>'+F.map(f=>'<span>'+f[0]+'</span>').join('')+'<span></span></div>':'')
+   +R.map((r,i)=>'<div class=scr><b>'+(i+1)+'</b>'+F.map(f=>'<input class=scf data-f='+f[1]+' maxlength=120 aria-label="'+f[0]+'" placeholder="'+f[0]+'" value="'+esc(r[f[1]])+'">').join('')
+     +'<span class=scb><button data-x=scx data-o=up data-i='+i+(i?'':' disabled')+' aria-label="Nach oben">↑</button><button data-x=scx data-o=dn data-i='+i+(i<R.length-1?'':' disabled')+' aria-label="Nach unten">↓</button><button class=x data-x=scx data-o=del data-i='+i+' aria-label="Löschen">✕</button></span></div>').join('')
+   +'</div><button class=p data-x=scx data-o=add>+ Szene hinzufügen</button>'}
 function scView(){
-  const o=scGet(),ev=SE().filter(e=>e.date>=today()).slice(0,30);
-  return '<div class=card><b>Szenen dieser Show</b><p class=m style="margin:6px 0 10px">Eine Szene pro Zeile: Name | Ton-Szene (Qu-Nr.) | Licht-Szene | Notiz. Szenen gehören zur Show und brauchen keinen Termin. Sie werden automatisch mit der Show gespeichert, exportiert und importiert.</p><textarea id=scin rows=8 placeholder="Intro | 1 | Preset 3 | Band kommt auf die Bühne&#10;Song 1 | 2 | Preset 4 | Gitarre lauter">'+esc(o.t)+'</textarea><label class=m style="display:block;margin:12px 0 6px">Termin (optional)</label><select id=scev><option value="">Keinem Termin zugeordnet</option>'+ev.map(e=>`<option value="${esc(e.id)}"${SHW.id==e.id?' selected':''}>${esc(e.title)} · ${esc(e.date)}</option>`).join('')+'</select></div>'
+  const ev=SE().filter(e=>e.date>=today()).slice(0,30);
+  return '<div class=card><b>Szenen dieser Show</b><p class=m style="margin:6px 0 10px">Eine Szene pro Zeile: Name, Ton-Szene (Qu-Nr.), Licht-Szene und Notiz. Zum Bearbeiten einfach ins Feld tippen. Szenen gehören zur Show und brauchen keinen Termin. Sie werden automatisch mit der Show gespeichert, exportiert und importiert.</p>'+scTable()+'<label class=m style="display:block;margin:14px 0 6px">Termin (optional)</label><select id=scev><option value="">Keinem Termin zugeordnet</option>'+ev.map(e=>`<option value="${esc(e.id)}"${SHW.id==e.id?' selected':''}>${esc(e.title)} · ${esc(e.date)}</option>`).join('')+'</select></div>'
    +(sceneRows().length?'<div class=card id=scrun>'+scRunHtml()+'</div>':'<div class="card m">Noch keine Szenen eingetragen.</div>')+'<div class=card><b>Wiedergabe-Verlauf</b><div class=stack style="margin:8px 0"><button data-n=hcopy>Kopieren / Teilen</button><button class=x data-n=hclr>Leeren</button></div><div id=schist>'+hiHtml()+'</div></div>';
 }
 async function midiInit(){if(MIDI.out||!navigator.requestMIDIAccess)return;try{const a=await navigator.requestMIDIAccess();MIDI.out=[...a.outputs.values()][0]||null;if(!MIDI.out)alert('Kein MIDI-Ausgang gefunden. Mischpult per USB anschließen.')}catch(e){alert('MIDI nicht verfügbar (nur Chrome/Edge am PC).')}}
@@ -3405,8 +3424,13 @@ document.addEventListener('change',async e=>{
   t.value='';
 });
 
-document.addEventListener('input',e=>{if(e.target.id=='scin'){scPut({...scGet(),t:e.target.value});shSaveSoon()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='scin')render();else if(t.id=='scev'){SHW.id=t.value;lsSet('tkshev',t.value);shSaveSoon();render()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('scf')){const R=[...document.querySelectorAll('.scr:not(.scrh)')].map(r=>[...r.querySelectorAll('.scf')].map(x=>x.value.replace(/\|/g,'/').trim()));scSave(R,scGet().cur)}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x=scx]');if(!b||b.disabled)return;const R=scRaw(),i=+b.dataset.i,o=b.dataset.o;let c=scGet().cur;
+  if(o=='add')R.push(['Neue Szene '+(R.length+1),'','','']);
+  else if(o=='del'){if(!confirm('Szene '+(i+1)+(R[i][0]?' ('+R[i][0]+')':'')+' löschen?'))return;R.splice(i,1)}
+  else{const j=o=='up'?i-1:i+1;if(j<0||j>=R.length)return;[R[i],R[j]]=[R[j],R[i]];if(c==i)c=j;else if(c==j)c=i}
+  scSave(R,c);render()});
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('scf')){const r=g$('scrun');if(r)r.innerHTML=scRunHtml();sceneDraw()}else if(t.id=='scev'){SHW.id=t.value;lsSet('tkshev',t.value);shSaveSoon();render()}});
 matchMedia('(min-width:720px)').addEventListener('change',()=>render());
 
 // ===== Wiedergabe-Verlauf pro Szene =====
