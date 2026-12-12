@@ -98,7 +98,7 @@ code{word-break:break-all;font-size:12px}ol{padding-left:20px;margin:6px 0}
 .sgrid.in .snav{display:none}.sgrid:not(.in) .spane{display:none}.sback{margin-bottom:4px}
 .pwl{margin:10px 0}.pwl code{font-size:15px;letter-spacing:.04em}
 @media(min-width:720px){.wgs{grid-template-columns:minmax(230px,.7fr) minmax(0,2fr);gap:14px}}
-@media(min-width:900px){.sgrid{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:24px;align-items:start}.sgrid .snav,.sgrid .spane{display:block!important}.sback{display:none}.sback+*{margin-top:0}.spane>.sback+h3{margin-top:0}.snav{position:sticky;top:18px}}
+@media(min-width:900px){.sgrid{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:24px;align-items:start}.sgrid .snav,.sgrid .spane{display:block!important}.sback{display:none}.sback+*{margin-top:0}.spane>.sback+h3{margin-top:0}.snav{position:sticky;top:18px;max-height:calc(100vh - 36px - var(--sbh,0px));max-height:calc(100dvh - 36px - var(--sbh,0px));overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px;scrollbar-width:none}.snav::-webkit-scrollbar{display:none}}
 .hhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .seg{display:flex;padding:4px;border-radius:99px;background:var(--c);border:1px solid var(--b);box-shadow:var(--sh);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);margin-top:6px}
 .seg button{border:0;background:none;box-shadow:none;border-radius:99px;padding:8px 18px;color:var(--m)}.seg button.on{background:var(--c3);color:var(--ton);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 10px rgba(91,75,255,.2)}
@@ -526,12 +526,6 @@ html.sb .pdr{bottom:var(--sbh);padding-bottom:8px}
 @media(max-width:700px){.sbk button span{display:none}}
 @media(min-width:800px){html.sb .fab{bottom:calc(20px + var(--sbh))}}
 .lwall>.lclock{cursor:pointer}
-#clfs{position:fixed;left:0;right:0;top:0;bottom:var(--sbh,0px);z-index:140;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:var(--bg,#fff);color:var(--t);text-align:center;cursor:pointer;-webkit-user-select:none;user-select:none}
-#clfs[hidden]{display:none}
-.cfs-t{font:700 min(17vw,34vh)/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
-.cfs-d{font:600 clamp(18px,3vw,34px)/1.2 var(--h);color:var(--m)}
-.cfs-i{font:600 clamp(16px,2.6vw,30px)/1.3 var(--h);min-height:1.3em}
-.cfs-h{position:absolute;bottom:14px;font-size:12px;color:var(--m);opacity:.7}
 
 @keyframes sbq{0%,100%{filter:brightness(.92);box-shadow:0 -2px 0 rgba(0,0,0,0)}50%{filter:brightness(1.18);box-shadow:0 -10px 34px 4px var(--pc)}}
 
@@ -670,7 +664,7 @@ html[data-style=pro] .fab.fk{background:rgba(229,56,59,.13);color:#ff9a9a;border
 .pr-qr .pr-name{font-size:clamp(32px,min(9vw,8vh),84px)}
 .pr-qr .pr-emb{width:min(20vh,34vw)}
 .pr-qr .qrb{width:min(320px,64vw,38vh);position:relative;z-index:1;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-</style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="clfs" hidden data-a="clfsx" role="button" aria-label="Uhr schließen"><div class="cfs-d" id="cfsD"></div><div class="cfs-t" id="cfsT"></div><div class="cfs-i" id="cfsI"></div><div class="cfs-h">Tippen zum Schließen</div></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
+</style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
 function show(m){
@@ -1900,7 +1894,7 @@ function buildLive(){
   liveBuilt=true;
   live.innerHTML=`<div class=lv>
 <div class="seg lseg" role=tablist aria-label="Bereich"><button role=tab data-l=lt data-k=clock>${PI.clock}<span>Uhr &amp; Timer</span><span class=lbadge id=ltb hidden></span></button><button role=tab data-l=lt data-k=music>${PI.note}<span class=lw>Musik</span><span class=lp>Player</span></button><button role=tab class=lt-lib data-l=lt data-k=lib>${PI.all}<span>Bibliothek</span></button><button role=tab data-l=lt data-k=pdf>${PDI.doc}<span>Skript</span></button></div>
-<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button><button data-l=promo id=bpro>🎬 Präsentation</button></div>
+<div id=lpc><div class=ltools><button data-l=wl id=bwl></button><button data-l=st id=bst></button><button data-l=snd id=bsnd></button></div>
 <div class=lwall><section class="tile lclock" data-l=clfs role=button tabindex=0 aria-label="Uhr im Vollbild"><div class=lc id=lc></div><div class=ld id=ld></div><div class=ln id=ln></div></section>
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
@@ -1995,8 +1989,7 @@ ${volOK?`<div class=pfx><div class=pvol>${PI.vol}<input class=rg type=range id=p
     else if(l=='tcus'){ac();const m=parseInt(g$('lm').value,10)||0,x=parseInt(g$('lsec').value,10)||0,tot=(m*60+x)*1000;if(tot<=0)return alert('Bitte Minuten oder Sekunden eingeben.');addTimer(tot,g$('ll').value.trim());g$('lm').value=g$('lsec').value=g$('ll').value=''}
     else if(l=='rstart'){lsSet('tkrun',JSON.stringify({d:today(),t:Date.now()}));runTick()}
     else if(l=='rreset'){lsSet('tkrun','');runTick()}
-    else if(l=='clfs')clfsOpen();
-    else if(l=='promo')promoOpen();
+    else if(l=='clfs')promoOpen();
     else if(l=='tat'){const v=g$('ltt').value;if(!v)return alert('Bitte eine Uhrzeit wählen.');ac();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);const df=d-Date.now();if(df<=0)return alert('Diese Uhrzeit ist heute schon vorbei.');addTimer(df,'bis '+v+' Uhr','at')}
     else if(l=='tp'&&tm){if(tm.run){tm.left=Math.max(0,tm.end-Date.now());tm.run=false}else{if(tm.left<=0||tm.done)tm.left=tm.dur;tm.end=Date.now()+tm.left;tm.run=true;tm.done=false;tm.ack=false}saveTM();drawTimers()}
     else if(l=='tr'&&tm){tm.run=false;tm.left=tm.dur;tm.done=false;tm.ack=false;saveTM();drawTimers()}
@@ -2414,7 +2407,7 @@ function funkAlert(d){
 
 
 // ---- iPad-Statusleiste: Uhrzeit, nächster Timer, Event-Laufzeit, Song + Steuerung, Hilfe-Alarm ----
-var FKP=[],sbPT=0,sbPl=null,CFS=false;
+var FKP=[],sbPT=0,sbPl=null;
 const sbOn=()=>!!(A&&IPAD&&U);
 const sbF=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):p(m)+':'+p(x)};
 function sbInit(){
@@ -2474,7 +2467,7 @@ function sbTick(){
 setInterval(sbTick,250);
 function sbGo(k){
   if(!A)return;
-  clfsClose();closeSubs();open=edit=null;sub='';mode='live';lsSet('tkmode','live');view='home';render();
+  promoClose();closeSubs();open=edit=null;sub='';mode='live';lsSet('tkmode','live');view='home';render();
   try{setLT(k)}catch(_){}
 }
 function sbCtl(k){
@@ -2486,17 +2479,7 @@ function sbCtl(k){
   }catch(_){}
   setTimeout(sbTick,60);
 }
-// ---- Uhr im Vollbild ----
-function clfsOpen(){const o=g$('clfs');if(!o)return;CFS=true;o.hidden=false;clfsTick()}
-function clfsClose(){CFS=false;const o=g$('clfs');if(o)o.hidden=true}
-function clfsTick(){
-  if(!CFS)return;const n=new Date(),d=sbData();
-  sbTxt('cfsT',n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
-  sbTxt('cfsD',n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-  sbTxt('cfsI',[d.timer.v!='–'?'⏱ '+d.timer.l+' '+d.timer.v:'',d.ev?'Event läuft seit '+d.ev:''].filter(Boolean).join('   ·   '));
-}
-setInterval(clfsTick,250);
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(CFS)clfsClose();if(PRO)promoClose()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(PRO)promoClose()}});
 // ---- Präsentation: Name, Logo, genaue Uhr (Vollbild) ----
 function brandEmb(p){return `<svg class="pr-emb" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="${p}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d86"/><stop offset="1" stop-color="#0a0818"/></linearGradient><linearGradient id="${p}m" x1="0" y1="196" x2="0" y2="512" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8f5cff" stop-opacity=".7"/><stop offset="1" stop-color="#8f5cff" stop-opacity="0"/></linearGradient><clipPath id="${p}c"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#${p}c)"><rect width="512" height="512" fill="url(#${p}b)"/><polygon points="214,196 298,196 480,512 32,512" fill="url(#${p}m)"/><ellipse cx="256" cy="470" rx="190" ry="34" fill="#ff8a3d" opacity=".45"/><rect x="240" y="78" width="32" height="40" rx="8" fill="#8f7dff"/><rect x="186" y="108" width="140" height="92" rx="30" fill="#fff"/><ellipse cx="256" cy="196" rx="60" ry="16" fill="#ffbe8c"/><ellipse cx="256" cy="197" rx="40" ry="10" fill="#ff8a3d"/></g></svg>`}
 function promoOpen(){
@@ -3046,7 +3029,6 @@ document.addEventListener('click',async ev=>{
     else if(a=='funkok'){g$('funkb').classList.remove('on')}
     else if(a=='sbgo')sbGo(t.dataset.k);
     else if(a=='sbc')sbCtl(t.dataset.k);
-    else if(a=='clfsx')clfsClose();
     else if(a=='promox')promoClose();
     else if(a=='sbok'){FKP.shift();g$('funkb').classList.remove('on');if(!FKP.length){const b=g$('sbar');b&&b.classList.remove('al');sbRP=false;clearTimeout(sbPT)}sbTick()}
     else if(a=='funktest'){pulse();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
