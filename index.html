@@ -878,6 +878,16 @@ html.mfit #lpm>.pcard .pnow,html.spfit #spp .spc .pnow{font-size:24px;-webkit-li
 .spe b{color:var(--t);font-size:17px}.spe p{margin:0;max-width:34ch}
 .spei{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--c2)}
 .spei svg{width:30px;height:30px}
+/* Demo-Leiste im Show-Modus: schmale Kapsel oben mittig, verdeckt keine Tabs mehr */
+@media(min-width:720px){
+html[data-lv] .dmb{position:fixed;top:calc(3px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 16px);padding:2px 4px 2px 12px;gap:6px;z-index:90;box-shadow:0 4px 14px rgba(255,138,61,.35)}
+html[data-lv] .dmb .dml{font-size:12px}
+html[data-lv] .dmb .seg{margin:0 0 0 4px;padding:2px}
+html[data-lv] .dmb .seg button{padding:3px 10px;font-size:12px;min-height:0}
+html[data-lv] .dmb .dmx{padding:3px 10px;font-size:12px;min-height:0}
+}
+/* Skript offen: Tab-Leiste oben weg, sie überdeckt sonst das Skript. Zurück geht es mit dem Pfeil im Skript-Kopf. */
+html.pdopen .rsi{display:none!important}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -2043,7 +2053,7 @@ async function pdOpenDoc(id){
   const r=pdList().find(x=>String(x.id)==String(id))||pdExtra(id);if(!r)return;
   if(!dvOn&&!(liveOn&&live.dataset.t=='pdf')){dvOn=true;live.classList.add('dv');live.dataset.t='pdf';live.hidden=false}
   const v=g$('pdv');
-  pdOpen=r;g$('pdr').hidden=false;pdSplitSync();g$('pdt').textContent=bn(r.name);g$('pdtot').textContent='';g$('pdn').value='';
+  pdOpen=r;document.documentElement.classList.add('pdopen');g$('pdr').hidden=false;pdSplitSync();g$('pdt').textContent=bn(r.name);g$('pdtot').textContent='';g$('pdn').value='';
   v.classList.toggle('inv',pdInv);g$('pdinv').classList.toggle('on',pdInv);pdAutoUi();
   v.innerHTML='<div class=pdmsg>Lädt …</div>';
   try{
@@ -2118,7 +2128,7 @@ function pdClose(){
   pdStopAuto();pdSaveNow();clearTimeout(pdT);pdGen++;
   if(pdIO){pdIO.disconnect();pdIO=null}pdPages.forEach(pdUnrender);pdPages=[];
   if(pdDoc){try{pdDoc.destroy()}catch(e){}pdDoc=null}
-  pdOpen=null;g$('pdr').hidden=true;g$('pdv').innerHTML='';pdSplitSync();pdDraw();
+  pdOpen=null;document.documentElement.classList.remove('pdopen');g$('pdr').hidden=true;g$('pdv').innerHTML='';pdSplitSync();pdDraw();
   if(dvOn){dvOn=false;live.classList.remove('dv');live.dataset.t=LT;live.hidden=!liveOn}
 }
 const pdWide=()=>pdSplit&&innerWidth>=720;
