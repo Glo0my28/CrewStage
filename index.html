@@ -870,7 +870,7 @@ function liteView(){
   st=my&&Date.now()-ms<6e5?(ak.length?'<div class="card lok">✅ '+esc(ak.map(a=>a.n).join(', '))+' hat deinen Hilfe-Ruf gesehen.</div>':'<div class="card lwait">📡 Hilfe-Ruf gesendet. Bitte kurz warten …</div>'):'',
   up=evLoaded?(SE().filter(e=>e.date>=t).map(e=>{const pl=[e.room,e.place].filter(Boolean).join(' · ');return '<div class="card lev"><div class=m>'+esc(rel(e.date))+' · '+esc(fd(e.date))+'</div><b>'+esc(e.title)+'</b><div>'+(e.time?'🕐 '+esc(e.time)+' Uhr':'')+(pl?' &nbsp; 📍 '+esc(pl):'')+'</div>'+(e.notes?'<div class=m>'+esc(e.notes)+'</div>':'')+(e.by===U.uid?'<p style="margin:10px 0 0"><button data-a=lidel data-id="'+esc(e.id)+'">Löschen</button></p>':'')+'</div>'}).join('')||'<p class=m>Keine Termine in nächster Zeit.</p>'):'<p class=m>Lädt …</p>',
   fm=LF?'<div class=card><h2>Neuer Termin</h2><p class=m style="margin:8px 0 0">Titel</p><input type=text id=li-t placeholder="z. B. Technik-Check" autocomplete=off><p class=m style="margin:0">Datum</p><input type=date id=li-d value="'+t+'"><p class=m style="margin:0">Uhrzeit (optional)</p><input type=time id=li-h><p class=m style="margin:0">Ort (optional)</p><input type=text id=li-o autocomplete=off><p class=m style="margin:0">Notiz (optional)</p><textarea id=li-n rows=2></textarea><button class="p lbig" data-a=lisave>Termin speichern</button><p style="margin:10px 0 0"><button data-a=licancel>Abbrechen</button></p></div>':'<button class="p lbig" data-a=linew>＋ Neuen Termin eintragen</button>';
-  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Hallo '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><button data-a=out>Abmelden</button></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Deine Termine</h3>'+up+'</div><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">🆘 HILFE RUFEN<small>Tippen – die Technik wird sofort benachrichtigt</small></button>'}
+  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><button data-a=out>Abmelden</button></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Deine Termine</h3>'+up+'</div><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">🆘 HILFE RUFEN<small>Tippen – die Technik wird sofort benachrichtigt</small></button>'}
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{if(DEMO&&k=='tkms')return;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2618,7 +2618,7 @@ function funkAlert(d){
 
 // ---- iPad-Statusleiste: Uhrzeit, nächster Timer, Event-Laufzeit, Song + Steuerung, Hilfe-Alarm ----
 var FKP=[],sbPT=0,sbPl=null;
-const sbOn=()=>!!(A&&IPAD&&U);
+const sbOn=()=>!!(A&&IPAD&&U&&!isLiteU());
 const sbF=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):p(m)+':'+p(x)};
 function sbInit(){
   const b=g$('sbar');if(!b||b.dataset.i)return;b.dataset.i='1';
