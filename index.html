@@ -857,6 +857,27 @@ html.spfit,html.spfit body{overflow:hidden}
 .lhelp svg{width:20px;height:20px}
 .lgm{width:34px;height:34px;border-radius:10px;overflow:hidden;display:inline-grid;place-items:center;background:var(--a);font-size:13px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}.lgm img{width:100%;height:100%;display:block}
 .credit{display:flex;align-items:center;gap:10px;margin:22px 4px 6px;opacity:.9}.credit .lgm{width:56px;height:56px;border-radius:16px;font-size:26px}.credit{gap:14px}.credit b{display:block;font-size:17px}.credit .m{font-size:13px}
+/* ===== Musik: Platz sinnvoll nutzen (Eigene Dateien und Spotify) ===== */
+html.mfit,html.mfit body{overflow:hidden}
+@media(min-width:720px){
+html.mfit #lpm.lmusic{min-height:0;align-items:stretch}
+html.mfit #lpm>.pcard{overflow:hidden;justify-content:center}
+html.mfit #lpm>.plibc{max-height:none;min-height:0}
+html.spfit #spp .spc{display:flex;flex-direction:column;gap:14px;overflow:hidden;justify-content:center}
+html.spfit #spp .spc .sp-hd{margin-bottom:0}
+html.spfit #spp .spq{display:flex;flex-direction:column}
+html.spfit #spq{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+/* Cover bzw. Symbol wächst mit dem freien Platz (--art wird per Skript berechnet) */
+html.mfit #lpm>.pcard .pnp,html.spfit #spp .spc .pnp{flex-direction:column;align-items:center;text-align:center;gap:14px}
+html.mfit #lpm>.pcard .part,html.spfit #spp .spc .part{width:var(--art,96px);height:var(--art,96px);border-radius:calc(var(--art,96px)*.2);margin:0 auto}
+html.mfit #lpm>.pcard .part svg,html.spfit #spp .spc .part svg{width:calc(var(--art,96px)*.4);height:calc(var(--art,96px)*.4)}
+html.mfit #lpm>.pcard .pmeta,html.spfit #spp .spc .pmeta{width:100%;min-width:0;text-align:center}
+html.mfit #lpm>.pcard .pnow,html.spfit #spp .spc .pnow{font-size:24px;-webkit-line-clamp:2}
+}
+.spe{display:grid;place-items:center;text-align:center;gap:8px;padding:28px 14px;margin:auto 0;color:var(--m)}
+.spe b{color:var(--t);font-size:17px}.spe p{margin:0;max-width:34ch}
+.spei{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--c2)}
+.spei svg{width:30px;height:30px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -3828,7 +3849,33 @@ async function spCtl(k){
 }
 
 // ---- Oberfläche (Musik-Tab) ----
+function artFit(card){
+  try{
+    const art=card&&card.querySelector('.part');if(!art)return;
+    const cs=getComputedStyle(card),gap=parseFloat(cs.rowGap)||0,kids=[...card.children].filter(c=>c.offsetHeight>0);
+    let used=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+gap*Math.max(0,kids.length-1);
+    kids.forEach(c=>{const k=getComputedStyle(c);used+=c.offsetHeight+(parseFloat(k.marginTop)||0)+(parseFloat(k.marginBottom)||0)});
+    const cur=art.offsetHeight||72,free=card.clientHeight-used;
+    const inner=card.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+    const size=Math.round(Math.max(72,Math.min(cur+free-6,inner*.8,440)));
+    if(Math.abs(size-cur)>=4)card.style.setProperty('--art',size+'px');
+  }catch(_){}
+}
+function mFit(){
+  try{
+    const h=document.documentElement,e=g$('lpm');
+    const on=!!e&&!live.hidden&&live.dataset.t=='music'&&SRC()!='spotify'&&innerWidth>=720;
+    if(h.classList.contains('mfit')!==on)h.classList.toggle('mfit',on);
+    if(!on){if(e&&e.style.height)e.style.height='';return}
+    if(scrollY)scrollTo(0,0);
+    const sb=g$('sbar'),bh=sb&&getComputedStyle(sb).display!='none'?sb.offsetHeight:0;
+    const v=Math.max(300,Math.round(innerHeight-e.getBoundingClientRect().top-bh-14))+'px';
+    if(e.style.height!==v)e.style.height=v;
+    artFit(e.querySelector(':scope>.pcard'));
+  }catch(_){}
+}
 function spFit(){
+  mFit();
   try{
     const e=g$('spp'),h=document.documentElement;
     const on=!!e&&!live.hidden&&live.dataset.t=='music'&&SRC()=='spotify'&&innerWidth>=720;
@@ -3838,6 +3885,7 @@ function spFit(){
     const sb=g$('sbar'),bh=sb&&getComputedStyle(sb).display!='none'?sb.offsetHeight:0;
     const v=Math.max(300,Math.round(innerHeight-e.getBoundingClientRect().top-bh-14))+'px';
     if(e.style.height!==v)e.style.height=v;
+    artFit(e.querySelector('.spc'));
   }catch(_){}
 }
 addEventListener('resize',spFit);addEventListener('orientationchange',()=>setTimeout(spFit,250));
@@ -3952,7 +4000,7 @@ function spQDraw(){
     h+=SPQo.map((x,j)=>{const lk=SPARM&&x.u==SPARM;return'<div class="spr sqr'+(lk?' lock':'')+'" data-k="'+j+'"><span class=qdrag data-a=spqd role=button aria-label="Zum Verschieben ziehen">⠿</span><span class=sqn>'+(j+1)+'</span><div class=spm><b>'+esc(x.n)+'</b><small>'+esc(x.a||'')+'</small></div>'
       +(lk?'<span class=sqb>folgt gleich</span>':(j?'<button data-a=spqt data-k="'+j+'" aria-label="Als Nächstes">⤒</button>':'')+'<button data-a=spqp data-k="'+j+'" aria-label="Jetzt spielen">'+PI.play+'</button><button class=x data-a=spqr data-k="'+j+'" aria-label="Entfernen">✕</button>')+'</div>'}).join('');
     h+='<div class=stack style="margin-top:10px"><button class=x data-a=spqc>Liste leeren</button></div>';
-  }else h+='<p class=m style="margin:0">Leer. Suche oben einen Titel und reihe ihn ein.</p>';
+  }else h+='<div class=spe><div class=spei>'+PI.note+'</div><b>Noch nichts eingereiht</b><p class=m>Suche oben einen Titel und reihe ihn ein, oder öffne deine Playlists. Die Reihenfolge änderst du danach per Ziehen.</p></div>';
   const nat=SPQ.q||[];
   if(nat.length)h+='<h4>Danach (Spotify-Warteschlange, '+nat.length+')</h4>'+nat.map((t,i)=>'<div class=spr><div class=spm><b>'+nm(t)+'</b><small>'+ar(t)+(SPARM&&t.uri==SPARM?' · aus deiner Reihenfolge':'')+'</small></div><button data-a=spskip data-i="'+i+'" aria-label="Bis hierher springen">'+PI.next+'</button></div>').join('');
   el.innerHTML=h;
