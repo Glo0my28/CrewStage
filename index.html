@@ -1040,7 +1040,7 @@ function startData(){
     init=false;render()},e=>{if(e.code=='permission-denied'&&!A)lock()});
   plU=onSnapshot(doc(db,'plans',U.uid),sn=>{PLn=sn.exists();PL=PLn?(sn.data().d||{}):{};render()},()=>{});
   {let di=true;dmU=onSnapshot(AA()?query(collection(db,'dm'),orderBy('at','desc')):query(collection(db,'dm'),where('to','array-contains',U.uid)),sn=>{DM=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.at&&b.at.seconds)||9e9)-((a.at&&a.at.seconds)||9e9));if(!di)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if((d.to||[]).includes(U.uid))notify('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.');else if(A&&d.adm&&d.uid!=U.uid)notify('Nachricht an Admins',d.t)}});di=false;render()},()=>{})}
-  if(AA())secU=onSnapshot(collection(db,'secrets'),sn=>{SHW2=sn.docs.filter(d=>d.id.startsWith('show_')).map(d=>({id:d.id.slice(5),...d.data()}));VT=sn.docs.filter(d=>!d.id.startsWith('show_')).map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));try{shLive()}catch(_){}render()},()=>{});
+  if(AA())secU=onSnapshot(collection(db,'secrets'),sn=>{SHW2=sn.docs.filter(d=>d.id.startsWith('show_')).map(d=>({id:d.id.slice(5),...d.data()}));VT=sn.docs.filter(d=>!d.id.startsWith('show_')&&d.id!='inventar').map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));try{invSn(sn)}catch(_){}try{shLive()}catch(_){}render()},()=>{});
   if(AA()){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(AA())plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
   if(A&&U&&!U.isAnonymous&&!DEMO&&!isLiteU())remStart();xStart();callStart();ntfyListen();
@@ -3459,7 +3459,7 @@ function sbSyn(k){var c=ac();if(!c)return;var v=+lsGet('tksbv')||.6,t=c.currentT
  else if(k=='fa'){[[392,0],[392,.18],[392,.36],[523,.54]].forEach(function(x){tn(x[0],x[1]>.4?.8:.16,'sawtooth',x[1],.25)})}
  else tn(1318,.35,'sine',0,.5)}
 function invGet(){try{var a=JSON.parse(lsGet('tkinv')||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}}
-function invSet(a){lsSet('tkinv',JSON.stringify(a));render()}
+function invSet(a){lsSet('tkinv',JSON.stringify(a));invPush();render()}
 try{if(navigator.getBattery)navigator.getBattery().then(function(b){BAT=b;b.addEventListener('levelchange',function(){render()})}).catch(function(){})}catch(_){}
 window.addEventListener('online',function(){try{render()}catch(_){}});window.addEventListener('offline',function(){try{render()}catch(_){}});
 function shExtra(){
@@ -3475,6 +3475,14 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  else if(a.indexOf('inv')==0)invClick(a,k,b)});
 document.addEventListener('input',function(e){if(e.target&&e.target.id=='sbvol')lsSet('tksbv',e.target.value)});
 
+// ---- Inventar-Cloud: eigenes Dokument, für alle Admins live synchron ----
+var INVT=0,INVW=0,INVR=0;
+function invPush(){INVW=1;clearTimeout(INVT);INVT=setTimeout(function(){if(!A||!db){INVW=0;return}var j=lsGet('tkinv')||'[]';setDoc(doc(db,'secrets','inventar'),{json:j,by:myN(),at:serverTimestamp()}).then(function(){INVW=0}).catch(function(){INVW=0;flash('⚠ Inventar nur lokal gespeichert')})},500)}
+function invSn(sn){if(!A)return;var d=sn.docs.find(function(x){return x.id=='inventar'}),loc=lsGet('tkinv')||'[]';
+ if(!d){if(loc!='[]'&&!INVW)invPush();else if(loc=='[]'&&!INVR){INVR=1;setTimeout(invRecover,2500)}return}
+ if(INVW||d.metadata.hasPendingWrites)return;var j=d.data().json||'[]';if(j==loc)return;
+ lsSet('tkinv',j);flash('🔄 Inventar aktualisiert'+(d.data().by?' von '+d.data().by:''))}
+function invRecover(){var best=[];SHW2.forEach(function(s){try{var a=JSON.parse(s.json).inv;if(Array.isArray(a)&&a.length>best.length)best=a}catch(_){}});if(best.length&&(lsGet('tkinv')||'[]')=='[]'){lsSet('tkinv',JSON.stringify(best));invPush();flash('Inventar aus gespeicherter Show wiederhergestellt ('+best.length+')');render()}}
 // ---- Inventar 2.0: Kategorien, Defekt/Benötigt-Sync, Packliste, KI-Import ----
 var DEFL=false,INVM=false;
 const INVC=['Kabel','Mikrofone','Audio-Geräte','Licht','Strom','Stative & Halterungen','Video & Display','Zubehör','Sonstiges'];
@@ -3759,9 +3767,9 @@ function shLive(){
 var SHW2=[],SHST='',SHL=false,SHT=0,SHLAST='';
 function shId(){return lsGet('tkshid')}
 function shName(){var s=SHW2.find(function(x){return x.id==shId()});return s?s.name:(lsGet('tkshnm')||'Neue Show')}
-function shData(){var n={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('tkqn_')==0)n[k]=localStorage.getItem(k)}}catch(_){}return{ch:chGet(),chs:chsAll(),hist:hiGet(),inv:invGet(),notes:n,sc:{t:scGet().t},ev:lsGet('tkshev')||''}}
+function shData(){var n={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('tkqn_')==0)n[k]=localStorage.getItem(k)}}catch(_){}return{ch:chGet(),chs:chsAll(),hist:hiGet(),notes:n,sc:{t:scGet().t},ev:lsGet('tkshev')||''}}
 function shsApply(d){d=d||{};try{Object.keys(localStorage).filter(function(k){return k.indexOf('tkqn_')==0}).forEach(function(k){localStorage.removeItem(k)})}catch(_){}
- Object.keys(d.notes||{}).forEach(function(k){if(k.indexOf('tkqn_')==0)lsSet(k,String(d.notes[k]))});lsSet('tkch',JSON.stringify(d.ch||{l:[],s:[]}));lsSet('tkchs',JSON.stringify(d.chs||{}));lsSet('tkhist',JSON.stringify(d.hist||{}));lsSet('tkinv',JSON.stringify(d.inv||[]));lsSet('tksc',JSON.stringify({t:(d.sc&&d.sc.t)||'',cur:0}));lsSet('tkshev',d.ev||'');SHW.id=d.ev||'';SHLAST=JSON.stringify(shData())}
+ Object.keys(d.notes||{}).forEach(function(k){if(k.indexOf('tkqn_')==0)lsSet(k,String(d.notes[k]))});lsSet('tkch',JSON.stringify(d.ch||{l:[],s:[]}));lsSet('tkchs',JSON.stringify(d.chs||{}));lsSet('tkhist',JSON.stringify(d.hist||{}));lsSet('tksc',JSON.stringify({t:(d.sc&&d.sc.t)||'',cur:0}));lsSet('tkshev',d.ev||'');SHW.id=d.ev||'';SHLAST=JSON.stringify(shData())}
 function shClock(){var d=new Date();return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
 function shSaveSoon(){if(!A)return;clearTimeout(SHT);SHT=setTimeout(shSaveNow,1500);SHST='Speichert …';drawShSt()}
 function shSaveNow(){if(!A)return;var js=JSON.stringify(shData());if(js==SHLAST){SHST=shId()?'✓ Gespeichert':'';drawShSt();return}
