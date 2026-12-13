@@ -940,6 +940,14 @@ html[data-style=pro]:not(:has(nav.tabs)) body{margin-left:0}
 .cxbtn{position:relative}.cxd{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#ef4444}
 @keyframes cxg{0%,100%{box-shadow:0 0 0 rgba(168,85,247,0);background:rgba(168,85,247,.18)}50%{box-shadow:0 0 26px rgba(168,85,247,.85);background:rgba(168,85,247,.55)}}
 .ib.cxp{color:#fff;border-color:rgba(216,180,254,.7);animation:cxg 1.3s ease-in-out infinite}
+.lchat{position:fixed;left:max(16px,calc((100vw - var(--w))/2 + 16px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:16px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(180deg,#b57bff,#7c3aed);color:#fff;font:700 15px system-ui;box-shadow:0 8px 22px rgba(124,58,237,.45)}.lchat svg{width:20px;height:20px}.lchat{position:fixed}.lchat .cxd{position:static}
+.cxb img{max-width:100%;border-radius:12px;display:block;cursor:pointer}.cxb a{color:inherit;text-decoration:underline;word-break:break-all}.cxat{min-height:44px;width:44px;padding:0;flex:none}
+/* Admin-Name, Abstand unten */
+.an{color:#ffcb3d;-webkit-text-fill-color:#ffcb3d;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@keyframes anp{0%,100%{opacity:1;text-shadow:0 0 0 rgba(168,85,247,0)}50%{opacity:.5;text-shadow:0 0 20px rgba(168,85,247,1),0 0 8px rgba(168,85,247,.9)}}
+.an.anp{animation:anp 1.3s ease-in-out infinite}
+.hact.ad .seg button{padding:7px 13px;font-size:14px}
+.tabs{bottom:12px}.fab,#navh{bottom:92px}.lhelp,.lchat{bottom:16px}.ptoast,.flash{bottom:100px}body{padding-bottom:100px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -1019,7 +1027,7 @@ const CREDIT=()=>'<div class=credit>'+LOGO()+'<div><b>CrewStage</b><span class=m
 const liteName=()=>{const s=(U&&U.email?U.email.split('@')[0]:'Gast');return s.charAt(0).toUpperCase()+s.slice(1)};
 document.addEventListener('keydown',ev=>{if(ev.key=='Enter'&&ev.target&&(ev.target.id=='lp'||ev.target.id=='lu')){const b=document.querySelector('[data-a=lilogin]');if(b)b.click()}});
 function liteView(){
-  if(cxOpen||cxNew)return '<div class=lt>'+chBody()+'</div>';
+  if(LCH||cxOpen||cxNew)return '<div class=lt>'+(!cxOpen&&!cxNew?'<p><button data-a=cxlitex>‹ Zurück</button></p><h3>Chats</h3>':'')+chBody()+'</div>';
   const t=today(),fd=k=>new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}),
   ak=FKS.acks||[],
   st=FKS.at&&Date.now()-FKS.at<6e5?(ak.length?'<div class="card lok">✓ '+esc(ak.join(', '))+' hat deine Anfrage gesehen.</div>':'<div class="card lwait">Anfrage gesendet – die Technik wurde benachrichtigt.</div>'):'',
@@ -1028,7 +1036,7 @@ function liteView(){
   const f2=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'',
   lmsg=DM.filter(m=>(m.to||[]).includes(U.uid)).map(m=>({m,p:1})).concat(MS.map(m=>({m,p:0}))).sort((a,b)=>((b.m.at&&b.m.at.seconds)||9e9)-((a.m.at&&a.m.at.seconds)||9e9)).slice(0,6).map(x=>'<div class=card>'+(x.p?'🔒 ':'')+esc(x.m.t)+'<br><span class=m>'+esc(x.m.n||'')+' · '+esc(f2(x.m))+'</span></div>').join('')||'<p class=m>Keine Nachrichten.</p>',
   lnt='<details class=card><summary><b>Meldungen aufs Handy (ntfy)</b></summary>'+ntfyTut(true)+'</details>';
-  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+'<h3>Chats</h3>'+cxList()+'<h3>Nachrichten</h3>'+gCompose()+lmsg+lnt+CREDIT()+'</div><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
+  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+cxDash()+'<h3>Nachrichten</h3>'+gCompose()+lmsg+lnt+CREDIT()+'</div><button class="lchat'+(cxAny()?' cxp':'')+'" data-a=cxlite aria-label="Chats">'+ic('chat')+'Chats'+(cxAny()?'<span class=cxd style="background:#fff"></span>':'')+'</button><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{if(DEMO&&k=='tkms')return;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1064,6 +1072,7 @@ function startData(){
   {let di=true;dmU=onSnapshot(AA()?query(collection(db,'dm'),orderBy('at','desc')):query(collection(db,'dm'),where('to','array-contains',U.uid)),sn=>{DM=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.at&&b.at.seconds)||9e9)-((a.at&&a.at.seconds)||9e9));if(!di)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if((d.to||[]).includes(U.uid))notify('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.');else if(A&&d.adm&&d.uid!=U.uid)notify('Nachricht an Admins',d.t)}});di=false;render()},()=>{})}
   if(!AA()){if(isLiteU()){MSOK=true;try{setDoc(doc(db,'members',U.uid),{n:liteName(),lite:1},{merge:true}).catch(()=>{})}catch(_){}}else meU=onSnapshot(doc(db,'members',U.uid),sn=>{MSOK=sn.exists()&&sn.data().msg==1;chatSync();render()},()=>{MSOK=false;chatSync()})}
   chatSync();cxSync();
+  if(AA()&&!DEMO)try{setDoc(doc(db,'members',U.uid),{n:myN(),adm:1},{merge:true}).catch(()=>{})}catch(_){}
   if(isLite()&&!DEMO)memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>{const x=d.data();return{id:d.id,n:x.n||'',adm:x.adm||0,lite:x.lite?1:0,g:x.g==null?null:(x.g?1:0)}});render()},()=>{});
   if(AA())secU=onSnapshot(collection(db,'secrets'),sn=>{SHW2=sn.docs.filter(d=>d.id.startsWith('show_')).map(d=>({id:d.id.slice(5),...d.data()}));VT=sn.docs.filter(d=>!d.id.startsWith('show_')&&d.id!='inventar').map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));try{invSn(sn)}catch(_){}try{shLive()}catch(_){}render()},()=>{});
   if(AA()){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
@@ -1162,12 +1171,13 @@ function home(){
   if(isLive())return `<div class=hhead><div class=hello><span class=m>Live-Ansicht</span><h1>Show</h1></div><div class=hmid id=hmid></div><div class=hact>${modeSw()}${sbtn()}</div></div>`;
   if(!evLoaded)return'<p class=m>Lädt…</p>';
   const t=today(),all=SE(),td=all.filter(e=>e.date==t),up=all.filter(e=>e.date>t),n=myN().split(' ')[0];
-  let h=`<div class=hhead><div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}${A?'<span class=badge>Admin</span>':''}</h1></div><div class=hact>${LOGO()}${modeSw()}${sbtn()}</div></div>`+widgets(),m='',sd='';
+  let h=`<div class=hhead><div class=hello>${A?'<div style="display:flex;align-items:center;gap:10px">'+LOGO()+'<span class=m>'+fd(t,{weekday:'long',day:'numeric',month:'long'})+'</span></div>':'<span class=m>'+fd(t,{weekday:'long',day:'numeric',month:'long'})+'</span>'}<h1>Hallo${n&&!U.isAnonymous?', '+(A?'<span class="an'+(cxAny()?' anp':'')+'" data-a=view data-k=msg role=button aria-label="Chats">'+esc(n)+'</span>':esc(n)):''}</h1></div><div class="hact${A?' ad':''}">${A?modeSw():LOGO()+sbtn()}</div></div>`+widgets(),m='',sd='';
   if(td.length)m+=`<section class=hero><h2>Heute · ${td.length==1?'1 Termin':td.length+' Termine'}</h2><div class=evs>${td.map(e=>evc(e,1)).join('')}</div></section>`;
   else m+=`<section class="hero free"><h2>Heute ist nichts geplant</h2>`+(up[0]?`<p>Nächster Termin: ${(r=>r.startsWith('in ')?r:r.toLowerCase())(rel(up[0].date))}, ${fd(up[0].date,{weekday:'long',day:'numeric',month:'long'})}</p><div class=evs>${evc(up[0],1)}</div>`:'<p>Aktuell stehen keine Termine an.</p>')+'</section>';
   if(!SIGok)loadSig();const tmr=iso(new Date(Date.now()+864e5)),rm=SE().filter(e=>e.date==tmr&&(SIG.has(e.id)||isPro(e)||taskMine(e).length));
   if(rm.length){sd+=`<div class="card rmd">🔔 <b>Morgen</b>: ${rm.map(e=>esc(e.title)+(when(e)?' ('+esc(when(e))+')':'')).join(' · ')}</div>`;rm.forEach(e=>{const k='tkrm_'+e.id;if(!lsGet(k)){lsSet(k,'1');notify('Morgen: '+e.title,when(e)||'Du bist eingeteilt')}})}
   if(!PLn)sd+='<div class=card data-a=view data-k=set style="cursor:pointer">📋 Trag deinen Stundenplan ein, dann siehst du bei jedem Termin, ob du frei bist.</div>';
+  if(!A)sd=cxDash()+sd;
   const rest=(td.length?up:up.slice(1)).slice(0,4);
   if(rest.length)sd+='<h3>Danach</h3><div class=cols>'+rest.map(rw).join('')+'</div>';
   if(MS[0])sd+=`<h3>Neueste Nachricht</h3><div class=card data-a=view data-k=msg style="cursor:pointer">${esc(MS[0].t)}<br><span class=m>${esc(MS[0].n||'')}</span></div>`;
@@ -1342,10 +1352,10 @@ function _render(){
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Noch nicht freigegeben</h1><p class=m>Dieses Konto ist noch nicht als Tech freigeschaltet oder wurde gesperrt. Bitte melde dich bei einem Admin.</p>'+(pwErr?'<p class=x>'+esc(pwErr)+'</p>':'')+'<p><button class=p data-a=recheck>Erneut prüfen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   if(isLite()){a.innerHTML=liteView();return}
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button class=demob data-a=demo>🎭 Demo ausprobieren</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
-  const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=false;if(view=='msg'&&_s)lsSet('tkms',String(_s));
+  const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&cxAny();if(view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
   const rsC=!open&&!edit&&rsCap();document.documentElement.toggleAttribute('data-rs',rsC);
-  const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],...(A?[['more','Mehr']]:[]),['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
+  const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],...(A?[['more','Mehr']]:[['msg','Chats']]),['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav+(rsC?rsIsl():'');rsFit();cuesDraw();funkDraw();fkChips();
@@ -1458,6 +1468,7 @@ function gCompose(){
 var meU=null,MSOK=false;
 var chtU=null,CHT=[];
 function chatSync(){
+  try{cxSync()}catch(_){}
   const ok=!!(U&&acc&&(AA()||MSOK));
   if(!ok){if(chtU){try{chtU()}catch(_){}chtU=null}CHT=[];return}
   if(chtU)return;let first=true;
@@ -1509,6 +1520,9 @@ function cxEnter(id){
   render();
 }
 function cxLeave(){cxOpen='';if(cxMU){try{cxMU()}catch(_){}cxMU=null}CXM=[];render()}
+var LCH=false;
+function cxDash(){const u=CX.filter(c=>cxUn(c)&&(c.m||[]).includes(U.uid));if(!u.length)return '';
+  return '<h3>Neue Chat-Nachrichten</h3><div class=cols>'+u.slice(0,4).map(c=>{const w=(c.mn&&c.mn[c.lu])||'';return `<div class=card data-a=cxgo data-id="${esc(c.id)}" style="cursor:pointer;border-left:4px solid #a855f7">💬 <b>${esc(cxTitle(c))}</b><br><span class=m>${w?esc(w)+': ':''}${esc(c.ln||'')}</span></div>`}).join('')+'</div>'}
 function cxList(){
   const mine=cxCan()?'<p style="margin:0 0 10px"><button class=p data-a=cxnew>＋ Neuer Chat</button></p>':'';
   const rows=CX.map(c=>`<div class="card cxr" data-a=cxopen data-id="${esc(c.id)}"><div class=who><div class=av>${c.grp?'👥':'💬'}</div><div style="flex:1;min-width:0"><b>${esc(cxTitle(c))}</b>${(c.m||[]).includes(U.uid)?'':' <span class=m>👁 Einsicht</span>'}${cxUn(c)?' <span class=dot style="position:static;display:inline-block"></span>':''}<span class=m style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.ln?esc(c.ln):'Noch keine Nachricht'}</span></div></div></div>`).join('');
@@ -1520,9 +1534,32 @@ function cxCreate(){
 }
 function cxRoom(){
   const c=CX.find(x=>x.id==cxOpen);if(!c)return '<p><button data-a=cxback>‹ Zurück</button></p><p class=m>Chat nicht gefunden.</p>';
-  const b=CXM.map(m=>`<div class="cxb${m.uid==U.uid?' me':''}">${m.uid==U.uid||!c.grp?'':'<b>'+esc(m.n||'?')+'</b><br>'}<span style="white-space:pre-wrap">${esc(m.t)}</span><span class=cxt>${esc(cxF(m))}</span></div>`).join('');
-  return `<p style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button data-a=cxback>‹ Chats</button>${AA()?'<button class=x data-a=cxdel>Chat löschen</button>':''}</p><h3 style="margin:0">${esc(cxTitle(c))}</h3>${c.grp?'<p class=m style="margin:2px 0 8px">'+esc(Object.values(c.mn||{}).join(', '))+'</p>':''}<div class=cxs id=cxs>${b||'<p class=m>Schreib die erste Nachricht.</p>'}</div>${(c.m||[]).includes(U.uid)?`<div class=cxc><textarea id=cxi rows=1 maxlength=1000 placeholder="Nachricht …">${esc(cxDraft)}</textarea><button class=p data-a=cxsend>Senden</button></div>`:'<p class=m style="margin:10px 0 110px">👁 Einsicht: Du liest diesen privaten Chat nur mit.</p>'}`;
+  const b=CXM.map(m=>`<div class="cxb${m.uid==U.uid?' me':''}">${m.uid==U.uid||!c.grp?'':'<b>'+esc(m.n||'?')+'</b><br>'}${m.img?`<img src="${esc(m.img)}" data-a=cximg alt="Bild">`:''}${m.f?`<a href="${esc(m.f.d)}" download="${esc(m.f.n)}">📎 ${esc(m.f.n)} (${Math.max(1,Math.round((m.f.s||0)/1024))} KB)</a>`:''}${m.t?`<span style="white-space:pre-wrap">${esc(m.t)}</span>`:''}<span class=cxt>${esc(cxF(m))}</span></div>`).join('');
+  return `<p style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button data-a=cxback>‹ Chats</button>${AA()?'<button class=x data-a=cxdel>Chat löschen</button>':''}</p><h3 style="margin:0">${esc(cxTitle(c))}</h3>${c.grp?'<p class=m style="margin:2px 0 8px">'+esc(Object.values(c.mn||{}).join(', '))+'</p>':''}<div class=cxs id=cxs>${b||'<p class=m>Schreib die erste Nachricht.</p>'}</div>${(c.m||[]).includes(U.uid)?`<div class=cxc><input type=file id=cxf hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip"><button class=cxat data-a=cxattach aria-label="Datei oder Bild anhängen">📎</button><textarea id=cxi rows=1 maxlength=1000 placeholder="Nachricht …">${esc(cxDraft)}</textarea><button class=p data-a=cxsend>Senden</button></div>`:'<p class=m style="margin:10px 0 110px">👁 Einsicht: Du liest diesen privaten Chat nur mit.</p>'}`;
 }
+async function cxPush(x,prev){
+  const id=cxOpen;if(!id)return;
+  await addDoc(collection(db,'chats',id,'msgs'),{t:'',...x,n:myN(),uid:U.uid,at:serverTimestamp()});
+  await updateDoc(doc(db,'chats',id),{lt:serverTimestamp(),ln:String(prev).slice(0,80),lu:U.uid});
+  const c=CX.find(y=>y.id==id),to=((c&&c.m)||[]).filter(u=>u!=U.uid);
+  if(to.length&&c)ntfy('💬 '+(c.grp?(c.name||'Gruppe')+' · '+myN():myN()),prev,3,['speech_balloon'],to)}
+const cxRd=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function cxFile(file){
+  if(!file||!cxOpen)return;
+  try{
+    if(/^image\//.test(file.type)){
+      const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
+      let w=1280,out='';
+      for(let k=0;k<6;k++){const r=Math.min(1,w/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.72);if(out.length<700000)break;w=Math.round(w*.75)}
+      if(out.length>=700000)return alert('Das Bild ist zu groß.');
+      await cxPush({img:out},'📷 Bild');
+    }else{
+      if(file.size>500000)return alert('Dateien dürfen höchstens 500 KB groß sein.');
+      await cxPush({f:{n:file.name.slice(0,100),s:file.size,d:await cxRd(file)}},'📎 '+file.name);
+    }
+  }catch(x){alert(x.message||x)}
+}
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id=='cxf'){const f=t.files&&t.files[0];t.value='';cxFile(f)}});
 function chBody(){return cxOpen?cxRoom():cxNew&&cxCan()?cxCreate():cxList()}
 function chPost(){const s=$('#cxs');if(s)s.scrollTop=s.scrollHeight}
 async function cxAct(a,t){
@@ -1536,11 +1573,12 @@ async function cxAct(a,t){
     const mn={[U.uid]:myN()};ids.forEach(i=>{const m=MEM.find(x=>x.id==i);mn[i]=m?memName(m):'?'});
     const r=await addDoc(collection(db,'chats'),{grp,name:grp?n.trim().slice(0,40):'',m:[U.uid,...ids],mn,by:U.uid,...(AA()?{}:{lite:true}),at:serverTimestamp(),lt:serverTimestamp(),ln:'',lu:''});
     cxNew=false;return cxEnter(r.id)}
-  if(a=='cxsend'){const e=$('#cxi'),v=((e&&e.value)||'').trim().slice(0,1000);if(!v||!cxOpen)return;cxDraft='';if(e)e.value='';
-    await addDoc(collection(db,'chats',cxOpen,'msgs'),{t:v,n:myN(),uid:U.uid,at:serverTimestamp()});
-    await updateDoc(doc(db,'chats',cxOpen),{lt:serverTimestamp(),ln:v.slice(0,80),lu:U.uid});
-    const c=CX.find(x=>x.id==cxOpen),to=((c&&c.m)||[]).filter(u=>u!=U.uid);
-    if(to.length)ntfy('💬 '+(c.grp?(c.name||'Gruppe')+' · '+myN():myN()),v,3,['speech_balloon'],to);return}
+  if(a=='cxsend'){const e=$('#cxi'),v=((e&&e.value)||'').trim().slice(0,1000);if(!v||!cxOpen)return;cxDraft='';if(e)e.value='';return cxPush({t:v},v)}
+  if(a=='cxattach'){const f=$('#cxf');if(f)f.click();return}
+  if(a=='cximg'){try{const b=await (await fetch(t.src)).blob();window.open(URL.createObjectURL(b),'_blank')}catch(_){}return}
+  if(a=='cxgo'){if(isLiteU())LCH=true;else{view='msg';sub=''}return cxEnter(t.dataset.id)}
+  if(a=='cxlite'){LCH=true;return render()}
+  if(a=='cxlitex'){LCH=false;return render()}
   if(a=='cxdel'&&AA()&&confirm('Diesen Chat für alle löschen?')){const id=cxOpen,ms=[...CXM];cxLeave();for(const m of ms)await deleteDoc(doc(db,'chats',id,'msgs',m.id));await deleteDoc(doc(db,'chats',id))}
 }
 document.addEventListener('input',e=>{if(e.target&&e.target.id=='cxi')cxDraft=e.target.value;if(e.target&&e.target.id=='cxn')cxName=e.target.value});
@@ -2732,7 +2770,7 @@ const IX={
 function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IX[n]+'</svg>'}
 function pgh(t){return '<div class=ph><h1>'+t+'</h1><span class=phr>'+avBtn()+LOGO()+'<span class="stt syn">Synchronisiert</span>'+sbtn()+'</span></div>'}
 function cxAny(){try{if(view=='msg')return false;if(CX.some(cxUn))return true;return !A&&((MS[0]&&MS[0].at&&MS[0].at.seconds)||0)>(+lsGet('tkms')||0)}catch(_){return false}}
-function sbtn(){const n=cxAny(),p=n&&A&&isLive();return '<button class="ib cxbtn'+(p?' cxp':'')+'" data-a=view data-k=msg aria-label="Chats">'+ic('chat')+(n&&!p?'<span class=cxd></span>':'')+'</button>'}
+function sbtn(){if(!A)return '<button class=ib data-a=search aria-label="Suchen">'+ic('search')+'</button>';const n=cxAny(),p=n&&isLive();return '<button class="ib cxbtn'+(p?' cxp':'')+'" data-a=view data-k=msg aria-label="Chats">'+ic('chat')+(n&&!p?'<span class=cxd></span>':'')+'</button>'}
 let flashT=0;
 function flash(m){const e=g$('flash');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>e.classList.remove('on'),2400)}
 // Beim Antippen eines Buttons ein noch fokussiertes Kanallisten-Feld verlassen, damit neu gezeichnet werden darf
