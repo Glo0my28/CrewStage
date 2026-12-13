@@ -1064,9 +1064,11 @@ document.addEventListener('keydown',ev=>{if(ev.key=='Enter'&&ev.target&&(ev.targ
 const liteWhen=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
 const liteCard=(m,pre)=>'<div class=card>'+pre+'<span style="white-space:pre-wrap">'+esc(m.t)+'</span><br><span class=m>'+esc(m.n||'')+' · '+esc(liteWhen(m))+'</span></div>';
 const liteAnn=()=>MS.slice(0,10).map(m=>liteCard(m,'📣 ')).join('')||'<p class=m>Keine Ankündigungen.</p>';
+const liteHasDm=()=>DM.some(m=>(m.to||[]).includes(U.uid));
+const liteMsgs=()=>(MSOK||liteHasDm())?'<h3>Nachrichten</h3>'+gCompose()+liteDm():'';
 const liteDm=()=>DM.filter(m=>(m.to||[]).includes(U.uid)).slice(0,10).map(m=>liteCard(m,'🔒 ')).join('')||'<p class=m>Keine persönlichen Nachrichten.</p>';
 function liteView(){
-  if(LCH||cxOpen||cxNew)return '<div class=lt>'+(!cxOpen&&!cxNew?'<p><button data-a=cxlitex>‹ Zurück</button></p><h3>Chats</h3>':'')+chBody()+(!cxOpen&&!cxNew?'<h3>Ankündigungen</h3>'+liteAnn()+'<h3>Nachrichten</h3>'+liteDm():'')+'</div>';
+  if(LCH||cxOpen||cxNew)return '<div class=lt>'+(!cxOpen&&!cxNew?'<p><button data-a=cxlitex>‹ Zurück</button></p><h3>Chats</h3>':'')+chBody()+(!cxOpen&&!cxNew?'<h3>Ankündigungen</h3>'+liteAnn()+liteMsgs():'')+'</div>';
   const t=today(),fd=k=>new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}),
   ak=FKS.acks||[],
   st=FKS.at&&Date.now()-FKS.at<6e5?(ak.length?'<div class="card lok">✓ '+esc(ak.join(', '))+' hat deine Anfrage gesehen.</div>':'<div class="card lwait">Anfrage gesendet – die Technik wurde benachrichtigt.</div>'):'',
@@ -1074,7 +1076,7 @@ function liteView(){
   fm=LF?'<div class=card><h2>Neuer Termin</h2><p class=m style="margin:8px 0 0">Titel</p><input type=text id=li-t placeholder="z. B. Technik-Check" autocomplete=off><p class=m style="margin:0">Datum</p><input type=date id=li-d value="'+t+'"><p class=m style="margin:0">Uhrzeit (optional)</p><input type=time id=li-h><p class=m style="margin:0">Ort (optional)</p><input type=text id=li-o autocomplete=off><p class=m style="margin:0">Notiz (optional)</p><textarea id=li-n rows=2></textarea><button class="p lbig" data-a=lisave>Termin speichern</button><p style="margin:10px 0 0"><button data-a=licancel>Abbrechen</button></p></div>':'<button class="p lbig" data-a=linew>＋ Neuer Termin</button>';
   const f2=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'',
   lnt='<details class=card><summary><b>Meldungen aufs Handy (ntfy)</b></summary>'+ntfyTut(true)+'</details>';
-  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+cxDash()+'<h3>Ankündigungen</h3>'+liteAnn()+'<h3>Nachrichten</h3>'+gCompose()+liteDm()+abTechCard()+lnt+CREDIT()+'</div><button class="lchat'+(cxAny()?' cxp':'')+'" data-a=cxlite aria-label="Chats">'+ic('chat')+'Chats'+(cxAny()?'<span class=cxd style="background:#fff"></span>':'')+'</button><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
+  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+cxDash()+'<h3>Ankündigungen</h3>'+liteAnn()+liteMsgs()+abTechCard()+lnt+CREDIT()+'</div><button class="lchat'+(cxAny()?' cxp':'')+'" data-a=cxlite aria-label="Chats">'+ic('chat')+'Chats'+(cxAny()?'<span class=cxd style="background:#fff"></span>':'')+'</button><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{if(DEMO&&k=='tkms')return;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1509,6 +1511,7 @@ function ntfyTut(bare){
   return bare?body:'<div class=card><b>ntfy einrichten, Schritt für Schritt</b>'+body+'</div>';
 }
 function gCompose(){
+  if(!MSOK&&isLiteU())return '';
   if(!MSOK)return '<div class=card><b>Nachrichten</b><p class=m style="margin:6px 0 10px">Nachrichten an die Admins sind für dich noch nicht freigeschaltet. Du kannst eine Freischaltung anfragen.</p>'+abReqBtn('msg')+'</div>';
   return '<div class=card><b>Nachricht an die Admins</b><textarea id=mi rows=2 maxlength=500 placeholder="Deine Nachricht an die Admins …"></textarea><button class=p data-a=gmsg>An Admins senden</button><p class=m style="margin:6px 0 0">Nur die Admins sehen sie. Antworten kommen als persönliche Nachricht.</p></div>';
 }
@@ -1573,7 +1576,7 @@ function cxDash(){const u=CX.filter(c=>cxUn(c)&&(c.m||[]).includes(U.uid));if(!u
 function cxList(){
   const mine=cxCan()?'<p style="margin:0 0 10px"><button class=p data-a=cxnew>＋ Neuer Chat</button></p>':'';
   const rows=CX.map(c=>`<div class="card cxr" data-a=cxopen data-id="${esc(c.id)}"><div class=who><div class=av>${c.grp?'👥':'💬'}</div><div style="flex:1;min-width:0"><b>${esc(cxTitle(c))}</b>${(c.m||[]).includes(U.uid)?'':' <span class=m>👁 Einsicht</span>'}${cxUn(c)?' <span class=dot style="position:static;display:inline-block"></span>':''}<span class=m style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.ln?esc(c.ln):'Noch keine Nachricht'}</span></div></div></div>`).join('');
-  return mine+(CXERR?'<p class=x>Chats konnten nicht geladen werden ('+esc(CXERR)+'). Sind die Firestore-Regeln veröffentlicht?</p>':'')+(rows||'<p class=m>Noch keine Chats.'+(cxCan()?'':' Admins können dich zu Chats hinzufügen.')+'</p>');
+  return mine+(CXERR?'<p class=x>'+(isLiteU()?'Chats konnten gerade nicht geladen werden.':'Chats konnten nicht geladen werden ('+esc(CXERR)+'). Sind die Firestore-Regeln veröffentlicht?')+'</p>':'')+(rows||'<p class=m>Noch keine Chats.'+(cxCan()?'':' Admins können dich zu Chats hinzufügen.')+'</p>');
 }
 function cxCreate(){
   const ppl=MEM.filter(m=>m.id!=U.uid&&(m.adm||m.g==1||m.lite)).sort((a,b)=>memName(a).localeCompare(memName(b)));
@@ -3954,7 +3957,7 @@ function abDetail(p){var d=p.d,o='',S=function(h,b){return b?'<h4>'+h+'</h4>'+b:
  return'<div class=abl-d>'+o+'</div>'}
 function abReqBtn(w){var t=+lsGet('tkreq_'+w)||0;return Date.now()-t<432e5?'<button disabled>✓ Anfrage gesendet</button>':'<button class=p data-x=abreq data-k="'+w+'">Freischaltung anfragen</button>'}
 function abTechCard(){
- if(AA()||!U)return '';
+ if(AA()||!U||(isLiteU()&&(!ABOK||!ABT.length)))return '';
  if(!ABOK)return '<h3>Abläufe</h3><div class=card><p class=m style="margin:0 0 10px">Abläufe sind für dich noch nicht freigeschaltet. Du kannst eine Freischaltung bei den Admins anfragen.</p>'+abReqBtn('ab')+'</div>';
  return '<h3>Abläufe</h3>'+(ABT.length?ABT.map(function(p){var op=ABTO==p.id,dt=p.at?new Date(p.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
   return '<div class=card><div class=chh><div><b>'+esc(p.name)+'</b><div class=m style="font-size:13px">'+dt+'</div></div></div><div class=stack><button data-x=abtv data-k="'+esc(p.id)+'">'+(op?'Zuklappen':'Ansehen')+'</button><button data-x=abtsh data-k="'+esc(p.id)+'">📤 Teilen</button></div>'+(op?abDetail(p):'')+'</div>'}).join(''):'<p class=m>Die Admins haben noch keinen Ablauf für dich freigegeben.</p>')}
