@@ -2435,7 +2435,7 @@ function buildLive(){
 <section class="tile ltimers"><h4>Timer</h4><div class=tpre>${[1,5,10,15,30].map(m=>`<button data-l=tadd data-m=${m}>${m} min</button>`).join('')}</div>
 <div class=tcus><input class=ls id=lm type=text inputmode=numeric placeholder="Min" maxlength=3 aria-label="Minuten"><input class=ls id=lsec type=text inputmode=numeric placeholder="Sek" maxlength=2 aria-label="Sekunden"><input class=ll id=ll type=text placeholder="Name (optional)" maxlength=30><button class=p data-l=tcus>Start</button></div>
 <div class=tcus><span class=m>Bis</span><input type=time id=ltt aria-label="Uhrzeit"><button data-l=tat>Countdown bis Uhrzeit</button></div>
-</section><section class="tile lrun" id=lrun><h4>Event läuft seit</h4><div class=lrt id=lrt>–:––:––</div><div class=lrs id=lrs></div><div class=lrb id=lrb></div></section><div class=tml2 id=ltl></div><section class="tile lscn" id=lscn hidden></section><section class="tile lcues" id=lcues hidden></section><section class="tile lpatch" id=lpatch hidden></section></div></div>
+</section><section class="tile lrun" id=lrun><h4>Event läuft seit</h4><div class=lrt id=lrt>–:––:––</div><div class=lrs id=lrs></div><div class=lrb id=lrb></div></section><div class=tml2 id=ltl></div><section class="tile lcues" id=lcues hidden></section><section class="tile lpatch" id=lpatch hidden></section></div></div>
 <section class=lmusic id=lpm>
 <div class="seg msrc" id=msrc role=group aria-label="Musikquelle"><button data-a=msrc data-k=local>Eigene Dateien</button><button data-a=msrc data-k=spotify>Spotify</button></div><div id=spp></div>
 <div class=pmini id=pmini data-l=lt data-k=music role=button aria-label="Zum Player"><span class=pmt id=pmt></span><button class=p id=pmp data-l=pplay aria-label="Abspielen oder Pause"></button></div>
@@ -4196,7 +4196,7 @@ document.addEventListener('click',async e=>{
   if(n=='sgo')sceneSet(scGet().cur+(+t.dataset.d));else if(n=='sset')sceneSet(+t.dataset.i);
   else if(n=='smidi'){if(lsGet('tkmidi')=='1'){lsSet('tkmidi','0')}else{await midiInit();if(MIDI.out)lsSet('tkmidi','1')}sceneDraw()}
 });
-document.addEventListener('keydown',e=>{if(!SC.e||!((g$('lscn')&&!g$('lscn').hidden)||g$('scrun'))||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+document.addEventListener('keydown',e=>{if(!SC.e||!((liveOn&&live.dataset.t=='clock')||g$('scrun'))||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key==' '||e.key=='ArrowRight'){e.preventDefault();sceneSet(scGet().cur+1)}else if(e.key=='ArrowLeft'){e.preventDefault();sceneSet(scGet().cur-1)}});
 
 // ===== Shows verwalten, exportieren, importieren, Stil =====
