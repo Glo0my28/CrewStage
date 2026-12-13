@@ -728,6 +728,36 @@ html[data-style=pro] .tile h4{text-transform:uppercase;letter-spacing:.09em;font
 .chr .cht{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:var(--c2);color:var(--m);white-space:nowrap}
 .chr.new .cht{color:var(--ok)}.chr.mod .cht{color:var(--warn)}.chr.off .cht{color:var(--bad)}
 .chdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Kanäle: Sub-Tabs + Strip Assign */
+.chtabs{display:flex;gap:6px;padding:4px;border-radius:16px;background:var(--f);border:1px solid var(--c2);margin:12px 0}.chtabs button{flex:1;padding:9px 2px;border-radius:12px;border:0;background:transparent;font-weight:600;font-size:13px;white-space:nowrap;box-shadow:none}.chtabs button.on{background:var(--a);color:#fff}.chtabs small{display:inline-block;margin-left:5px;padding:0 6px;border-radius:99px;background:rgba(127,127,127,.25);font-size:11px;font-weight:700}.chtabs .on small{background:rgba(255,255,255,.28)}
+.sab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:14px;background:var(--c);border:1px dashed var(--bi);font-size:13px;color:var(--m);min-height:46px;margin:0 0 10px;position:sticky;top:68px;z-index:4;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.sab.on{border-style:solid;border-color:var(--a);color:var(--t);background:color-mix(in srgb,var(--a) 14%,var(--bg))}.sabb{display:flex;gap:6px}.sab button{padding:6px 11px;font-size:13px;border-radius:10px}
+.sagr{display:grid;gap:0}.sag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sag+.sag{margin-top:14px;padding-top:14px;border-top:1px solid var(--bi)}
+@media(min-width:720px){.sagr{display:flex}.sag{flex:1 1 0;min-width:0;padding:0 12px}.sag:first-child{padding-left:0}.sag:last-child{padding-right:0}.sag+.sag{margin:0;padding-top:0;border-top:0;border-left:1px solid var(--bi)}}
+.sas,.sac{--tc:var(--bi);position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;border-radius:12px;background:var(--f);border:1px solid var(--bi);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sas{min-height:88px;padding:6px 7px;border-top:3px solid var(--bi)}.sas.has{background:var(--c);border-top-color:var(--tc)}
+.sap{font:700 11px var(--h);font-style:normal;color:var(--m)}.sas.has .sap{color:var(--t)}
+.san{font-size:12.5px;line-height:1.2;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.sas:not(.has) .san{font-weight:400;color:var(--m);opacity:.55}
+.sar{margin-top:auto;font-size:10.5px;line-height:1.15;color:var(--m)}
+.t-l{--tc:var(--a2)}.t-s{--tc:var(--a)}.t-lo{--tc:#1fb5a3}.t-so{--tc:#3c9bff}
+.sas.hot{outline:2px solid var(--a);background:color-mix(in srgb,var(--a) 16%,transparent)}.sas.sel,.sac.sel{outline:2px solid var(--a2)}.dragsrc{opacity:.35}
+.sabt{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sabt button{flex:1}
+.sapool{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));z-index:4;margin-top:12px;padding:8px;border-radius:18px;background:color-mix(in srgb,var(--bg) 82%,transparent);border:1px solid var(--b);box-shadow:var(--sh);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
+.sapf{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;scrollbar-width:none}.sapf::-webkit-scrollbar{display:none}.sapf button{flex:none;padding:6px 12px;font-size:13px;border-radius:99px}.sapf .on{background:var(--a);color:#fff}
+.sapl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.sac{flex:0 0 118px;padding:6px 9px;border-left:4px solid var(--tc);min-height:50px}.sac b{font-size:13px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.sac span{font-size:10.5px;color:var(--m);line-height:1.15}.sac em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ok)}.sac.used{opacity:.68}
+.sapool.hot{outline:2px dashed var(--bad)}
+.mxr{padding:4px 6px 4px 4px;gap:6px}.mxb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;box-shadow:none;padding:2px 4px;text-align:left;border-radius:8px}.mxb b{min-width:28px;height:26px;display:grid;place-items:center;border-radius:8px;background:var(--c2);font-size:13px}.mxb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m)}.mxr.on .mxb b{background:var(--a);color:#fff}.mxr.on .mxb span{color:var(--t);font-weight:600}.mxr.new .mxb b{background:var(--ok)}.mxr.mod .mxb b{background:var(--warn);color:#1a1200}.mxr.off .mxb b{background:var(--bad);color:#fff}
+.mxs{width:44%;max-width:210px;margin:0;padding:8px 6px;font-size:13px;border-radius:10px}
+.chr{padding:6px 12px}
+.sdr{--tc:var(--bi);display:grid;gap:6px;padding:7px 8px;border-radius:12px;background:var(--f);border:1px solid var(--bi);border-left:4px solid var(--tc)}.sdr.on{background:var(--c)}
+.sdh{display:flex;align-items:center;gap:6px}.sdcs{display:flex;flex-wrap:wrap;gap:4px;min-height:24px}
+.sdc{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 7px;border-radius:99px;font-size:12px;font-weight:600;background:var(--c);border:1px solid var(--bi);border-left:3px solid var(--tc);max-width:100%}.sdc i{font:700 10px var(--h);font-style:normal;color:var(--m)}.sdc button{width:20px;height:20px;padding:0;border-radius:50%;border:0;background:none;box-shadow:none;font-size:11px;color:var(--m);line-height:1}
+.sdm{font-size:12px;color:var(--m);opacity:.7;align-self:center;padding-left:2px}
+.sdr.hot{outline:2px solid var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}
+.chr .cht{overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.t-mx{--tc:#d946a8}.t-fx{--tc:#e3a600}
+.sagh{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:120px;padding:7px 9px;border-radius:12px;background:var(--bg);border:1px solid var(--bi);border-left:4px solid var(--tc);box-shadow:0 12px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px;font-size:13px}.sagh span{font-size:11px;color:var(--m)}
+html.sadrag,html.sadrag *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 .ssr{width:100%;margin:0 0 12px;box-sizing:border-box}
 .sct{width:100%;border-collapse:collapse;font-size:14px}.sct th{text-align:left;color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:6px 8px}.sct td{padding:8px;border-top:1px solid var(--bi)}
 @media(max-width:560px){.scn{grid-template-columns:1fr}.scn-go{flex-direction:row}}
@@ -3525,20 +3555,136 @@ var STV=['ch','sc'].indexOf(lsGet('tkstv'))>=0?lsGet('tkstv'):'board';SHW.id=lsG
 var CHE=null;
 function chsAll(){try{return JSON.parse(lsGet('tkchs')||'{}')||{}}catch(_){return{}}}
 function chKey(){return String(CHE!=null?CHE:scGet().cur)}
-function chGet(kk){var m=chsAll(),k=kk==null?chKey():String(kk),o=m[k];if(!o){var i=+k;while(--i>=0&&!m[i]);if(i>=0)o=m[i];else{try{o=JSON.parse(lsGet('tkch')||'{}')}catch(_){o={}}}}return{l:(o&&o.l)||[],s:(o&&o.s)||[]}}
 function chPut(o){var m=chsAll();m[chKey()]=o;lsSet('tkchs',JSON.stringify(m))}
 var CHP=null;
-function chDiff(){var d={n:0,m:0,o:0};if(!CHP)return d;var c=chGet();['l','s'].forEach(function(g){for(var i=0;i<16;i++){var v=c[g][i]||'',p=CHP[g][i]||'';if(v&&!p)d.n++;else if(!v&&p)d.o++;else if(v&&p&&v!=p)d.m++}});return d}
-function chCard(g,t,sub){var o=chGet()[g],n=0,r='';for(var i=0;i<16;i++){var v=o[i]||'',pv=CHP?(CHP[g][i]||''):'',cl=v?' on':'',tg='';if(v)n++;if(CHP){if(v&&!pv){cl+=' new';tg='<em class=cht>neu</em>'}else if(!v&&pv){cl+=' off';tg='<em class=cht>aus · war '+esc(pv)+'</em>'}else if(v&&pv&&v!=pv){cl+=' mod';tg='<em class=cht>war '+esc(pv)+'</em>'}}r+='<button class="chr'+cl+'" data-x=chn data-g='+g+' data-k='+i+'><b>'+(i+1)+'</b><span>'+(v?esc(v):'frei')+'</span>'+tg+'</button>'}
- return '<div class=card><div class=chh><div><b>'+t+'</b><div class=m style="font-size:13px">'+sub+'</div></div><span class=stc>'+n+'/16</span></div><div class=chl>'+r+'</div><button class="x chclr" data-x=chclr data-g='+g+'>Tabelle leeren</button></div>'}
-function chView(){var S=sceneRows(),k=+chKey();CHP=S.length&&k>0?chGet(k-1):null;var df=chDiff(),dh=CHP?'<div class=chdf><span class="stt ok">'+df.n+' neu</span><span class="stt warn">'+df.m+' geändert</span><span class="stt bad">'+df.o+' aus</span><span class=m style="align-self:center">gegenüber Szene '+k+'</span></div>':'',sel=!S.length?emp('🎚️','Zuerst Szenen anlegen','Die Kanalliste gilt pro Szene. Lege Szenen an, dann siehst du hier, was sich von Szene zu Szene ändert.','<button class=p data-x=svt data-k=sc>Zu den Szenen</button>'):S.length?'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+dh+'</div>':'';return sel+'<div class=chg>'+chCard('l','Qu-5 · Lokal','XLR-Eingänge am Pult')+chCard('s','Stagebox · S-Link','16 Kanäle über dSnake/S-Link')+'</div><div class=card style="margin-top:12px"><button data-x=chshare>📤 Kanalliste teilen / kopieren</button></div>'}
-function chText(){var o=chGet(),L=[];[['l','LOKAL (Qu-5)'],['s','S-LINK (Stagebox)']].forEach(function(x){L.push(x[1]);o[x[0]].forEach(function(v,i){if(v)L.push((i+1)+': '+v)});L.push('')});return L.join('\n')}
+var CHN={l:16,s:16,lo:12,so:8,mx:10,fx:4},CHG=['l','s','lo','so','mx','fx'];
+var CHL={l:'Lokal In',s:'S-Link In',lo:'Lokal Out',so:'S-Link Out',mx:'Mix',fx:'FX'};
+var CHV=['out','mx','st'].indexOf(lsGet('tkchv'))>=0?lsGet('tkchv'):'in';
+function chGet(kk){var m=chsAll(),k=kk==null?chKey():String(kk),o=m[k];if(!o){var i=+k;while(--i>=0&&!m[i]);if(i>=0)o=m[i];else{try{o=JSON.parse(lsGet('tkch')||'{}')}catch(_){o={}}}}o=o||{};return{l:o.l||[],s:o.s||[],lo:o.lo||[],so:o.so||[],mx:o.mx||[],mxd:o.mxd||[],fx:o.fx||[],sd:o.sd||{},st:o.st||[]}}
+function chDiff(){var d={n:0,m:0,o:0};if(!CHP)return d;var c=chGet();CHG.forEach(function(g){for(var i=0;i<CHN[g];i++){var v=c[g][i]||'',p=CHP[g][i]||'';if(v&&!p)d.n++;else if(!v&&p)d.o++;else if(v&&p&&v!=p)d.m++}});return d}
+function chCard(g,t,sub){var o=chGet()[g],N=CHN[g],n=0,r='',fed={},snd=chGet();if(g=='lo'||g=='so')chGet().mxd.forEach(function(d,m){if(d)(fed[d]=fed[d]||[]).push(m+1)});for(var i=0;i<N;i++){var v=o[i]||'',sl=(g=='l'||g=='s')?sdTo(snd,g+':'+i):[],ft=sl.length?'<em class=cht>→ '+esc(sl.join(', '))+'</em>':fed[g+':'+i]?'<em class=cht>← Mix '+fed[g+':'+i].join(', ')+'</em>':'',pv=CHP?(CHP[g][i]||''):'',cl=v?' on':'',tg='';if(v)n++;if(CHP){if(v&&!pv){cl+=' new';tg='<em class=cht>neu</em>'}else if(!v&&pv){cl+=' off';tg='<em class=cht>aus · war '+esc(pv)+'</em>'}else if(v&&pv&&v!=pv){cl+=' mod';tg='<em class=cht>war '+esc(pv)+'</em>'}}r+='<button class="chr'+cl+'" data-x=chn data-g='+g+' data-k='+i+'><b>'+(i+1)+'</b><span>'+(v?esc(v):'frei')+'</span>'+ft+tg+'</button>'}
+ return '<div class=card><div class=chh><div><b>'+t+'</b><div class=m style="font-size:13px">'+sub+'</div></div><span class=stc>'+n+'/'+N+'</span></div><div class=chl>'+r+'</div><button class="x chclr" data-x=chclr data-g='+g+'>Tabelle leeren</button></div>'}
+function chView(){var S=sceneRows(),k=+chKey();CHP=S.length&&k>0?chGet(k-1):null;var df=chDiff(),dh=CHP?'<div class=chdf><span class="stt ok">'+df.n+' neu</span><span class="stt warn">'+df.m+' geändert</span><span class="stt bad">'+df.o+' aus</span><span class=m style="align-self:center">gegenüber Szene '+k+'</span></div>':'',
+ sel=!S.length?emp('🎚️','Zuerst Szenen anlegen','Die Kanalliste gilt pro Szene. Lege Szenen an, dann siehst du hier, was sich von Szene zu Szene ändert.','<button class=p data-x=svt data-k=sc>Zu den Szenen</button>'):'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+dh+'</div>',
+ tabs='<div class=chtabs>'+[['in','Eingänge'],['out','Ausgänge'],['mx','Mix &amp; FX'],['st','Strips']].map(function(t){return '<button data-x=chv data-k='+t[0]+' class="'+(CHV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>',
+ body=CHV=='mx'?'<div id=sd>'+sdInner()+'</div>':CHV=='st'?'<div id=sa>'+saInner()+'</div>':CHV=='out'?'<div class=chg>'+chCard('lo','Qu-5 · Lokal Out','XLR-Ausgänge am Pult (Main, Mixe, Monitor)')+chCard('so','Stagebox · S-Link Out','8 Ausgänge über dSnake/S-Link zur Stagebox')+'</div>':'<div class=chg>'+chCard('l','Qu-5 · Lokal In','XLR-Eingänge am Pult')+chCard('s','Stagebox · S-Link In','16 Kanäle über dSnake/S-Link')+'</div>';
+ return sel+tabs+body+'<div class=card style="margin-top:12px"><button data-x=chshare>📤 Kanalliste teilen / kopieren</button></div>'}
+function chText(){var o=chGet(),L=[];
+ [['l','LOKAL IN (Qu-5)'],['s','S-LINK IN (Stagebox)'],['lo','LOKAL OUT (Qu-5)'],['so','S-LINK OUT (Stagebox)'],['mx','MIXE'],['fx','FX']].forEach(function(x){var g=x[0],a=[];
+  for(var i=0;i<CHN[g];i++){var v=o[g][i]||'',mf=g=='mx'||g=='fx',sl=mf?sdOf(o,g+':'+i):[],d=g=='mx'&&o.mxd[i]?chDest(o,o.mxd[i]):'',to=(g=='l'||g=='s')?sdTo(o,g+':'+i):[];
+   if(!(v||sl.length||d))continue;
+   a.push((i+1)+': '+(v||(mf?CHL[g]+' '+(i+1):''))+(d?' → '+d:'')+(to.length?' → '+to.join(', '):'')+(sl.length?' ← '+sl.map(function(r){var q=saRef(r);return q?(o[q.g][q.i]||CHL[q.g]+' '+(q.i+1)):''}).join(', '):''))}
+  if(a.length){L.push(x[1]);a.forEach(function(z){L.push(z)});L.push('')}});
+ var st=saSt(o);for(var ly=0;ly<4;ly++){var a=[];for(var p=0;p<16;p++){var r=saRef(st[ly*16+p]);if(r)a.push((p+1)+': '+(saLab(o,r).n||'–')+(saRoute(o,r)?' ('+saRoute(o,r)+')':''))}if(a.length)L.push('STRIP ASSIGN · LAYER '+(ly+1)),a.forEach(function(z){L.push(z)}),L.push('')}
+ return L.join('\n')}
+function chDest(o,r){var x=saRef(r);return x?CHL[x.g]+' '+(x.i+1)+(o[x.g][x.i]?' · '+o[x.g][x.i]:''):''}
 function showTab(){return pgh('Show')+'<div class=sbtabs>'+[['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ch'?chView():STV=='sc'?scView():showBoard())}
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare],[data-x=chv]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
  if(a=='svt'){STV=b.dataset.k;lsSet('tkstv',STV);render()}
- else if(a=='chn'){var i=+b.dataset.k,n=prompt((g=='l'?'Lokal ':'S-Link ')+(i+1)+': Name / Quelle',o[g][i]||'');if(n===null)return;o[g][i]=n.trim().slice(0,28);chPut(o);render()}
- else if(a=='chclr'){if(confirm('Diese Tabelle leeren?')){o[g]=[];chPut(o);render()}}
+ else if(a=='chv'){CHV=b.dataset.k;lsSet('tkchv',CHV);SAD.sel=null;render()}
+ else if(a=='chn'){var i=+b.dataset.k,n=prompt(CHL[g]+' '+(i+1)+(g=='l'||g=='s'?': Name / Quelle':g=='lo'||g=='so'?': Name / Ziel':': Name'),o[g][i]||'');if(n===null)return;o[g][i]=n.trim().slice(0,28);chPut(o);render()}
+ else if(a=='chclr'){if(confirm('Diese Tabelle leeren?')){o[g]=[];if(g=='mx')o.mxd=[];chPut(o);render()}}
  else{var t=chText();if(navigator.share)navigator.share({title:'Kanalliste',text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){flash('Kopiert')},function(){})}});
+document.addEventListener('change',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('mxs'))return;var o=chGet(),d=o.mxd.slice();d[+t.dataset.k]=t.value;o.mxd=d;chPut(o);shSaveSoon();if(document.getElementById('sd'))sdDraw();else render()});
+
+// ---- Strip Assign (4 Layer × 16 Strips, Drag & Drop) ----
+var SAD={sel:null,fl:'in',ly:Math.min(3,Math.max(0,+lsGet('tksaly')||0)),nc:0},DR=null;
+function saSt(o){var s=(o.st||[]).slice(0,64);while(s.length<64)s.push('');return s}
+function saRef(r){var m=/^(l|s|lo|so|mx|fx):(\d+)$/.exec(r||'');return m?{g:m[1],i:+m[2]}:null}
+function saLab(o,r){var v=o[r.g][r.i]||'',x=r.i+1;
+ if(r.g=='l'||r.g=='s')return{n:v,s:'← '+CHL[r.g].replace(' In','')+' '+x};
+ if(r.g=='lo'||r.g=='so')return{n:v,s:'→ '+CHL[r.g]+' '+x};
+ var dr=r.g=='mx'?saRef(o.mxd[r.i]):null;
+ var nn=sdOf(o,r.g+':'+r.i).length;return{n:v||CHL[r.g]+' '+x,s:(v?CHL[r.g]+' '+x:'')+(dr?(v?' ':'')+'→ '+CHL[dr.g]+' '+(dr.i+1):'')+(nn?((v||dr)?' · ':'')+nn+(nn==1?' Kanal':' Kanäle'):'')}}
+function saRoute(o,r){return saLab(o,r).s}
+function saPos(i){return 'L'+(Math.floor(i/16)+1)+'·'+(i%16+1)}
+function saPut(o){chPut(o);shSaveSoon()}
+function saDraw(){var e=document.getElementById('sa');if(e)e.innerHTML=saInner()}
+function saInner(){
+ var o=chGet(),st=saSt(o),ly=SAD.ly,sel=SAD.sel,used={},n=0,i,h='';
+ st.forEach(function(r,k){if(r)(used[r]=used[r]||[]).push(k)});
+ for(i=0;i<16;i++)if(st[ly*16+i])n++;
+ // Hinweisleiste
+ var sr=sel&&saRef(sel.ref),nm=sr?(saLab(o,sr).n||'–'):'';
+ h+='<div class="sab'+(sel?' on':'')+'">'+(sel?'<span>'+(sel.from>=0?'Strip '+(sel.from%16+1)+' (Layer '+(Math.floor(sel.from/16)+1)+') verschieben: ':'Ausgewählt: ')+'<b>'+esc(nm)+'</b> · jetzt Ziel-Strip antippen</span><span class=sabb>'+(sel.from>=0?'<button data-x=sarem>Entfernen</button>':'')+'<button data-x=sacan>Abbrechen</button></span>':'<span>Kanal gedrückt halten und auf einen Strip ziehen – oder erst Kanal, dann Strip antippen.</span>')+'</div>';
+ // Layer + Strips
+ h+='<div class=card><div class=chh><div><b>Strip Assign</b><div class=m style="font-size:13px">Pult-Strips · 4 Layer à 16 Strips</div></div><span class=stc>'+n+'/16</span></div>';
+ h+='<div class=chtabs style="margin:0 0 14px">'+[0,1,2,3].map(function(l){var c=0;for(var j=0;j<16;j++)if(st[l*16+j])c++;return '<button data-x=sal data-k='+l+' class="'+(l==ly?'on':'')+'">Layer '+(l+1)+(c?'<small>'+c+'</small>':'')+'</button>'}).join('')+'</div>';
+ h+='<div class=sagr>';
+ for(var g=0;g<4;g++){h+='<div class=sag>';for(var p=0;p<4;p++){var k=g*4+p,idx=ly*16+k,r=st[idx],rr=saRef(r),cls='sas',inn;
+   if(rr){cls+=' has t-'+rr.g;var lb=saLab(o,rr);inn='<i class=sap>'+(k+1)+'</i><b class=san>'+(lb.n?esc(lb.n):'<span class=m>(ohne Name)</span>')+'</b><span class=sar>'+esc(lb.s)+'</span>'}
+   else inn='<i class=sap>'+(k+1)+'</i><b class=san>frei</b>';
+   if(sel&&sel.from==idx)cls+=' sel';
+   h+='<div class="'+cls+'" role=button tabindex=0 data-sa=s data-strip='+idx+(rr?' data-ref="'+r+'"':'')+'>'+inn+'</div>'}
+  h+='</div>'}
+ h+='</div><div class=sabt><button data-x=saauto>Auto-Belegung</button><button class=x data-x=saclr>Layer '+(ly+1)+' leeren</button></div></div>';
+ // Kanal-Dock (bleibt unten sichtbar, Chips seitlich scrollbar)
+ var FL={'in':['l','s'],mx:['mx'],fx:['fx'],out:['lo','so']},items=[];
+ FL[SAD.fl].forEach(function(g){for(var i=0;i<CHN[g];i++)if(o[g][i]||g=='mx'||g=='fx')items.push([g,i])});
+ h+='<div class="sapool"><div class=sapf>'+[['in','Eingänge'],['mx','Mixe'],['fx','FX'],['out','Ausgänge']].map(function(f){return '<button data-x=saf data-k='+f[0]+' class="'+(SAD.fl==f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>';
+ if(!items.length)h+='<p class=m style="margin:2px 2px 4px;font-size:13px">Noch keine Namen vergeben. <button class=lnk data-x=chv data-k='+(SAD.fl=='out'?'out':'in')+' style="display:inline;padding:0;min-height:0">Jetzt benennen</button></p>';
+ else h+='<div class=sapl>'+items.map(function(x){var r=x[0]+':'+x[1],u=used[r],sl=sel&&sel.from<0&&sel.ref==r,lb=saLab(o,{g:x[0],i:x[1]});return '<div class="sac t-'+x[0]+(u?' used':'')+(sl?' sel':'')+'" role=button tabindex=0 data-sa=p data-ref="'+r+'"><b>'+esc(lb.n||'–')+'</b><span>'+esc(lb.s||' ')+'</span>'+(u?'<em>'+saPos(u[0])+(u.length>1?' +'+(u.length-1):'')+'</em>':'')+'</div>'}).join('')+'</div>';
+ return h+'</div>'}
+function saAssign(ref,from,to){var o=chGet(),st=saSt(o);if(from>=0){var t=st[to];st[to]=st[from];st[from]=t}else st[to]=ref;o.st=st;saPut(o);SAD.sel=null;saDraw()}
+function saRemove(idx){var o=chGet(),st=saSt(o);st[idx]='';o.st=st;saPut(o);SAD.sel=null;saDraw()}
+// Antippen
+document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('#sa [data-sa],#sa [data-x]');if(!t)return;
+ var sa=t.dataset.sa,x=t.dataset.x;
+ if(sa){if(Date.now()-SAD.nc<400)return;var sel=SAD.sel;
+  if(sa=='p'){SAD.sel=(sel&&sel.from<0&&sel.ref==t.dataset.ref)?null:{ref:t.dataset.ref,from:-1}}
+  else{var idx=+t.dataset.strip;if(sel){if(sel.from==idx)SAD.sel=null;else{saAssign(sel.ref,sel.from,idx);return}}else if(t.dataset.ref)SAD.sel={ref:t.dataset.ref,from:idx}}
+  saDraw();return}
+ if(x=='sal'){SAD.ly=+t.dataset.k;lsSet('tksaly',String(SAD.ly));saDraw()}
+ else if(x=='saf'){SAD.fl=t.dataset.k;saDraw()}
+ else if(x=='sacan'){SAD.sel=null;saDraw()}
+ else if(x=='sarem'){if(SAD.sel&&SAD.sel.from>=0)saRemove(SAD.sel.from)}
+ else if(x=='saclr'){if(!confirm('Layer '+(SAD.ly+1)+' leeren?'))return;var o=chGet(),st=saSt(o);for(var i=0;i<16;i++)st[SAD.ly*16+i]='';o.st=st;saPut(o);SAD.sel=null;saDraw()}
+ else if(x=='saauto'){if(!confirm('Alle 4 Layer neu belegen? Zuerst Lokal In, dann S-Link In in Reihenfolge.'))return;var o2=chGet(),st2=new Array(64).fill(''),n=0;['l','s'].forEach(function(g){o2[g].forEach(function(v,i){if(v&&n<64)st2[n++]=g+':'+i})});o2.st=st2;saPut(o2);SAD.sel=null;SAD.ly=0;saDraw()}});
+document.addEventListener('keydown',function(e){if((e.key=='Enter'||e.key==' ')&&e.target&&e.target.dataset&&(e.target.dataset.sa||e.target.dataset.sd)&&e.target.closest('#sa,#sd')){e.preventDefault();e.target.click()}});
+// Ziehen (Maus sofort, Touch nach Halten)
+function drTarget(x,y){var el=document.elementFromPoint(x,y),s=el&&el.closest&&el.closest('#sa .sas'),p=el&&el.closest&&el.closest('#sa .sapool'),r=el&&el.closest&&el.closest('#sd .sdr');return{s:s?+s.dataset.strip:null,p:!!p,d:r?r.dataset.t:null,el:s||r}}
+function drStart(){var d=DR;if(!d||d.on)return;d.on=true;var o=chGet(),r=saRef(d.ref),g=document.createElement('div');g.className='sagh t-'+(r?r.g:'l');var lb=r?saLab(o,r):{n:'',s:''};g.innerHTML='<b>'+esc(lb.n||'–')+'</b><span>'+esc(lb.s)+'</span>';document.body.appendChild(g);d.gh=g;document.documentElement.classList.add('sadrag');d.el.classList.add('dragsrc');SAD.sel=null;if(typeof SDS!='undefined')SDS.sel=null;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}drMove(d.lx,d.ly);drLoop()}
+function drMove(x,y){var d=DR;if(!d||!d.on)return;d.lx=x;d.ly=y;d.gh.style.transform='translate('+(x-60)+'px,'+(y-70)+'px)';var t=drTarget(x,y);document.querySelectorAll('#sa .sas.hot,#sd .sdr.hot').forEach(function(h){if(h!=t.el)h.classList.remove('hot')});if(t.el)t.el.classList.add('hot');var pl=document.querySelector('#sa .sapool');if(pl)pl.classList.toggle('hot',d.from>=0&&t.p&&t.s==null)}
+function drLoop(){var d=DR;if(!d||!d.on)return;var y=d.ly,m=90;if(y<m)window.scrollBy(0,-Math.ceil((m-y)/6));else if(y>innerHeight-m)window.scrollBy(0,Math.ceil((y-(innerHeight-m))/6));d.raf=requestAnimationFrame(drLoop)}
+function drEnd(){var d=DR;if(!d)return;clearTimeout(d.t);cancelAnimationFrame(d.raf);if(d.gh)d.gh.remove();document.documentElement.classList.remove('sadrag');document.querySelectorAll('#sa .hot,#sa .dragsrc,#sd .hot,#sd .dragsrc').forEach(function(e){e.classList.remove('hot','dragsrc')});DR=null}
+document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('#sa .sac,#sa .sas.has,#sd .sac');if(!el||(e.pointerType=='mouse'&&e.button))return;
+ DR={ref:el.dataset.ref,from:el.dataset.strip!=null?+el.dataset.strip:-1,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,on:false,sd:!!el.closest('#sd'),el:el,touch:e.pointerType!='mouse'};
+ if(DR.touch)DR.t=setTimeout(drStart,260)});
+document.addEventListener('pointermove',function(e){var d=DR;if(!d)return;if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>(d.touch?7:5)){if(d.touch){drEnd();return}drStart()}else return}drMove(e.clientX,e.clientY)});
+document.addEventListener('pointerup',function(e){var d=DR;if(!d)return;if(!d.on){clearTimeout(d.t);DR=null;return}var t=drTarget(e.clientX,e.clientY),ref=d.ref,from=d.from;drEnd();SAD.nc=Date.now();
+ if(d.sd){if(t.d)sdAdd(t.d,ref,1);else sdDraw();return}
+ if(t.s!=null){if(t.s!=from)saAssign(ref,from,t.s);else saDraw()}else if(t.p&&from>=0)saRemove(from);else saDraw()});
+document.addEventListener('pointercancel',function(){if(DR)drEnd()});
+document.addEventListener('touchmove',function(e){if(DR&&DR.on)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('#sa .sac,#sa .sas,#sd .sac'))e.preventDefault()});
+
+// ---- Sends: Kanäle in Mixe / FX legen ----
+var SDS={sel:null,fl:'all'};
+function sdOf(o,t){return(o.sd&&o.sd[t])||[]}
+function sdKey(r){var q=saRef(r);return q?CHG.indexOf(q.g)*100+q.i:999}
+function sdPut(o,m){o.sd=m;chPut(o);shSaveSoon()}
+function sdDraw(){var e=document.getElementById('sd');if(e)e.innerHTML=sdInner()}
+function sdTo(o,r){var l=[];Object.keys(o.sd||{}).sort().forEach(function(t){if((o.sd[t]||[]).indexOf(r)>=0){var q=saRef(t);l.push((q.g=='mx'?'Mix ':'FX ')+(q.i+1))}});return l.sort(function(a,b){return(a[0]=='M'?0:1)-(b[0]=='M'?0:1)||parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,''))})}
+function sdAdd(t,ref,only){var o=chGet(),m=JSON.parse(JSON.stringify(o.sd||{})),a=m[t]||[],k=a.indexOf(ref);if(k>=0){if(only){sdDraw();return}a.splice(k,1)}else{a.push(ref);a.sort(function(x,y){return sdKey(x)-sdKey(y)})}m[t]=a;sdPut(o,m);if(only)SDS.sel=null;sdDraw()}
+function sdRm(t,ref){var o=chGet(),m=JSON.parse(JSON.stringify(o.sd||{}));m[t]=(m[t]||[]).filter(function(r){return r!=ref});sdPut(o,m);sdDraw()}
+function sdRow(o,g,i){var t=g+':'+i,v=o[g][i]||'',a=sdOf(o,t),sel='';
+ if(g=='mx'){sel='<select class=mxs data-k='+i+' aria-label="Ziel von Mix '+(i+1)+'"><option value="">kein Ziel</option>';['lo','so'].forEach(function(h){for(var j=0;j<CHN[h];j++){var z=h+':'+j;sel+='<option value="'+z+'"'+(o.mxd[i]==z?' selected':'')+'>'+CHL[h]+' '+(j+1)+(o[h][j]?' · '+esc(o[h][j]):'')+'</option>'}});sel+='</select>'}
+ var chips=a.length?a.map(function(r){var q=saRef(r);if(!q)return '';var nm=o[q.g][q.i]||CHL[q.g]+' '+(q.i+1);return '<span class="sdc t-'+q.g+'"><i>'+(q.g=='l'?'L':'S')+(q.i+1)+'</i>'+esc(nm)+'<button data-x=sdrm data-t="'+t+'" data-r="'+r+'" aria-label="Entfernen">✕</button></span>'}).join(''):'<span class=sdm>leer – Kanal hierher ziehen</span>';
+ return '<div class="sdr t-'+g+(v||a.length?' on':'')+'" data-sd=t data-t="'+t+'"><div class=sdh><button class=mxb data-x=chn data-g='+g+' data-k='+i+'><b>'+(i+1)+'</b><span>'+(v?esc(v):CHL[g]+' '+(i+1))+'</span></button>'+sel+'</div><div class=sdcs>'+chips+'</div></div>'}
+function sdInner(){var o=chGet(),sel=SDS.sel,h='',q=sel&&saRef(sel),nm=q?(o[q.g][q.i]||CHL[q.g]+' '+(q.i+1)):'';
+ h+='<div class="sab'+(sel?' on':'')+'">'+(sel?'<span>Ausgewählt: <b>'+esc(nm)+'</b> · Mix oder FX antippen (nochmal = entfernen)</span><span class=sabb><button data-x=sdcan>Fertig</button></span>':'<span>Kanal auf einen Mix oder FX ziehen – oder erst Kanal, dann Mix/FX antippen.</span>')+'</div>';
+ var rows=function(g){var r='';for(var i=0;i<CHN[g];i++)r+=sdRow(o,g,i);return r};
+ h+='<div class=chg><div class=card><div class=chh><div><b>Mixe</b><div class=m style="font-size:13px">Name antippen · rechts: wohin der Mix geht</div></div></div><div class=chl>'+rows('mx')+'</div></div><div class=card><div class=chh><div><b>FX</b><div class=m style="font-size:13px">Effekt-Returns · Name antippen</div></div></div><div class=chl>'+rows('fx')+'</div></div></div>';
+ var items=[];['l','s'].forEach(function(g){if(SDS.fl=='all'||SDS.fl==g)o[g].forEach(function(v,i){if(v)items.push([g,i,v])})});
+ h+='<div class=sapool><div class=sapf>'+[['all','Alle'],['l','Lokal'],['s','S-Link']].map(function(f){return '<button data-x=sdf data-k='+f[0]+' class="'+(SDS.fl==f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>';
+ if(!items.length)h+='<p class=m style="margin:2px 2px 4px;font-size:13px">Noch keine Eingänge benannt. <button class=lnk data-x=chv data-k=in style="display:inline;padding:0;min-height:0">Jetzt benennen</button></p>';
+ else h+='<div class=sapl>'+items.map(function(x){var r=x[0]+':'+x[1],to=sdTo(o,r),sl=sel==r;return '<div class="sac t-'+x[0]+(to.length?' used':'')+(sl?' sel':'')+'" role=button tabindex=0 data-sd=p data-ref="'+r+'"><b>'+esc(x[2])+'</b><span>'+esc(saRoute(o,{g:x[0],i:x[1]}))+'</span>'+(to.length?'<em>→ '+esc(to.join(', '))+'</em>':'')+'</div>'}).join('')+'</div>';
+ return h+'</div>'}
+document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('#sd [data-sd],#sd [data-x]');if(!t)return;var x=t.dataset.x,sd=t.dataset.sd;
+ if(x){if(x=='sdrm')sdRm(t.dataset.t,t.dataset.r);else if(x=='sdf'){SDS.fl=t.dataset.k;sdDraw()}else if(x=='sdcan'){SDS.sel=null;sdDraw()}return}
+ if(Date.now()-SAD.nc<400)return;
+ if(sd=='p'){SDS.sel=SDS.sel==t.dataset.ref?null:t.dataset.ref;sdDraw()}
+ else if(sd=='t'&&SDS.sel)sdAdd(t.dataset.t,SDS.sel,0)});
 
 // ---- Shows speichern: automatisch, Admin-Cloud, Export/Import ----
 var SHW2=[],SHST='',SHL=false,SHT=0,SHLAST='';
