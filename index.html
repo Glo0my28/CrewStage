@@ -953,6 +953,12 @@ html[data-style=pro]:not(:has(nav.tabs)) body{margin-left:0}
 @media(max-width:719px){.adh .cxbtn{display:none}.adh .seg button{padding:8px 14px}}
 @media(min-width:720px){.an{pointer-events:none;cursor:default}}
 .tabs{bottom:12px}.fab,#navh{bottom:92px}.lhelp,.lchat{bottom:16px}.ptoast,.flash{bottom:100px}body{padding-bottom:100px}
+/* Chat-Raum: Eingabeleiste bleibt unten */
+.cxroom{display:flex;flex-direction:column;min-height:calc(100dvh - 300px)}
+.cxs{flex:1;max-height:none!important;overflow:visible!important}
+.cxc{position:sticky;bottom:96px;z-index:5;margin:8px 0 0!important;padding:8px 0;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-style=pro] .cxc{bottom:calc(14px + var(--sbh,0px))}
+.lt .cxc{bottom:16px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -1344,7 +1350,7 @@ function form(){
   <div class=card><b>Equipment-Vorlagen</b><select id=f-tpl><option value="">Vorlage wählen…</option>${TPL.map(t=>`<option value="${esc(t.id)}">${esc(t.n)}</option>`).join('')}</select><div class=stack><button data-n=tpu>In „Benötigt“ einfügen</button><button data-n=tps>Liste als Vorlage speichern</button><button class=x data-n=tpd>Vorlage löschen</button></div></div>
   <button class=p data-a=save>Speichern</button></div>`;
 }
-function render(){try{const _f=document.activeElement&&document.activeElement.id=='cxi';applyLook();_render();if(_f){const e=$('#cxi');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}chPost();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
+function render(){try{const _f=document.activeElement&&document.activeElement.id=='cxi',_nb=(innerHeight+scrollY)>=document.body.scrollHeight-160;applyLook();_render();if(_f){const e=$('#cxi');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}if(cxOpen&&(_nb||cxFirst)){cxFirst=false;chPost()}window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
   const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='ci'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='dmlv'||ae.id=='dmt'||ae.id=='spid'||ae.id=='spvol'||ae.id=='spseek'||ae.id=='spsr'||ae.id=='scin'||ae.id=='ssr'||ae.id=='fkw'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote|lu|lp|li-[a-z])$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&(ae.classList.contains('pi')||ae.classList.contains('scf')))return;
@@ -1363,7 +1369,7 @@ function _render(){
   const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],...(A?[['more','Mehr']]:[['msg','Chats']]),['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
-  a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav+(rsC?rsIsl():'');rsFit();cuesDraw();funkDraw();fkChips();
+  a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+(view=='msg'&&cxOpen?'':fab)+nav+(rsC?rsIsl():'');rsFit();cuesDraw();funkDraw();fkChips();
    if(view=='search'&&!open&&!edit){const q=$('#sq');if(q&&!SQ&&document.activeElement!==q)q.focus()}
 }
 function closeSubs(){unsub.forEach(f=>f());unsub=[];SU=[];QU=[];selq=''}
@@ -1505,20 +1511,20 @@ const cxTitle=c=>c.grp?(c.name||'Gruppe'):((c.m||[]).includes(U.uid)?((Object.ke
 const cxCan=()=>AA()||isLite();
 const cxUn=c=>c.lu&&c.lu!=U.uid&&((c.lt&&c.lt.seconds)||0)>(+lsGet('cxr_'+c.id)||0);
 const cxF=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
-var cxV=null,CXA=[],CXB=[];
+var cxV=null,CXA=[],CXB=[],CXERR='',cxFirst=false;
 const cxMerge=()=>{const m=new Map();CXA.concat(CXB).forEach(c=>m.set(c.id,c));CX=[...m.values()].sort((a,b)=>((b.lt&&b.lt.seconds)||9e9)-((a.lt&&a.lt.seconds)||9e9));render()};
 function cxSync(){
-  const ok=!!(U&&(AA()||isLite()||(acc&&!isLiteU())));
+  const ok=!!(U&&(AA()||acc));
   if(!ok){[cxU,cxV].forEach(f=>{try{f&&f()}catch(_){}});cxU=cxV=null;CX=[];CXA=[];CXB=[];return}
   if(cxU)return;let f=true;
   cxU=onSnapshot(query(collection(db,'chats'),where('m','array-contains',U.uid)),sn=>{
     CXA=sn.docs.map(d=>({id:d.id,...d.data()}));
     if(!f)sn.docChanges().forEach(c=>{const d=c.doc.data();if(c.type!='removed'&&!c.doc.metadata.hasPendingWrites&&d.lu&&d.lu!=U.uid)notify('Chat · '+cxTitle({...d,id:c.doc.id}),d.ln||'')});
-    f=false;cxMerge()},()=>{CXA=[];cxU=null});
+    f=false;CXERR='';cxMerge()},e=>{CXA=[];cxU=null;CXERR=(e&&e.code)||'Fehler';render()});
   if(AA())cxV=onSnapshot(query(collection(db,'chats'),where('lite','==',true)),sn=>{CXB=sn.docs.map(d=>({id:d.id,...d.data()}));cxMerge()},()=>{CXB=[]});
 }
 function cxEnter(id){
-  cxOpen=id;cxNew=false;CXM=[];if(cxMU){try{cxMU()}catch(_){}}
+  cxOpen=id;cxNew=false;CXM=[];cxFirst=true;if(cxMU){try{cxMU()}catch(_){}}
   cxMU=onSnapshot(query(collection(db,'chats',id,'msgs'),orderBy('at','desc'),limit(100)),sn=>{
     CXM=sn.docs.map(d=>({id:d.id,...d.data()})).reverse();
     const c=CX.find(x=>x.id==id);lsSet('cxr_'+id,String(c&&c.lt?c.lt.seconds:Math.floor(Date.now()/1000)));render()},()=>{});
@@ -1531,7 +1537,7 @@ function cxDash(){const u=CX.filter(c=>cxUn(c)&&(c.m||[]).includes(U.uid));if(!u
 function cxList(){
   const mine=cxCan()?'<p style="margin:0 0 10px"><button class=p data-a=cxnew>＋ Neuer Chat</button></p>':'';
   const rows=CX.map(c=>`<div class="card cxr" data-a=cxopen data-id="${esc(c.id)}"><div class=who><div class=av>${c.grp?'👥':'💬'}</div><div style="flex:1;min-width:0"><b>${esc(cxTitle(c))}</b>${(c.m||[]).includes(U.uid)?'':' <span class=m>👁 Einsicht</span>'}${cxUn(c)?' <span class=dot style="position:static;display:inline-block"></span>':''}<span class=m style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.ln?esc(c.ln):'Noch keine Nachricht'}</span></div></div></div>`).join('');
-  return mine+(rows||'<p class=m>Noch keine Chats.'+(cxCan()?'':' Admins können dich zu Chats hinzufügen.')+'</p>');
+  return mine+(CXERR?'<p class=x>Chats konnten nicht geladen werden ('+esc(CXERR)+'). Sind die Firestore-Regeln veröffentlicht?</p>':'')+(rows||'<p class=m>Noch keine Chats.'+(cxCan()?'':' Admins können dich zu Chats hinzufügen.')+'</p>');
 }
 function cxCreate(){
   const ppl=MEM.filter(m=>m.id!=U.uid&&(m.adm||m.g==1||m.lite)).sort((a,b)=>memName(a).localeCompare(memName(b)));
@@ -1540,7 +1546,7 @@ function cxCreate(){
 function cxRoom(){
   const c=CX.find(x=>x.id==cxOpen);if(!c)return '<p><button data-a=cxback>‹ Zurück</button></p><p class=m>Chat nicht gefunden.</p>';
   const b=CXM.map(m=>`<div class="cxb${m.uid==U.uid?' me':''}">${m.uid==U.uid||!c.grp?'':'<b>'+esc(m.n||'?')+'</b><br>'}${m.img?`<img src="${esc(m.img)}" data-a=cximg alt="Bild">`:''}${m.f?`<a href="${esc(m.f.d)}" download="${esc(m.f.n)}">📎 ${esc(m.f.n)} (${Math.max(1,Math.round((m.f.s||0)/1024))} KB)</a>`:''}${m.t?`<span style="white-space:pre-wrap">${esc(m.t)}</span>`:''}<span class=cxt>${esc(cxF(m))}</span></div>`).join('');
-  return `<p style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button data-a=cxback>‹ Chats</button>${AA()?'<button class=x data-a=cxdel>Chat löschen</button>':''}</p><h3 style="margin:0">${esc(cxTitle(c))}</h3>${c.grp?'<p class=m style="margin:2px 0 8px">'+esc(Object.values(c.mn||{}).join(', '))+'</p>':''}<div class=cxs id=cxs>${b||'<p class=m>Schreib die erste Nachricht.</p>'}</div>${(c.m||[]).includes(U.uid)?`<div class=cxc><input type=file id=cxf hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip"><button class=cxat data-a=cxattach aria-label="Datei oder Bild anhängen">📎</button><textarea id=cxi rows=1 maxlength=1000 placeholder="Nachricht …">${esc(cxDraft)}</textarea><button class=p data-a=cxsend>Senden</button></div>`:'<p class=m style="margin:10px 0 110px">👁 Einsicht: Du liest diesen privaten Chat nur mit.</p>'}`;
+  return `<p style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button data-a=cxback>‹ Chats</button>${AA()?'<button class=x data-a=cxdel>Chat löschen</button>':''}</p><h3 style="margin:0">${esc(cxTitle(c))}</h3>${c.grp?'<p class=m style="margin:2px 0 8px">'+esc(Object.values(c.mn||{}).join(', '))+'</p>':''}<div class=cxroom><div class=cxs id=cxs>${b||'<p class=m>Schreib die erste Nachricht.</p>'}</div>${(c.m||[]).includes(U.uid)?`<div class=cxc><input type=file id=cxf hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip"><button class=cxat data-a=cxattach aria-label="Datei oder Bild anhängen">📎</button><textarea id=cxi rows=1 maxlength=1000 placeholder="Nachricht …">${esc(cxDraft)}</textarea><button class=p data-a=cxsend>Senden</button></div>`:'<p class=m style="margin:10px 0 110px">👁 Einsicht: Du liest diesen privaten Chat nur mit.</p>'}</div>`;
 }
 async function cxPush(x,prev){
   const id=cxOpen;if(!id)return;
@@ -1566,7 +1572,7 @@ async function cxFile(file){
 }
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id=='cxf'){const f=t.files&&t.files[0];t.value='';cxFile(f)}});
 function chBody(){return cxOpen?cxRoom():cxNew&&cxCan()?cxCreate():cxList()}
-function chPost(){const s=$('#cxs');if(s)s.scrollTop=s.scrollHeight}
+function chPost(){if(cxOpen)scrollTo(0,document.body.scrollHeight)}
 async function cxAct(a,t){
   if(a=='cxopen')return cxEnter(t.dataset.id);
   if(a=='cxback'){cxNew=false;return cxLeave()}
@@ -1581,7 +1587,7 @@ async function cxAct(a,t){
   if(a=='cxsend'){const e=$('#cxi'),v=((e&&e.value)||'').trim().slice(0,1000);if(!v||!cxOpen)return;cxDraft='';if(e)e.value='';return cxPush({t:v},v)}
   if(a=='cxattach'){const f=$('#cxf');if(f)f.click();return}
   if(a=='cximg'){try{const b=await (await fetch(t.src)).blob();window.open(URL.createObjectURL(b),'_blank')}catch(_){}return}
-  if(a=='cxgo'){if(isLiteU())LCH=true;else{view='msg';sub=''}return cxEnter(t.dataset.id)}
+  if(a=='cxgo'){if(isLite())LCH=true;else{view='msg';sub=''}return cxEnter(t.dataset.id)}
   if(a=='cxlite'){LCH=true;return render()}
   if(a=='cxlitex'){LCH=false;return render()}
   if(a=='cxdel'&&AA()&&confirm('Diesen Chat für alle löschen?')){const id=cxOpen,ms=[...CXM];cxLeave();for(const m of ms)await deleteDoc(doc(db,'chats',id,'msgs',m.id));await deleteDoc(doc(db,'chats',id))}
