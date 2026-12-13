@@ -946,7 +946,12 @@ html[data-style=pro]:not(:has(nav.tabs)) body{margin-left:0}
 .an{color:#ffcb3d;-webkit-text-fill-color:#ffcb3d;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @keyframes anp{0%,100%{opacity:1;text-shadow:0 0 0 rgba(168,85,247,0)}50%{opacity:.5;text-shadow:0 0 20px rgba(168,85,247,1),0 0 8px rgba(168,85,247,.9)}}
 .an.anp{animation:anp 1.3s ease-in-out infinite}
-.hact.ad .seg button{padding:7px 13px;font-size:14px}
+.adh{display:block}.adh .hello{margin:0}.adh .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.adh .hrw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.adh .hrw h1{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adh .hact{flex:none}.adh .hact .seg{margin:0}
+@media(max-width:719px){.adh .cxbtn{display:none}.adh .seg button{padding:8px 14px}}
+@media(min-width:720px){.an{pointer-events:none;cursor:default}}
 .tabs{bottom:12px}.fab,#navh{bottom:92px}.lhelp,.lchat{bottom:16px}.ptoast,.flash{bottom:100px}body{padding-bottom:100px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
@@ -1171,7 +1176,7 @@ function home(){
   if(isLive())return `<div class=hhead><div class=hello><span class=m>Live-Ansicht</span><h1>Show</h1></div><div class=hmid id=hmid></div><div class=hact>${modeSw()}${sbtn()}</div></div>`;
   if(!evLoaded)return'<p class=m>Lädt…</p>';
   const t=today(),all=SE(),td=all.filter(e=>e.date==t),up=all.filter(e=>e.date>t),n=myN().split(' ')[0];
-  let h=`<div class=hhead><div class=hello>${A?'<div style="display:flex;align-items:center;gap:10px">'+LOGO()+'<span class=m>'+fd(t,{weekday:'long',day:'numeric',month:'long'})+'</span></div>':'<span class=m>'+fd(t,{weekday:'long',day:'numeric',month:'long'})+'</span>'}<h1>Hallo${n&&!U.isAnonymous?', '+(A?'<span class="an'+(cxAny()?' anp':'')+'" data-a=view data-k=msg role=button aria-label="Chats">'+esc(n)+'</span>':esc(n)):''}</h1></div><div class="hact${A?' ad':''}">${A?modeSw():LOGO()+sbtn()}</div></div>`+widgets(),m='',sd='';
+  let h=(A?`<div class="hhead adh"><div class=hello><div class=hd>${LOGO()}<span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span></div><div class=hrw><h1>Hallo${n&&!U.isAnonymous?', <span class="an'+(cxAny()?' anp':'')+'" data-a=view data-k=msg role=button aria-label="Chats">'+esc(n)+'</span>':''}</h1><div class=hact>${modeSw()}${sbtn()}</div></div></div></div>`:`<div class=hhead><div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}</h1></div><div class=hact>${LOGO()}${sbtn()}</div></div>`)+widgets(),m='',sd='';
   if(td.length)m+=`<section class=hero><h2>Heute · ${td.length==1?'1 Termin':td.length+' Termine'}</h2><div class=evs>${td.map(e=>evc(e,1)).join('')}</div></section>`;
   else m+=`<section class="hero free"><h2>Heute ist nichts geplant</h2>`+(up[0]?`<p>Nächster Termin: ${(r=>r.startsWith('in ')?r:r.toLowerCase())(rel(up[0].date))}, ${fd(up[0].date,{weekday:'long',day:'numeric',month:'long'})}</p><div class=evs>${evc(up[0],1)}</div>`:'<p>Aktuell stehen keine Termine an.</p>')+'</section>';
   if(!SIGok)loadSig();const tmr=iso(new Date(Date.now()+864e5)),rm=SE().filter(e=>e.date==tmr&&(SIG.has(e.id)||isPro(e)||taskMine(e).length));
@@ -1223,9 +1228,9 @@ const WIDE=()=>matchMedia('(min-width:900px)').matches;
 var SSQ='';
 function splitView(title,groups,def,bodyFn){
   const cur=sub||(WIDE()?def:'');
-  const q=title=='Settings'?SSQ.toLowerCase():'';
+  const q=title=='Settings'&&!A?SSQ.toLowerCase():'';
   if(q)groups=groups.map(([g,it])=>[g,it.filter(x=>(x[1]+' '+x[2]+' '+g).toLowerCase().includes(q))]).filter(x=>x[1].length);
-  const list=(title=='Settings'?'<input type=search class=ssr id=ssr placeholder="Einstellungen suchen …" autocomplete=off value="'+esc(SSQ)+'">':'')+(q&&!groups.length?'<p class=m style="padding:8px 6px">Nichts gefunden.</p>':'')+groups.map(([g,it])=>(g?`<h3 class=sh>${g}</h3>`:'')+'<div class=slist>'+it.map(([k,t,d,ic])=>`<div class="srow${k==cur?' on':''}" data-a=sub data-k=${k}><span class=sic>${ic}</span><div class=rb><b>${t}</b><span class=m>${d}</span></div><span class=chev>›</span></div>`).join('')+'</div>').join('');
+  const list=(title=='Settings'&&!A?'<input type=search class=ssr id=ssr placeholder="Einstellungen suchen …" autocomplete=off value="'+esc(SSQ)+'">':'')+(q&&!groups.length?'<p class=m style="padding:8px 6px">Nichts gefunden.</p>':'')+groups.map(([g,it])=>(g?`<h3 class=sh>${g}</h3>`:'')+'<div class=slist>'+it.map(([k,t,d,ic])=>`<div class="srow${k==cur?' on':''}" data-a=sub data-k=${k}><span class=sic>${ic}</span><div class=rb><b>${t}</b><span class=m>${d}</span></div><span class=chev>›</span></div>`).join('')+'</div>').join('');
   return `${pgh(title)}<div class="sgrid${cur?' in':''}"><div class=snav>${list}${title=='Settings'?CREDIT():''}</div><div class=spane>${cur?`<button class=sback data-a=subback>‹ ${title}</button>`+bodyFn(cur):''}</div></div>`;
 }
 function setv(){
@@ -2770,7 +2775,7 @@ const IX={
 function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IX[n]+'</svg>'}
 function pgh(t){return '<div class=ph><h1>'+t+'</h1><span class=phr>'+avBtn()+LOGO()+'<span class="stt syn">Synchronisiert</span>'+sbtn()+'</span></div>'}
 function cxAny(){try{if(view=='msg')return false;if(CX.some(cxUn))return true;return !A&&((MS[0]&&MS[0].at&&MS[0].at.seconds)||0)>(+lsGet('tkms')||0)}catch(_){return false}}
-function sbtn(){if(!A)return '<button class=ib data-a=search aria-label="Suchen">'+ic('search')+'</button>';const n=cxAny(),p=n&&isLive();return '<button class="ib cxbtn'+(p?' cxp':'')+'" data-a=view data-k=msg aria-label="Chats">'+ic('chat')+(n&&!p?'<span class=cxd></span>':'')+'</button>'}
+function sbtn(){if(!A)return '<button class=ib data-a=search aria-label="Suchen">'+ic('search')+'</button>';const n=cxAny(),p=n;return '<button class="ib cxbtn'+(p?' cxp':'')+'" data-a=view data-k=msg aria-label="Chats">'+ic('chat')+''+'</button>'}
 let flashT=0;
 function flash(m){const e=g$('flash');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>e.classList.remove('on'),2400)}
 // Beim Antippen eines Buttons ein noch fokussiertes Kanallisten-Feld verlassen, damit neu gezeichnet werden darf
