@@ -922,6 +922,15 @@ html:is([data-lv],[data-rs]) .dmb .dmx{padding:3px 10px;font-size:12px;min-heigh
 html.pdopen .rsi{display:none!important}
 /* Ohne Seitenleiste (Herr Schem, Login, Formulare) wird der Inhalt wirklich zentriert */
 html[data-style=pro]:not(:has(nav.tabs)) body{margin-left:0}
+/* Split-Screen: Spotify-Bereich im schmalen Seitenpanel untereinander statt nebeneinander */
+.pdside{container-type:inline-size}
+#live .pdside #lpm>#spp{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;align-items:start!important;overflow-y:auto;min-height:0;flex:1 1 auto;gap:10px}
+#live .pdside #spp>.tile,#live .pdside #spp>.sps{grid-column:auto!important}
+#live .pdside #spp .spc,#live .pdside #spp .spq{overflow:visible;min-height:0}
+#live .pdside .sp-sr{flex-wrap:wrap}#live .pdside .sp-sr input{flex:1 1 100%}
+#live .pdside .sp-hd{flex-wrap:wrap}#live .pdside .sp-hd select{max-width:100%;flex:1 1 140px}
+@container (min-width:680px){#live .pdside #lpm>#spp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#live .pdside #spp>.sps{grid-column:1/-1!important}#live .pdside .sp-sr input{flex:1 1 0}}
+.av{overflow:hidden}.avi{width:100%;height:100%;object-fit:cover;display:block}.avb{width:40px;height:40px;border-radius:50%;padding:0;overflow:hidden;display:grid;place-items:center;font:700 16px var(--h);background:var(--a);color:#fff;border:1px solid var(--b);flex:none}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -939,7 +948,7 @@ if(cfg.apiKey.startsWith("DEIN"))throw new Error("Firebase-Daten fehlen: trage s
 const V="https://www.gstatic.com/firebasejs/10.12.2/";
 let M;try{M=await Promise.all(["app","auth","firestore","messaging"].map(n=>import(V+"firebase-"+n+".js")))}
 catch(e){throw new Error("Firebase konnte nicht geladen werden. Öffne die Seite über https (GitHub Pages), nicht als Datei. "+e.message)}
-const {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInAnonymously,signInWithEmailAndPassword,updateProfile,getFirestore,initializeFirestore,collection:_collection,doc:_doc,getDoc:_getDoc,onSnapshot:_onSnapshot,addDoc:_addDoc,setDoc:_setDoc,updateDoc:_updateDoc,deleteDoc:_deleteDoc,writeBatch:_writeBatch,Bytes,query:_query,where:_where,orderBy:_orderBy,limit:_limit,persistentLocalCache,persistentMultipleTabManager,serverTimestamp,getMessaging,getToken,onMessage,isSupported}=Object.assign({},...M);
+const {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,signInAnonymously,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,getFirestore,initializeFirestore,collection:_collection,doc:_doc,getDoc:_getDoc,onSnapshot:_onSnapshot,addDoc:_addDoc,setDoc:_setDoc,updateDoc:_updateDoc,deleteDoc:_deleteDoc,writeBatch:_writeBatch,Bytes,query:_query,where:_where,orderBy:_orderBy,limit:_limit,persistentLocalCache,persistentMultipleTabManager,serverTimestamp,getMessaging,getToken,onMessage,isSupported}=Object.assign({},...M);
 
 // ===== Demo-Modus: Beispieldaten, nichts wird gelesen oder gespeichert =====
 let DEMO='',DREAL=null,DB_={};
@@ -1044,20 +1053,19 @@ function startData(){
   if(AA()){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(AA())plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
   if(A&&U&&!U.isAnonymous&&!DEMO&&!isLiteU())remStart();xStart();callStart();ntfyListen();
-  if(AA())pwU=onSnapshot(doc(db,'config','access'),sn=>{PWC=sn.exists()?String(sn.data().pw||''):'';render()},()=>{});
-  if(AA()){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>({id:d.id,n:d.data().n||''})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
+  if(AA()){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>{const x=d.data();return{id:d.id,n:x.n||'',u:x.u||'',av:x.av||'',adm:x.adm||0,g:x.g==null?null:(x.g?1:0)}}).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
   if(!DEMO&&'Notification' in window&&Notification.permission=='granted')pushOn(true);
 }
 function grant(){if(acc)return;acc=true;err='';lsSet('tkok_'+U.uid,'1');startData();render()}
 async function access(manual){
   if(!U||acc||trying)return;
   if(A)return grant();
-  const pw=lsGet('tkpw');
-  if(!pw){render();return}
   if(!navigator.onLine&&lsGet('tkok_'+U.uid))return grant();
   trying=true;render();
-  try{if(!CN&&!U.isAnonymous){try{const m=await getDoc(doc(db,'members',U.uid)),en=m.exists()?String(m.data().n||''):'';if(en&&en!==(U.displayName||U.email||'')){CN=en;lsSet('tkn_'+U.uid,en)}}catch(_){}}await setDoc(doc(db,'members',U.uid),{pw,n:myN()});trying=false;pwErr='';grant()}
-  catch(x){trying=false;pwErr=x.code=='permission-denied'?(manual?'Falsches Passwort.':'Das Passwort stimmt nicht (mehr). Bitte neu eingeben.'):'Fehler: '+x.message;render()}
+  try{const m=await getDoc(doc(db,'members',U.uid)),d=m.exists()?m.data():null;trying=false;
+    if(d&&d.g){const n=String(d.n||'');if(n&&n!==CN){CN=n;lsSet('tkn_'+U.uid,n)}pwErr='';grant()}
+    else{pwErr=manual?'Noch nicht freigegeben.':'';render()}}
+  catch(x){trying=false;pwErr='Fehler: '+x.message;render()}
 }
 const authCh=u=>{U=u;CN=u?lsGet('tkn_'+u.uid):'';SIG=new Set();SIGok=false;A=false;if(adU)adU();adU=null;stopData();pwErr='';trying=false;rdy=!u||!u.email;
   if(u){
@@ -1161,7 +1169,6 @@ function cal(){
   const up=SE().filter(e=>e.date>=t).slice(0,6);
   return h+'<h3>Demnächst</h3>'+(up.length?'<div class=cols>'+up.map(rw).join('')+'</div>':'<p class=m>Nichts geplant</p>')+'</div></div>';
 }
-function pwCard(){return `<h3>Zugangspasswort</h3><div class=card><p class=m style="margin-top:0">Aktuell: <b style="color:var(--t)">${esc(PWC||'noch keins gesetzt – ohne Passwort kommt niemand rein')}</b></p><input type=text id=pwn placeholder="Neues Passwort (mind. 4 Zeichen)"><button class=p data-a=pwset>Passwort ändern</button><p class=m style="margin-bottom:0">Nach einer Änderung müssen alle außer Admins das neue Passwort eingeben.</p></div>`}
 const parseTasks=(txt,old)=>lines(txt).map(l=>{const k=l.indexOf(':'),t=(k<0?l:l.slice(0,k)).trim(),n=k<0?'':l.slice(k+1).trim();return{t,n,d:!!(old||[]).find(o=>o.t==t&&o.n==n&&o.d)}}).filter(x=>x.t);
 const visTag=q=>q.vis=='admin'?' <span class=m>🔒 nur Admins</span>':q.vis=='some'?' <span class=m>👥 ausgewählte Personen</span>':'';
 function visBtns(q){
@@ -1185,7 +1192,7 @@ function histView(){
    +(past.length?'<div class=cols>'+past.map(e=>{const a=ATT[e.id];return `<div>${rw(e)}<div class=m style="margin:-4px 14px 8px">${a&&a.length?'Anwesend ('+a.length+'): '+esc(a.join(', ')):'Anwesenheit nicht eingetragen'}</div></div>`}).join('')+'</div>':'<div class="card m">Noch keine vergangenen Termine.</div>');
 }
 const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['look','Darstellung','Akzentfarbe und Glas-Effekt','🎨'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']];
-const SMA=[['pw','Zugangspasswort','Passwort der Gruppe ändern','🔑'],['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜'],['spot','Spotify','Fernsteuerung für den Musik-Player','🟢'],['dim','Dimmen &amp; Lautstärke','Dimm-Pegel, Dauer, iPad-Lautstärke','🔉']];
+const SMA=[['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜'],['spot','Spotify','Fernsteuerung für den Musik-Player','🟢'],['dim','Dimmen &amp; Lautstärke','Dimm-Pegel, Dauer, iPad-Lautstärke','🔉']];
 const WIDE=()=>matchMedia('(min-width:900px)').matches;
 var SSQ='';
 function splitView(title,groups,def,bodyFn){
@@ -1198,16 +1205,15 @@ function splitView(title,groups,def,bodyFn){
 function setv(){
   const pk=(a,ks)=>ks.map(k=>a.find(x=>x[0]==k)).filter(x=>x&&!(x[0]=='cal'&&U.isAnonymous));
   const g=[['Mein Konto',pk(SM,['acct','plan','push'])],['Termine &amp; Team',pk(SM,['cal','poll','def'])],['App &amp; Hilfe',pk(SM,['look','off','tut'])]];
-  if(A)g.push(['Admin · Gruppe',pk(SMA,['pw','plans','hist'])],['Admin · Technik',pk(SMA,['spot','dim'])]);
+  if(A)g.push(['Admin · Gruppe',pk(SMA,['plans','hist'])],['Admin · Technik',pk(SMA,['spot','dim'])]);
   return splitView('Settings',g,'acct',k=>{
     const nm=myN(),role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';let b='';
-    if(k=='acct')b=`<div class=card><div class=who><div class=av>${esc(nm[0].toUpperCase())}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${U.isAnonymous?'':'<button data-a=glink>Gast-Link kopieren</button><button data-n=gqr>Gast-QR-Code</button>'}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
+    if(k=='acct')b=`<div class=card><div class=who><div class=av>${avH(myAv(),nm)}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${A?'<button data-a=avpick>📷 Profilbild ändern</button><input type=file id=avf accept="image/*" hidden>'+(lsGet('tkav_'+U.uid)?'<button data-a=avdel>Entfernen</button>':''):''}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
     else if(k=='def')b=defView();else if(k=='poll')b=pollView();else if(k=='off')b=offView();else if(k=='tut')b=tutView();else if(k=='look')b=lookView();else if(k=='shows')b=showsView();
     else if(k=='plan')b=plCard();
     else if(k=='push')b=pushView();
     else if(k=='cal')b='<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
     else if(A&&k=='spot')b=spView();else if(A&&k=='dim')b=dimView();
-    else if(A&&k=='pw')b=pwCard();
     else if(A&&k=='plans')b=plAll();
     else if(A&&k=='hist')b=histView();
     return b;
@@ -1218,10 +1224,13 @@ function moreView(){
 }
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
-  const rows=MEM.map(m=>`<div class=card><b>${esc(memName(m))}</b>${m.id==(U&&U.uid)?' <span class=m>(du)</span>':''}<br><span class=m style="word-break:break-all">ID ${esc(String(m.id).slice(0,10))}…</span>${m.id==(U&&U.uid)?'':` <button class=x data-a=memdel data-id=${m.id}>Löschen</button>`}</div>`).join('');
-  return '<h3>Personen</h3><p class=m style="margin-top:0">Alle, die sich angemeldet haben. „Löschen“ entfernt sie aus dieser Liste und aus der Auswahl. Wer das Passwort noch kennt, erscheint beim nächsten Öffnen der App wieder. Zum endgültigen Sperren das Zugangspasswort ändern.</p>'
-   +(MEM.length?'<div class=cols>'+rows+'</div>':'<p class=m>Noch keine Personen.</p>')
-   +(MEM.length>1?'<p><button class=x data-a=memclean>Alle außer mir löschen</button></p>':'');
+  const me=U&&U.uid,gs=MEM.filter(m=>m.g!=null),ot=MEM.filter(m=>m.g==null);
+  const gc=m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(m.n)}</b>${m.g?'':' <span class=x>gesperrt</span>'}<span class=m>@${esc(m.u||'?')} · Gast</span></div></div><div class=stack><button data-a=gtog data-id=${m.id}>${m.g?'Sperren':'Freigeben'}</button><button class=x data-a=memdel data-id=${m.id}>Entfernen</button></div></div>`;
+  const rows=ot.map(m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(memName(m))}</b>${m.id==me?' <span class=m>(du)</span>':''}<span class=m>${m.adm?'Admin':'ID '+esc(String(m.id).slice(0,8))+'…'}</span></div></div>${m.id==me?'':`<div class=stack><button class=x data-a=memdel data-id=${m.id}>Löschen</button></div>`}</div>`).join('');
+  return '<h3>Gäste</h3><p class=m style="margin-top:0">Nur Gäste, die du hier anlegst, kommen in die App. Sie haben keine Admin-Rechte und brauchen keine E-Mail. „Sperren“ nimmt den Zugang sofort weg.</p><div class=card><input type=text id=gnm placeholder="Name, z. B. Anna Schmidt" maxlength=40><input type=text id=gun placeholder="Benutzername, z. B. anna" maxlength=24 autocapitalize=none autocorrect=off autocomplete=off><input type=text id=gpw placeholder="Passwort (mind. 6 Zeichen)" autocomplete=off><button class=p data-a=gnew>Gast anlegen</button></div>'
+   +(gs.length?'<div class=cols>'+gs.map(gc).join('')+'</div>':'<p class=m>Noch keine Gäste angelegt.</p>')
+   +'<h3>Weitere Personen</h3><p class=m style="margin-top:0">Frühere Anmeldungen ohne Gast-Konto. Sie kommen nicht mehr in die App.</p>'+(ot.length?'<div class=cols>'+rows+'</div>':'<p class=m>Niemand.</p>')
+   +(ot.length>1?'<p><button class=x data-a=memclean>Alle außer mir löschen</button></p>':'');
 }
 function vaultView(){
   let h='<h3>Zugänge &amp; WLAN</h3><p class=m style="margin-top:0">Nur Admins sehen diese Liste. Mit „Senden“ geht ein Zugang als persönliche Nachricht nur an die gewählten Personen.</p>'
@@ -1237,8 +1246,7 @@ async function saveName(v){
   v=v.trim().replace(/\s+/g,' ');
   if(v&&v.length<2)return alert('Der Name braucht mindestens 2 Zeichen.');
   CN=v==(U.displayName||'')?'':v;lsSet('tkn_'+U.uid,CN);
-  const pw=lsGet('tkpw')||PWC;
-  try{if(pw)await setDoc(doc(db,'members',U.uid),{pw,n:myN()})}catch(_){}
+  try{await setDoc(doc(db,'members',U.uid),{n:myN()},{merge:true})}catch(_){}
   try{if(PLn)await setDoc(doc(db,'plans',U.uid),{n:myN(),d:PL,at:serverTimestamp()})}catch(_){}
   render();alert('Name gespeichert: '+myN());
 }
@@ -1312,15 +1320,15 @@ function _render(){
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
   if(!U&&LL){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Anmelden</h1><p class=m>Bitte melden Sie sich an.</p><input type=text id=lu class=lbigi placeholder="Benutzername" autocomplete=username autocapitalize=none autocorrect=off spellcheck=false><input type=password id=lp class=lbigi placeholder="Passwort" autocomplete=current-password><button class="p lbig" data-a=lilogin>Anmelden</button>'+(liErr?`<p class=x style="margin-top:14px">${esc(liErr)}</p>`:'')+'<p style="margin-top:26px"><button data-a=lioff style="font-size:13px;padding:6px 12px">Andere Anmeldung</button></p></div>';return}
-  if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>CrewStage</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=password id=pw placeholder="Zugangspasswort" autocomplete=current-password><button class=p data-a=login>Mit Google anmelden</button><div class=or>oder als Gast</div><input type=text id=gn placeholder="Dein Name" autocomplete=name><button data-a=guest>Als Gast fortfahren</button><div class=or>mit Benutzername?</div><button data-a=lion>Einfache Anmeldung</button><div class=or>kein Passwort?</div><button class=demob data-a=demo>🎭 Demo ausprobieren</button><p class=m style="font-size:13px;margin:8px 0 0">Beispieltermine ansehen, nichts wird gespeichert.</p>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
+  if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>CrewStage</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=text id=lu placeholder="Benutzername" autocomplete=username autocapitalize=none autocorrect=off><input type=password id=lp placeholder="Passwort" autocomplete=current-password><button class=p data-a=lilogin>Anmelden</button>'+(liErr?'<p class=x>'+esc(liErr)+'</p>':'')+'<p class=m style="font-size:13px;margin:6px 0 0">Dein Konto bekommst du von einem Admin.</p><div class=or>Admin?</div><button data-a=login>Mit Google anmelden</button><div class=or>nur ansehen?</div><button class=demob data-a=demo>🎭 Demo ausprobieren</button><p class=m style="font-size:13px;margin:8px 0 0">Beispieltermine ansehen, nichts wird gespeichert.</p>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
-  if(isLiteU()&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Noch nicht freigeschaltet</h1><p class=m>Dein Zugang ist noch nicht freigegeben. Bitte melde dich beim Admin.</p><p><button data-a=out>Abmelden</button></p></div>';return}
+  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Noch nicht freigegeben</h1><p class=m>Dieses Konto ist noch nicht als Gast freigeschaltet oder wurde gesperrt. Bitte melde dich bei einem Admin.</p>'+(pwErr?'<p class=x>'+esc(pwErr)+'</p>':'')+'<p><button class=p data-a=recheck>Erneut prüfen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   if(isLite()){a.innerHTML=liteView();return}
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button class=demob data-a=demo>🎭 Demo ausprobieren</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
   const rsC=!open&&!edit&&rsCap();document.documentElement.toggleAttribute('data-rs',rsC);
-  const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Show']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
+  const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav+(rsC?rsIsl():'');rsFit();cuesDraw();funkDraw();fkChips();
@@ -2466,7 +2474,7 @@ document.addEventListener('click',async ev=>{
   else if(a=='pushtest'){if(!(await notify('Test-Benachrichtigung','Wenn du das siehst, funktionieren Benachrichtigungen auf diesem Gerät.')))alert('Test fehlgeschlagen'+(NOTI.err?': '+NOTI.err:'. Erst „Benachrichtigungen aktivieren“ tippen und erlauben.'))}
   else if(a=='copytok'){try{await navigator.clipboard.writeText(tok);alert('Token kopiert')}catch(_){prompt('Token:',tok)}}
   else if(a=='memdel'){const id=t.dataset.id,m=MEM.find(x=>x.id==id);if(!id||!confirm((m?memName(m):'Diese Person')+' aus der Liste löschen?'))return;try{await deleteDoc(doc(db,'members',id));msTo.delete(id);vTo.delete(id)}catch(x){alert(x.message)}}
-  else if(a=='memclean'){const ids=MEM.filter(x=>x.id!=U.uid).map(x=>x.id);if(!ids.length||!confirm(ids.length+' Personen aus der Liste löschen? Nur du bleibst übrig.'))return;try{for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(id=>b.delete(doc(db,'members',id)));await b.commit()}msTo.clear();vTo.clear()}catch(x){alert(x.message)}}
+  else if(a=='memclean'){const ids=MEM.filter(x=>x.id!=U.uid&&x.g==null).map(x=>x.id);if(!ids.length||!confirm(ids.length+' Personen aus der Liste löschen? Nur du bleibst übrig.'))return;try{for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(id=>b.delete(doc(db,'members',id)));await b.commit()}msTo.clear();vTo.clear()}catch(x){alert(x.message)}}
   else if(a=='msmode'){msDraft=($('#mi')||{}).value||'';msMode=t.dataset.k;render()}
   else if(a=='msto'){const u=t.dataset.u;msTo.has(u)?msTo.delete(u):msTo.add(u)}
   else if(a=='msend'){const v=$('#mi').value.trim();if(!v)return;try{
@@ -2486,7 +2494,6 @@ document.addEventListener('click',async ev=>{
   else if(a=='plcopy'){try{await navigator.clipboard.writeText(PROMPT);alert('Prompt kopiert. Füge ihn in einen KI-Chat ein und hänge deinen Stundenplan an.')}catch(_){prompt('Prompt kopieren:',PROMPT)}}
   else if(a=='plimp'){try{const d=parsePlan($('#plin').value),n={...PL};DK.forEach(k=>{if(d[k].length)n[k]=d[k]});PL=n;$('#plin').value='';await savePlan();alert('Stundenplan übernommen. Prüfe ihn im Raster.')}catch(x){alert(x.message)}}
   else if(a=='pw'){const v=($('#pw2')&&$('#pw2').value||'').trim();if(!v)return;lsSet('tkpw',v);pwErr='';await access(true)}
-  else if(a=='pwset'){const v=($('#pwn')&&$('#pwn').value||'').trim();if(v.length<4)return alert('Das Passwort braucht mindestens 4 Zeichen.');if(!confirm('Passwort ändern? Alle außer Admins müssen dann das neue Passwort eingeben.'))return;try{await setDoc(doc(db,'config','access'),{pw:v});$('#pwn').value='';alert('Passwort geändert.')}catch(x){alert(x.message)}}
   else if(a=='out'){if(DEMO)return exitDemo();try{AU.pause()}catch(e){}lsSet('tkpw','');closeSubs();open=edit=null;G=false;view='home';signOut(auth)}
   else if(a=='prev'){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);render()}
   else if(a=='next'){mo=new Date(mo.getFullYear(),mo.getMonth()+1,1);render()}
@@ -2609,7 +2616,7 @@ const IX={
  more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'
 };
 function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IX[n]+'</svg>'}
-function pgh(t){return '<div class=ph><h1>'+t+'</h1><span class=phr>'+LOGO()+'<span class="stt syn">Synchronisiert</span>'+sbtn()+'</span></div>'}
+function pgh(t){return '<div class=ph><h1>'+t+'</h1><span class=phr>'+avBtn()+LOGO()+'<span class="stt syn">Synchronisiert</span>'+sbtn()+'</span></div>'}
 function sbtn(){return '<button class=ib data-a=search aria-label="Suchen">'+ic('search')+'</button>'}
 let flashT=0;
 function flash(m){const e=g$('flash');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>e.classList.remove('on'),2400)}
@@ -3475,6 +3482,32 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  else if(a.indexOf('inv')==0)invClick(a,k,b)});
 document.addEventListener('input',function(e){if(e.target&&e.target.id=='sbvol')lsSet('tksbv',e.target.value)});
 
+
+// ---- Gast-Konten (Admin legt an), Profilbilder ----
+var CRA=null;
+const myAv=()=>U?(lsGet('tkav_'+U.uid)||((MEM.find(m=>m.id==U.uid)||{}).av)||U.photoURL||''):'';
+const avH=(src,nm)=>src?'<img class=avi alt="" src="'+esc(src)+'">':esc(String(nm||'?').trim().charAt(0).toUpperCase()||'?');
+const avBtn=()=>A&&U?'<button class=avb data-a=view data-k=set aria-label="Profil">'+avH(myAv(),myN())+'</button>':'';
+async function guestCreate(){
+  const nm=($('#gnm').value||'').trim().slice(0,40),un=($('#gun').value||'').trim().toLowerCase().replace(/[^a-z0-9._-]/g,''),pw=$('#gpw').value||'';
+  if(!nm||un.length<2||pw.length<6)return alert('Bitte Name, Benutzername (a–z, 0–9) und ein Passwort mit mindestens 6 Zeichen eingeben.');
+  if(MEM.some(m=>m.g!=null&&m.u==un))return alert('Diesen Benutzernamen gibt es schon.');
+  try{CRA=CRA||initializeApp(cfg,'creator');const a2=getAuth(CRA),c=await createUserWithEmailAndPassword(a2,un+LITE_DOM,pw);
+    await updateProfile(c.user,{displayName:nm});const uid=c.user.uid;await signOut(a2);
+    await setDoc(doc(db,'members',uid),{n:nm,u:un,g:1,by:myN(),at:serverTimestamp()});
+    alert('Gast „'+nm+'“ ist freigeschaltet.\n\nBenutzername: '+un+'\nPasswort: '+pw+'\n\nGib ihm beides weiter.');
+    ['#gnm','#gun','#gpw'].forEach(k=>{const e=$(k);if(e)e.value=''})}
+  catch(x){alert(x.code=='auth/email-already-in-use'?'Diesen Benutzernamen gibt es schon (auch gesperrte oder entfernte Namen bleiben belegt). Nimm einen anderen.':x.code=='auth/operation-not-allowed'?'Anmeldung mit E-Mail/Passwort ist in Firebase noch nicht aktiviert.':x.message)}}
+document.addEventListener('click',async ev=>{const t=ev.target.closest&&ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+  try{
+    if(a=='gnew')await guestCreate();
+    else if(a=='gtog'){const m=MEM.find(x=>x.id==t.dataset.id);if(m)await updateDoc(doc(db,'members',m.id),m.g?{g:0}:{g:1})}
+    else if(a=='recheck'){trying=false;pwErr='';await access(true)}
+    else if(a=='avpick'){const f=$('#avf');if(f)f.click()}
+    else if(a=='avdel'){lsSet('tkav_'+U.uid,'');try{await setDoc(doc(db,'members',U.uid),{av:''},{merge:true})}catch(_){}render()}
+  }catch(x){alert(x.message)}});
+document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!='avf'||!t.files[0])return;
+  try{const d=await shrink(t.files[0],256,.8);lsSet('tkav_'+U.uid,d);try{await setDoc(doc(db,'members',U.uid),{av:d,n:myN(),adm:1},{merge:true})}catch(_){flash('Profilbild nur auf diesem Gerät gespeichert')}render()}catch(x){alert(x.message)}});
 // ---- Inventar-Cloud: eigenes Dokument, für alle Admins live synchron ----
 var INVT=0,INVW=0,INVR=0;
 function invPush(){INVW=1;clearTimeout(INVT);INVT=setTimeout(function(){if(!A||!db){INVW=0;return}var j=lsGet('tkinv')||'[]';setDoc(doc(db,'secrets','inventar'),{json:j,by:myN(),at:serverTimestamp()}).then(function(){INVW=0}).catch(function(){INVW=0;flash('⚠ Inventar nur lokal gespeichert')})},500)}
@@ -3536,7 +3569,7 @@ function invClick(a,k,b){var iv=invGet(),x=iv[+k];
 
 // ---- Show-Tab, Reiter, anpassbares Soundboard ----
 var STAB=lsGet('tkst')||'live',SBE=false,SBT=null,SBA=[],SBB={};
-try{IC.show='<path d="M7 4.5v15l12-7.5z"/>'}catch(_){}
+try{IC.show='<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'}catch(_){}
 function sbDb(){return new Promise(function(r,j){var q=indexedDB.open('tksb',1);q.onupgradeneeded=function(){q.result.createObjectStore('s')};q.onsuccess=function(){r(q.result)};q.onerror=function(){j(q.error)}})}
 function sbTx(m,f){return sbDb().then(function(d){return new Promise(function(r,j){var t=d.transaction('s',m),q=f(t.objectStore('s'));t.oncomplete=function(){r(q&&q.result)};t.onerror=function(){j(t.error)}})})}
 function sbPads(){try{var a=JSON.parse(lsGet('tksbp')||'null');if(Array.isArray(a))return a}catch(_){}return SBP.map(function(p){return{id:p[2],e:p[0],n:p[1]}})}
@@ -3635,7 +3668,7 @@ function chText(){var o=chGet(),L=[];
  var st=saSt(o);for(var ly=0;ly<4;ly++){var a=[];for(var p=0;p<16;p++){var r=saRef(st[ly*16+p]);if(r)a.push((p+1)+': '+(saLab(o,r).n||'–')+(saRoute(o,r)?' ('+saRoute(o,r)+')':''))}if(a.length)L.push('STRIP ASSIGN · LAYER '+(ly+1)),a.forEach(function(z){L.push(z)}),L.push('')}
  return L.join('\n')}
 function chDest(o,r){var x=saRef(r);return x?CHL[x.g]+' '+(x.i+1)+(o[x.g][x.i]?' · '+o[x.g][x.i]:''):''}
-function showTab(){return pgh('Show')+'<div class=sbtabs>'+[['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ch'?chView():STV=='sc'?scView():showBoard())}
+function showTab(){return pgh('Utility')+'<div class=sbtabs>'+[['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ch'?chView():STV=='sc'?scView():showBoard())}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare],[data-x=chv]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
  if(a=='svt'){STV=b.dataset.k;lsSet('tkstv',STV);render()}
  else if(a=='chv'){CHV=b.dataset.k;lsSet('tkchv',CHV);SAD.sel=null;render()}
@@ -3789,7 +3822,7 @@ function shBar(){var h='<div class="card shbar"><div class=shbl><span class=m>Ak
  return h+'</div>'}
 var SHF=document.createElement('input');SHF.type='file';SHF.accept='.json,application/json';SHF.hidden=true;document.body.appendChild(SHF);
 SHF.onchange=function(){var f=SHF.files&&SHF.files[0];SHF.value='';if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!o.data)throw 0;lsSet('tkshid','s'+Date.now().toString(36));lsSet('tkshnm',String(o.name||f.name.replace(/\.json$/i,'')).slice(0,60));shsApply(o.data);SHLAST='';shSaveNow();flash('Show importiert');render()}catch(_){alert('Diese Datei ist keine gültige Show.')}};r.readAsText(f)};
-var _tab0=showTab;showTab=function(){var ph=pgh('Show'),x=_tab0();if(x.indexOf(ph)==0)x=x.slice(ph.length);return ph+shBar()+x};
+var _tab0=showTab;showTab=function(){var ph=pgh('Utility'),x=_tab0();if(x.indexOf(ph)==0)x=x.slice(ph.length);return ph+shBar()+x};
 var _is=invSet;invSet=function(a){_is(a);shSaveSoon()};
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x]');if(!b)return;var a=b.dataset.x,k=b.dataset.k;
  if(a=='chn'||a=='chclr')setTimeout(shSaveSoon,50);
