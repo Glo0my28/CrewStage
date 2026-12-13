@@ -367,6 +367,16 @@ html[data-rs] .ph{min-height:66px}html[data-rs] .ph h1{visibility:hidden}html[da
 .rsi .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#ef4444}
 @keyframes rsin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.rsi{animation:none}}
+/* ===== Header: Profilbild statt Name, Chat-Eingabe ===== */
+.adh .hrw h1{display:flex;align-items:center;gap:12px;overflow:visible;text-overflow:clip}
+.hav{width:48px;height:48px;font-size:22px;border:2px solid #ffcb3d;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hav.anp{animation:avp 1.3s ease-in-out infinite}
+@keyframes avp{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,0)}50%{box-shadow:0 0 0 5px rgba(168,85,247,.35),0 0 20px rgba(168,85,247,.9)}}
+/* Eingabeleiste als runde Glas-Leiste, nicht mehr eckig angeschnitten */
+html body .cxc{margin:8px -8px 0!important;padding:8px!important;border-radius:24px;border:1px solid var(--b);background:color-mix(in srgb,var(--bg) 72%,transparent)}
+/* Einfach-Zugang (Lite): Leiste fest am unteren Rand */
+html body .lt .cxc{position:fixed;left:max(16px,calc((100vw - var(--w))/2 + 16px));right:max(16px,calc((100vw - var(--w))/2 + 16px));bottom:calc(14px + env(safe-area-inset-bottom))!important;margin:0!important}
+.lt .cxs{padding-bottom:96px}
 /* ===== Hintergrund-Varianten (nur Profi-Stil, nicht im Bühnenmodus) ===== */
 @property --gh{syntax:'<number>';inherits:true;initial-value:255}
 html{transition:--gh 2.4s ease}
@@ -1037,17 +1047,20 @@ const LOGO=()=>'<span class=lgm><img src="icons/apple-touch-icon.png" alt="" one
 const CREDIT=()=>'<div class=credit>'+LOGO()+'<div><b>CrewStage</b><span class=m style="display:block">Made by Louis Meyenburg</span></div></div>';
 const liteName=()=>{const s=(U&&U.email?U.email.split('@')[0]:'Gast');return s.charAt(0).toUpperCase()+s.slice(1)};
 document.addEventListener('keydown',ev=>{if(ev.key=='Enter'&&ev.target&&(ev.target.id=='lp'||ev.target.id=='lu')){const b=document.querySelector('[data-a=lilogin]');if(b)b.click()}});
+const liteWhen=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
+const liteCard=(m,pre)=>'<div class=card>'+pre+'<span style="white-space:pre-wrap">'+esc(m.t)+'</span><br><span class=m>'+esc(m.n||'')+' · '+esc(liteWhen(m))+'</span></div>';
+const liteAnn=()=>MS.slice(0,10).map(m=>liteCard(m,'📣 ')).join('')||'<p class=m>Keine Ankündigungen.</p>';
+const liteDm=()=>DM.filter(m=>(m.to||[]).includes(U.uid)).slice(0,10).map(m=>liteCard(m,'🔒 ')).join('')||'<p class=m>Keine persönlichen Nachrichten.</p>';
 function liteView(){
-  if(LCH||cxOpen||cxNew)return '<div class=lt>'+(!cxOpen&&!cxNew?'<p><button data-a=cxlitex>‹ Zurück</button></p><h3>Chats</h3>':'')+chBody()+'</div>';
+  if(LCH||cxOpen||cxNew)return '<div class=lt>'+(!cxOpen&&!cxNew?'<p><button data-a=cxlitex>‹ Zurück</button></p><h3>Chats</h3>':'')+chBody()+(!cxOpen&&!cxNew?'<h3>Ankündigungen</h3>'+liteAnn()+'<h3>Nachrichten</h3>'+liteDm():'')+'</div>';
   const t=today(),fd=k=>new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}),
   ak=FKS.acks||[],
   st=FKS.at&&Date.now()-FKS.at<6e5?(ak.length?'<div class="card lok">✓ '+esc(ak.join(', '))+' hat deine Anfrage gesehen.</div>':'<div class="card lwait">Anfrage gesendet – die Technik wurde benachrichtigt.</div>'):'',
   up=evLoaded?(SE().filter(e=>e.date>=t).map(e=>{const pl=[e.room,e.place].filter(Boolean).join(' · ');return '<div class="card lev"><div class=m>'+esc(rel(e.date))+' · '+esc(fd(e.date))+'</div><b>'+esc(e.title)+'</b><div>'+(e.time?'🕐 '+esc(e.time)+' Uhr':'')+(pl?' &nbsp; 📍 '+esc(pl):'')+'</div>'+(e.notes?'<div class=m>'+esc(e.notes)+'</div>':'')+(e.by===U.uid?'<p style="margin:10px 0 0"><button data-a=lidel data-id="'+esc(e.id)+'">Löschen</button></p>':'')+'</div>'}).join('')||'<p class=m>Keine Termine in nächster Zeit.</p>'):'<p class=m>Lädt …</p>',
   fm=LF?'<div class=card><h2>Neuer Termin</h2><p class=m style="margin:8px 0 0">Titel</p><input type=text id=li-t placeholder="z. B. Technik-Check" autocomplete=off><p class=m style="margin:0">Datum</p><input type=date id=li-d value="'+t+'"><p class=m style="margin:0">Uhrzeit (optional)</p><input type=time id=li-h><p class=m style="margin:0">Ort (optional)</p><input type=text id=li-o autocomplete=off><p class=m style="margin:0">Notiz (optional)</p><textarea id=li-n rows=2></textarea><button class="p lbig" data-a=lisave>Termin speichern</button><p style="margin:10px 0 0"><button data-a=licancel>Abbrechen</button></p></div>':'<button class="p lbig" data-a=linew>＋ Neuer Termin</button>';
   const f2=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'',
-  lmsg=DM.filter(m=>(m.to||[]).includes(U.uid)).map(m=>({m,p:1})).concat(MS.map(m=>({m,p:0}))).sort((a,b)=>((b.m.at&&b.m.at.seconds)||9e9)-((a.m.at&&a.m.at.seconds)||9e9)).slice(0,6).map(x=>'<div class=card>'+(x.p?'🔒 ':'')+esc(x.m.t)+'<br><span class=m>'+esc(x.m.n||'')+' · '+esc(f2(x.m))+'</span></div>').join('')||'<p class=m>Keine Nachrichten.</p>',
   lnt='<details class=card><summary><b>Meldungen aufs Handy (ntfy)</b></summary>'+ntfyTut(true)+'</details>';
-  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+cxDash()+'<h3>Nachrichten</h3>'+gCompose()+lmsg+lnt+CREDIT()+'</div><button class="lchat'+(cxAny()?' cxp':'')+'" data-a=cxlite aria-label="Chats">'+ic('chat')+'Chats'+(cxAny()?'<span class=cxd style="background:#fff"></span>':'')+'</button><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
+  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+cxDash()+'<h3>Ankündigungen</h3>'+liteAnn()+'<h3>Nachrichten</h3>'+gCompose()+liteDm()+lnt+CREDIT()+'</div><button class="lchat'+(cxAny()?' cxp':'')+'" data-a=cxlite aria-label="Chats">'+ic('chat')+'Chats'+(cxAny()?'<span class=cxd style="background:#fff"></span>':'')+'</button><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{if(DEMO&&k=='tkms')return;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1182,7 +1195,7 @@ function home(){
   if(isLive())return `<div class=hhead><div class=hello><span class=m>Live-Ansicht</span><h1>Show</h1></div><div class=hmid id=hmid></div><div class=hact>${modeSw()}${sbtn()}</div></div>`;
   if(!evLoaded)return'<p class=m>Lädt…</p>';
   const t=today(),all=SE(),td=all.filter(e=>e.date==t),up=all.filter(e=>e.date>t),n=myN().split(' ')[0];
-  let h=(A?`<div class="hhead adh"><div class=hello><div class=hd>${LOGO()}<span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span></div><div class=hrw><h1>Hallo${n&&!U.isAnonymous?', <span class="an'+(cxAny()?' anp':'')+'" data-a=view data-k=msg role=button aria-label="Chats">'+esc(n)+'</span>':''}</h1><div class=hact>${modeSw()}${sbtn()}</div></div></div></div>`:`<div class=hhead><div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}</h1></div><div class=hact>${LOGO()}${sbtn()}</div></div>`)+widgets(),m='',sd='';
+  let h=(A?`<div class="hhead adh"><div class=hello><div class=hd>${LOGO()}<span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span></div><div class=hrw><h1>Hallo${n&&!U.isAnonymous?', <button class="avb hav'+(cxAny()?' anp':'')+'" data-a=view data-k=msg aria-label="Chats öffnen">'+avH(myAv(),n)+'</button>':''}</h1><div class=hact>${modeSw()}${sbtn()}</div></div></div></div>`:`<div class=hhead><div class=hello><span class=m>${fd(t,{weekday:'long',day:'numeric',month:'long'})}</span><h1>Hallo${n&&!U.isAnonymous?', '+esc(n):''}</h1></div><div class=hact>${LOGO()}${sbtn()}</div></div>`)+widgets(),m='',sd='';
   if(td.length)m+=`<section class=hero><h2>Heute · ${td.length==1?'1 Termin':td.length+' Termine'}</h2><div class=evs>${td.map(e=>evc(e,1)).join('')}</div></section>`;
   else m+=`<section class="hero free"><h2>Heute ist nichts geplant</h2>`+(up[0]?`<p>Nächster Termin: ${(r=>r.startsWith('in ')?r:r.toLowerCase())(rel(up[0].date))}, ${fd(up[0].date,{weekday:'long',day:'numeric',month:'long'})}</p><div class=evs>${evc(up[0],1)}</div>`:'<p>Aktuell stehen keine Termine an.</p>')+'</section>';
   if(!SIGok)loadSig();const tmr=iso(new Date(Date.now()+864e5)),rm=SE().filter(e=>e.date==tmr&&(SIG.has(e.id)||isPro(e)||taskMine(e).length));
