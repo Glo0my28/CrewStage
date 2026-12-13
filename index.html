@@ -931,6 +931,15 @@ html[data-style=pro]:not(:has(nav.tabs)) body{margin-left:0}
 #live .pdside .sp-hd{flex-wrap:wrap}#live .pdside .sp-hd select{max-width:100%;flex:1 1 140px}
 @container (min-width:680px){#live .pdside #lpm>#spp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#live .pdside #spp>.sps{grid-column:1/-1!important}#live .pdside .sp-sr input{flex:1 1 0}}
 .av{overflow:hidden}.avi{width:100%;height:100%;object-fit:cover;display:block}.avb{width:40px;height:40px;border-radius:50%;padding:0;overflow:hidden;display:grid;place-items:center;font:700 16px var(--h);background:var(--a);color:#fff;border:1px solid var(--b);flex:none}
+/* ===== Chats ===== */
+.cxr{cursor:pointer}.cxs{max-height:calc(100vh - 330px);min-height:120px;overflow-y:auto;padding:4px 0}
+.cxb{max-width:82%;padding:8px 12px;border-radius:18px 18px 18px 6px;margin:5px 0;background:var(--f);border:1px solid var(--bi);word-break:break-word}
+.cxb.me{margin-left:auto;background:var(--a);color:#fff;border-color:transparent;border-radius:18px 18px 6px 18px}
+.cxt{display:block;font-size:11px;opacity:.65;margin-top:2px;text-align:right}
+.cxc{display:flex;gap:8px;align-items:flex-end;margin:8px 0 110px}.cxc textarea{margin:0;flex:1}.cxc button{white-space:nowrap}
+.cxbtn{position:relative}.cxd{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#ef4444}
+@keyframes cxg{0%,100%{box-shadow:0 0 0 rgba(168,85,247,0);background:rgba(168,85,247,.18)}50%{box-shadow:0 0 26px rgba(168,85,247,.85);background:rgba(168,85,247,.55)}}
+.ib.cxp{color:#fff;border-color:rgba(216,180,254,.7);animation:cxg 1.3s ease-in-out infinite}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -992,7 +1001,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let U=null,A=false,EV=[],sel=iso(new Date()),mo=new Date(),open=null,edit=null,SU=[],QU=[],unsub=[];
 let GT=sessionStorage.getItem('gt')||'',GX=+sessionStorage.getItem('gx')||0,calBusy=false,calMsg='',evLoaded=false;
-let G=/[?&]gast/.test(location.search),view='home',MS=[],tok='',err='',evU=null,adU=null,msU=null,swReg=null,fgOn=false;
+let G=/[?&](gast|tech)/.test(location.search),view='home',MS=[],tok='',err='',evU=null,adU=null,msU=null,swReg=null,fgOn=false;
 const $=s=>document.querySelector(s);
 
 let sub='',selq='',qSel=new Set(),MEM=[],ATT={},memU=null,attU=null,CN='',SIG=new Set(),SIGok=false,acc=false,rdy=false,trying=false,pwErr='',PWC='',pwU=null,PL={},PLn=false,PLA=[],plU=null,plaU=null;
@@ -1010,12 +1019,16 @@ const CREDIT=()=>'<div class=credit>'+LOGO()+'<div><b>CrewStage</b><span class=m
 const liteName=()=>{const s=(U&&U.email?U.email.split('@')[0]:'Gast');return s.charAt(0).toUpperCase()+s.slice(1)};
 document.addEventListener('keydown',ev=>{if(ev.key=='Enter'&&ev.target&&(ev.target.id=='lp'||ev.target.id=='lu')){const b=document.querySelector('[data-a=lilogin]');if(b)b.click()}});
 function liteView(){
+  if(cxOpen||cxNew)return '<div class=lt>'+chBody()+'</div>';
   const t=today(),fd=k=>new Date(k+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}),
   ak=FKS.acks||[],
   st=FKS.at&&Date.now()-FKS.at<6e5?(ak.length?'<div class="card lok">✓ '+esc(ak.join(', '))+' hat deine Anfrage gesehen.</div>':'<div class="card lwait">Anfrage gesendet – die Technik wurde benachrichtigt.</div>'):'',
   up=evLoaded?(SE().filter(e=>e.date>=t).map(e=>{const pl=[e.room,e.place].filter(Boolean).join(' · ');return '<div class="card lev"><div class=m>'+esc(rel(e.date))+' · '+esc(fd(e.date))+'</div><b>'+esc(e.title)+'</b><div>'+(e.time?'🕐 '+esc(e.time)+' Uhr':'')+(pl?' &nbsp; 📍 '+esc(pl):'')+'</div>'+(e.notes?'<div class=m>'+esc(e.notes)+'</div>':'')+(e.by===U.uid?'<p style="margin:10px 0 0"><button data-a=lidel data-id="'+esc(e.id)+'">Löschen</button></p>':'')+'</div>'}).join('')||'<p class=m>Keine Termine in nächster Zeit.</p>'):'<p class=m>Lädt …</p>',
   fm=LF?'<div class=card><h2>Neuer Termin</h2><p class=m style="margin:8px 0 0">Titel</p><input type=text id=li-t placeholder="z. B. Technik-Check" autocomplete=off><p class=m style="margin:0">Datum</p><input type=date id=li-d value="'+t+'"><p class=m style="margin:0">Uhrzeit (optional)</p><input type=time id=li-h><p class=m style="margin:0">Ort (optional)</p><input type=text id=li-o autocomplete=off><p class=m style="margin:0">Notiz (optional)</p><textarea id=li-n rows=2></textarea><button class="p lbig" data-a=lisave>Termin speichern</button><p style="margin:10px 0 0"><button data-a=licancel>Abbrechen</button></p></div>':'<button class="p lbig" data-a=linew>＋ Neuer Termin</button>';
-  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+CREDIT()+'</div><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
+  const f2=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'',
+  lmsg=DM.filter(m=>(m.to||[]).includes(U.uid)).map(m=>({m,p:1})).concat(MS.map(m=>({m,p:0}))).sort((a,b)=>((b.m.at&&b.m.at.seconds)||9e9)-((a.m.at&&a.m.at.seconds)||9e9)).slice(0,6).map(x=>'<div class=card>'+(x.p?'🔒 ':'')+esc(x.m.t)+'<br><span class=m>'+esc(x.m.n||'')+' · '+esc(f2(x.m))+'</span></div>').join('')||'<p class=m>Keine Nachrichten.</p>',
+  lnt='<details class=card><summary><b>Meldungen aufs Handy (ntfy)</b></summary>'+ntfyTut(true)+'</details>';
+  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+'<h3>Chats</h3>'+cxList()+'<h3>Nachrichten</h3>'+gCompose()+lmsg+lnt+CREDIT()+'</div><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{if(DEMO&&k=='tkms')return;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1038,7 +1051,7 @@ function rsFit(){
 addEventListener('resize',rsFit);try{document.fonts&&document.fonts.ready.then(rsFit)}catch(_){}
 let _rsw=innerWidth>=1100;addEventListener('resize',()=>{const w=innerWidth>=1100;if(w!=_rsw){_rsw=w;try{render()}catch(_){}}});
 let remU=null,RS=null,RE=null,remLast=null,remPubT=0,remBeat=0,remBad='',remVT=0,primeOn=false,PDMSG='',pdSplit=lsGet('tksplit')!='0';
-function stopData(){try{ntfyStop()}catch(_){}[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=null;CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
+function stopData(){try{ntfyStop()}catch(_){}try{cxU&&cxU();cxMU&&cxMU();cxV&&cxV()}catch(_){}cxU=cxMU=cxV=null;CX=[];CXA=[];CXB=[];CXM=[];cxOpen='';cxNew=false;[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU,meU,chtU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=meU=chtU=null;MSOK=false;CHT=[];CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
 function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';lsSet('tkok_'+(U&&U.uid),'');render()}
 function startData(){
   evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=sn.docs.map(d=>({id:d.id,...d.data()}));err='';evLoaded=true;render();calSync()},e=>{if(e.code=='permission-denied'&&!A)return lock();err='Termine konnten nicht geladen werden: '+e.message;render()});
@@ -1049,11 +1062,14 @@ function startData(){
     init=false;render()},e=>{if(e.code=='permission-denied'&&!A)lock()});
   plU=onSnapshot(doc(db,'plans',U.uid),sn=>{PLn=sn.exists();PL=PLn?(sn.data().d||{}):{};render()},()=>{});
   {let di=true;dmU=onSnapshot(AA()?query(collection(db,'dm'),orderBy('at','desc')):query(collection(db,'dm'),where('to','array-contains',U.uid)),sn=>{DM=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.at&&b.at.seconds)||9e9)-((a.at&&a.at.seconds)||9e9));if(!di)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if((d.to||[]).includes(U.uid))notify('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.');else if(A&&d.adm&&d.uid!=U.uid)notify('Nachricht an Admins',d.t)}});di=false;render()},()=>{})}
+  if(!AA()){if(isLiteU()){MSOK=true;try{setDoc(doc(db,'members',U.uid),{n:liteName(),lite:1},{merge:true}).catch(()=>{})}catch(_){}}else meU=onSnapshot(doc(db,'members',U.uid),sn=>{MSOK=sn.exists()&&sn.data().msg==1;chatSync();render()},()=>{MSOK=false;chatSync()})}
+  chatSync();cxSync();
+  if(isLite()&&!DEMO)memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>{const x=d.data();return{id:d.id,n:x.n||'',adm:x.adm||0,lite:x.lite?1:0,g:x.g==null?null:(x.g?1:0)}});render()},()=>{});
   if(AA())secU=onSnapshot(collection(db,'secrets'),sn=>{SHW2=sn.docs.filter(d=>d.id.startsWith('show_')).map(d=>({id:d.id.slice(5),...d.data()}));VT=sn.docs.filter(d=>!d.id.startsWith('show_')&&d.id!='inventar').map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));try{invSn(sn)}catch(_){}try{shLive()}catch(_){}render()},()=>{});
   if(AA()){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(AA())plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
   if(A&&U&&!U.isAnonymous&&!DEMO&&!isLiteU())remStart();xStart();callStart();ntfyListen();
-  if(AA()){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>{const x=d.data();return{id:d.id,n:x.n||'',u:x.u||'',av:x.av||'',adm:x.adm||0,g:x.g==null?null:(x.g?1:0)}}).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
+  if(AA()){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>{const x=d.data();return{id:d.id,n:x.n||'',u:x.u||'',av:x.av||'',adm:x.adm||0,msg:x.msg?1:0,lite:x.lite?1:0,g:x.g==null?null:(x.g?1:0)}}).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
   if(!DEMO&&'Notification' in window&&Notification.permission=='granted')pushOn(true);
 }
 function grant(){if(acc)return;acc=true;err='';lsSet('tkok_'+U.uid,'1');startData();render()}
@@ -1191,7 +1207,7 @@ function histView(){
    +(top.length?'<div class=card><b>Anwesenheiten pro Person</b><br>'+top.map(([n,c])=>`<span class=tag>${esc(n)} · ${c}</span>`).join(' ')+'</div>':'')
    +(past.length?'<div class=cols>'+past.map(e=>{const a=ATT[e.id];return `<div>${rw(e)}<div class=m style="margin:-4px 14px 8px">${a&&a.length?'Anwesend ('+a.length+'): '+esc(a.join(', ')):'Anwesenheit nicht eingetragen'}</div></div>`}).join('')+'</div>':'<div class="card m">Noch keine vergangenen Termine.</div>');
 }
-const SM=[['acct','Konto','Name, Gast-Link, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['look','Darstellung','Akzentfarbe und Glas-Effekt','🎨'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']];
+const SM=[['acct','Konto','Profilbild, Name, Abmelden','👤'],['plan','Mein Stundenplan','Unterricht eintragen oder per KI importieren','🎓'],['push','Benachrichtigungen','Push aktivieren und testen','🔔'],['cal','Google Kalender','Termine in deinen Kalender übertragen','📅'],['def','Defekt melden','Kaputtes Equipment melden, auch mit Foto','🛠️'],['poll','Terminumfrage','Abstimmen, wann es am besten passt','🗳️'],['look','Darstellung','Akzentfarbe und Glas-Effekt','🎨'],['off','Offline-Modus','Funktioniert auch ohne WLAN','📴'],['tut','Tutorial','Erklärt, was du womit machen kannst','🧭']];
 const SMA=[['plans','Stundenpläne aller','Wer hat wann Unterricht','🗓️'],['hist','Verlauf','Vergangene Termine und Anwesenheit','📜'],['spot','Spotify','Fernsteuerung für den Musik-Player','🟢'],['dim','Dimmen &amp; Lautstärke','Dimm-Pegel, Dauer, iPad-Lautstärke','🔉']];
 const WIDE=()=>matchMedia('(min-width:900px)').matches;
 var SSQ='';
@@ -1203,12 +1219,12 @@ function splitView(title,groups,def,bodyFn){
   return `${pgh(title)}<div class="sgrid${cur?' in':''}"><div class=snav>${list}${title=='Settings'?CREDIT():''}</div><div class=spane>${cur?`<button class=sback data-a=subback>‹ ${title}</button>`+bodyFn(cur):''}</div></div>`;
 }
 function setv(){
-  const pk=(a,ks)=>ks.map(k=>a.find(x=>x[0]==k)).filter(x=>x&&!(x[0]=='cal'&&U.isAnonymous));
+  const pk=(a,ks)=>ks.map(k=>a.find(x=>x[0]==k)).filter(x=>x&&!(x[0]=='cal'&&U.isAnonymous)).map(x=>AA()?x:x[0]=='look'?[x[0],x[1],'Auto, Hell oder Dunkel',x[3]]:x[0]=='acct'?[x[0],x[1],'Abmelden',x[3]]:x);
   const g=[['Mein Konto',pk(SM,['acct','plan','push'])],['Termine &amp; Team',pk(SM,['cal','poll','def'])],['App &amp; Hilfe',pk(SM,['look','off','tut'])]];
   if(A)g.push(['Admin · Gruppe',pk(SMA,['plans','hist'])],['Admin · Technik',pk(SMA,['spot','dim'])]);
   return splitView('Settings',g,'acct',k=>{
-    const nm=myN(),role=A?'Admin':U.isAnonymous?'Gast':'Angemeldet';let b='';
-    if(k=='acct')b=`<div class=card><div class=who><div class=av>${avH(myAv(),nm)}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${A?'<button data-a=avpick>📷 Profilbild ändern</button><input type=file id=avf accept="image/*" hidden>'+(lsGet('tkav_'+U.uid)?'<button data-a=avdel>Entfernen</button>':''):''}<button class=x data-a=out>Abmelden</button></div></div>`+(U.isAnonymous?'':nameCard());
+    const nm=myN(),role=A?'Admin':'Tech';let b='';
+    if(k=='acct')b=`<div class=card><div class=who><div class=av>${avH(myAv(),nm)}</div><div><b>${esc(nm)}</b><span class=m>${role}</span></div></div><div class=stack>${A?'<button data-a=avpick>📷 Profilbild ändern</button><input type=file id=avf accept="image/*" hidden>'+(lsGet('tkav_'+U.uid)?'<button data-a=avdel>Entfernen</button>':''):''}<button class=x data-a=out>Abmelden</button></div></div>`+(AA()?nameCard():'');
     else if(k=='def')b=defView();else if(k=='poll')b=pollView();else if(k=='off')b=offView();else if(k=='tut')b=tutView();else if(k=='look')b=lookView();else if(k=='shows')b=showsView();
     else if(k=='plan')b=plCard();
     else if(k=='push')b=pushView();
@@ -1220,16 +1236,16 @@ function setv(){
   });
 }
 function moreView(){
-  const LV=isLive()&&innerWidth>=720;if(LV&&(sub=='show'||sub=='sbd'))sub='';return splitView('Mehr',[[LV?'Werkzeuge':'Show',[['show','Show-Mappe','Cues, Phasen, Eingangsliste, Steckbrief, KI-Import','🎬'],['sbd','Show-Werkzeuge','Soundboard, Notizen, Equipment','🔊'],['calc','Tontechnik-Rechner','Delay-Line, Tempo, Tap-Tempo','🧮'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️']].filter(x=>!(LV&&(x[0]=='show'||x[0]=='sbd')))],['Kommunikation',[['msg','Nachrichten','An alle oder persönlich','💬'],['funk','Funk','Hilfe an Technik, Schellruf','📡']]],['Wissen &amp; Zugänge',[['docs','Dokumente','Anleitungen, Riders und Pläne','📚'],['vault','Zugänge &amp; WLAN','Passwörter speichern und verschicken','🔑'],['tut','Tutorial','Erklärt die App','🧭']]],['Verwaltung',[['people','Personen','Angemeldete Personen entfernen','👥']]]],LV?'calc':'show',k=>k=='show'?showPage():k=='calc'?calcView():k=='sbd'?showTab():k=='inv'?shSub(k,'prep'):k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
+  const LV=isLive()&&innerWidth>=720;if(LV&&(sub=='show'||sub=='sbd'))sub='';return splitView('Mehr',[[LV?'Werkzeuge':'Show',[['show','Show-Mappe','Cues, Phasen, Eingangsliste, Steckbrief, KI-Import','🎬'],['sbd','Show-Werkzeuge','Soundboard, Notizen, Equipment','🔊'],['calc','Tontechnik-Rechner','Delay-Line, Tempo, Tap-Tempo','🧮'],['conv','Audio-Konverter','mp4 → mp3, mp3 ↔ wav','🎚️']].filter(x=>!(LV&&(x[0]=='show'||x[0]=='sbd')))],['Kommunikation',[['funk','Funk','Hilfe an Technik, Schellruf','📡']]],['Wissen &amp; Zugänge',[['docs','Dokumente','Anleitungen, Riders und Pläne','📚'],['vault','Zugänge &amp; WLAN','Passwörter speichern und verschicken','🔑'],['tut','Tutorial','Erklärt die App','🧭']]],['Verwaltung',[['people','Personen','Angemeldete Personen entfernen','👥']]]],LV?'calc':'show',k=>k=='show'?showPage():k=='calc'?calcView():k=='sbd'?showTab():k=='inv'?shSub(k,'prep'):k=='conv'?cvView():k=='tut'?tutView():k=='people'?peopleView():k=='vault'?vaultView():k=='docs'?docsView():k=='funk'?funkPage():msgView(true));
 }
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
   const me=U&&U.uid,gs=MEM.filter(m=>m.g!=null),ot=MEM.filter(m=>m.g==null);
-  const gc=m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(m.n)}</b>${m.g?'':' <span class=x>gesperrt</span>'}<span class=m>@${esc(m.u||'?')} · Gast</span></div></div><div class=stack><button data-a=gtog data-id=${m.id}>${m.g?'Sperren':'Freigeben'}</button><button class=x data-a=memdel data-id=${m.id}>Entfernen</button></div></div>`;
-  const rows=ot.map(m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(memName(m))}</b>${m.id==me?' <span class=m>(du)</span>':''}<span class=m>${m.adm?'Admin':'ID '+esc(String(m.id).slice(0,8))+'…'}</span></div></div>${m.id==me?'':`<div class=stack><button class=x data-a=memdel data-id=${m.id}>Löschen</button></div>`}</div>`).join('');
-  return '<h3>Gäste</h3><p class=m style="margin-top:0">Nur Gäste, die du hier anlegst, kommen in die App. Sie haben keine Admin-Rechte und brauchen keine E-Mail. „Sperren“ nimmt den Zugang sofort weg.</p><div class=card><input type=text id=gnm placeholder="Name, z. B. Anna Schmidt" maxlength=40><input type=text id=gun placeholder="Benutzername, z. B. anna" maxlength=24 autocapitalize=none autocorrect=off autocomplete=off><input type=text id=gpw placeholder="Passwort (mind. 6 Zeichen)" autocomplete=off><button class=p data-a=gnew>Gast anlegen</button></div>'
-   +(gs.length?'<div class=cols>'+gs.map(gc).join('')+'</div>':'<p class=m>Noch keine Gäste angelegt.</p>')
-   +'<h3>Weitere Personen</h3><p class=m style="margin-top:0">Frühere Anmeldungen ohne Gast-Konto. Sie kommen nicht mehr in die App.</p>'+(ot.length?'<div class=cols>'+rows+'</div>':'<p class=m>Niemand.</p>')
+  const gc=m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(m.n)}</b>${m.g?'':' <span class=x>gesperrt</span>'}<span class=m>@${esc(m.u||'?')} · Tech · Nachrichten an Admins: ${m.msg?'erlaubt':'aus'}</span></div></div><div class=stack><button data-a=gmtog data-id=${m.id}>${m.msg?'Nachrichten sperren':'Nachrichten erlauben'}</button><button data-a=grn data-id=${m.id}>Umbenennen</button><button data-a=gtog data-id=${m.id}>${m.g?'Sperren':'Freigeben'}</button><button class=x data-a=memdel data-id=${m.id}>Entfernen</button></div></div>`;
+  const rows=ot.map(m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(memName(m))}</b>${m.id==me?' <span class=m>(du)</span>':''}<span class=m>${m.adm?'Admin':m.lite?'Einfach-Zugang':'ID '+esc(String(m.id).slice(0,8))+'…'}</span></div></div>${m.id==me?'':`<div class=stack><button class=x data-a=memdel data-id=${m.id}>Löschen</button></div>`}</div>`).join('');
+  return '<h3>Techs</h3><p class=m style="margin-top:0">Nur Techs, die du hier anlegst, kommen in die App. Sie haben keine Admin-Rechte und brauchen keine E-Mail. „Sperren“ nimmt den Zugang sofort weg. Mit „Nachrichten erlauben“ darf ein Tech den Admins schreiben. Techs können ihren Namen nicht selbst ändern, das geht nur hier über „Umbenennen“.</p><div class=card><input type=text id=gnm placeholder="Name, z. B. Anna Schmidt" maxlength=40><input type=text id=gun placeholder="Benutzername, z. B. anna" maxlength=24 autocapitalize=none autocorrect=off autocomplete=off><input type=text id=gpw placeholder="Passwort (mind. 6 Zeichen)" autocomplete=off><button class=p data-a=gnew>Tech anlegen</button></div>'
+   +(gs.length?'<div class=cols>'+gs.map(gc).join('')+'</div>':'<p class=m>Noch keine Techs angelegt.</p>')
+   +'<h3>Weitere Personen</h3><p class=m style="margin-top:0">Frühere Anmeldungen ohne Tech-Konto. Sie kommen nicht mehr in die App.</p>'+(ot.length?'<div class=cols>'+rows+'</div>':'<p class=m>Niemand.</p>')
    +(ot.length>1?'<p><button class=x data-a=memclean>Alle außer mir löschen</button></p>':'');
 }
 function vaultView(){
@@ -1243,6 +1259,7 @@ function vaultView(){
 }
 function nameCard(){return `<h3>Mein Anzeigename</h3><div class=card><p class=m style="margin-top:0">So erscheinst du in der App (Zusagen, Fragen, Nachrichten, Stundenplan). Dein Google-Name bleibt unverändert: <b style="color:var(--t)">${esc(U.displayName||U.email||'')}</b></p><input type=text id=nmi maxlength=40 placeholder="z. B. Philipp Ludin" value="${esc(CN)}"><button class=p data-a=namesave>Name speichern</button>${CN?' <button data-a=namereset>Zurücksetzen</button>':''}<p class=m style="margin-bottom:0;font-size:13px">Bereits gesetzte Zusagen behalten den alten Namen, bis du dich neu einträgst.</p></div>`}
 async function saveName(v){
+  if(!AA())return;
   v=v.trim().replace(/\s+/g,' ');
   if(v&&v.length<2)return alert('Der Name braucht mindestens 2 Zeichen.');
   CN=v==(U.displayName||'')?'':v;lsSet('tkn_'+U.uid,CN);
@@ -1312,23 +1329,23 @@ function form(){
   <div class=card><b>Equipment-Vorlagen</b><select id=f-tpl><option value="">Vorlage wählen…</option>${TPL.map(t=>`<option value="${esc(t.id)}">${esc(t.n)}</option>`).join('')}</select><div class=stack><button data-n=tpu>In „Benötigt“ einfügen</button><button data-n=tps>Liste als Vorlage speichern</button><button class=x data-n=tpd>Vorlage löschen</button></div></div>
   <button class=p data-a=save>Speichern</button></div>`;
 }
-function render(){try{_render();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
+function render(){try{const _f=document.activeElement&&document.activeElement.id=='cxi';applyLook();_render();if(_f){const e=$('#cxi');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}chPost();window.__booted=true}catch(x){show('Fehler: '+(x&&x.message||x))}}
 function _render(){
   if(edit&&$('#f-ti'))return;
-  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='dmlv'||ae.id=='dmt'||ae.id=='spid'||ae.id=='spvol'||ae.id=='spseek'||ae.id=='spsr'||ae.id=='scin'||ae.id=='ssr'||ae.id=='fkw'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote|lu|lp|li-[a-z])$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&(ae.classList.contains('pi')||ae.classList.contains('scf')))return;
+  const ae=document.activeElement;if(ae&&(ae.id=='mi'||ae.id=='ci'||ae.id=='qi'||ae.id=='gn'||ae.id=='pw'||ae.id=='pw2'||ae.id=='pwn'||ae.id=='plin'||ae.id=='nmi'||ae.id=='attn'||ae.id=='fkr'||ae.id=='dt'||ae.id=='pq'||ae.id=='po'||ae.id=='sq'||ae.id=='dmlv'||ae.id=='dmt'||ae.id=='spid'||ae.id=='spvol'||ae.id=='spseek'||ae.id=='spsr'||ae.id=='scin'||ae.id=='ssr'||ae.id=='fkw'||ae.id=='shn'||ae.id=='shs'||/^(sh(cu|ph|in|ve|co|ai)|invn|qnote|lu|lp|li-[a-z])$/.test(ae.id))&&ae.value)return;if(ae&&ae.classList&&(ae.classList.contains('pi')||ae.classList.contains('scf')))return;
   if(['vl','vp','vn'].some(i=>{const x=document.getElementById(i);return x&&x.value}))return;
   showLive(!!(U&&(acc||A)&&view=='home'&&isLive()&&!open&&!edit));
   const a=$('#app');
   if(!U&&LL){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>Anmelden</h1><p class=m>Bitte melden Sie sich an.</p><input type=text id=lu class=lbigi placeholder="Benutzername" autocomplete=username autocapitalize=none autocorrect=off spellcheck=false><input type=password id=lp class=lbigi placeholder="Passwort" autocomplete=current-password><button class="p lbig" data-a=lilogin>Anmelden</button>'+(liErr?`<p class=x style="margin-top:14px">${esc(liErr)}</p>`:'')+'<p style="margin-top:26px"><button data-a=lioff style="font-size:13px;padding:6px 12px">Andere Anmeldung</button></p></div>';return}
   if(!U){a.innerHTML='<div class=login><div class=logo>🎛️</div><h1>CrewStage</h1><p class=m>Termine, Equipment und Crew auf einen Blick.</p><input type=text id=lu placeholder="Benutzername" autocomplete=username autocapitalize=none autocorrect=off><input type=password id=lp placeholder="Passwort" autocomplete=current-password><button class=p data-a=lilogin>Anmelden</button>'+(liErr?'<p class=x>'+esc(liErr)+'</p>':'')+'<p class=m style="font-size:13px;margin:6px 0 0">Dein Konto bekommst du von einem Admin.</p><div class=or>Admin?</div><button data-a=login>Mit Google anmelden</button><div class=or>nur ansehen?</div><button class=demob data-a=demo>🎭 Demo ausprobieren</button><p class=m style="font-size:13px;margin:8px 0 0">Beispieltermine ansehen, nichts wird gespeichert.</p>'+(err?`<p class=x>${esc(err)}</p>`:'')+'</div>';return}
   if(!acc&&(!rdy||trying)){a.innerHTML='<div class=login><div class=logo>🔒</div><p class=m>Lädt…</p></div>';return}
-  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Noch nicht freigegeben</h1><p class=m>Dieses Konto ist noch nicht als Gast freigeschaltet oder wurde gesperrt. Bitte melde dich bei einem Admin.</p>'+(pwErr?'<p class=x>'+esc(pwErr)+'</p>':'')+'<p><button class=p data-a=recheck>Erneut prüfen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
+  if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Noch nicht freigegeben</h1><p class=m>Dieses Konto ist noch nicht als Tech freigeschaltet oder wurde gesperrt. Bitte melde dich bei einem Admin.</p>'+(pwErr?'<p class=x>'+esc(pwErr)+'</p>':'')+'<p><button class=p data-a=recheck>Erneut prüfen</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
   if(isLite()){a.innerHTML=liteView();return}
   if(!acc&&!A){a.innerHTML='<div class=login><div class=logo>🔒</div><h1>Zugangspasswort</h1><p class=m>Bitte gib das Passwort ein, um die App zu nutzen.</p><input type=password id=pw2 placeholder="Passwort" autocomplete=current-password><button class=p data-a=pw>Weiter</button>'+(pwErr?`<p class=x>${esc(pwErr)}</p>`:'')+'<p><input id=fkr type=text maxlength=140 placeholder="Grund (optional)" autocomplete=off aria-label="Grund für den Ruf"></p><p><button data-a=fk data-k=help style="background:linear-gradient(180deg,#ff7a6b,#e5383b);color:#fff;border-color:rgba(255,255,255,.4)">Hilfe an Technik rufen</button></p><p><button class=demob data-a=demo>🎭 Demo ausprobieren</button></p><p><button data-a=out>Abmelden</button></p></div>';return}
-  const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&view!='msg'&&_s>(+lsGet('tkms')||0);if(!A&&view=='msg'&&_s)lsSet('tkms',String(_s));
+  const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=false;if(view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
   const rsC=!open&&!edit&&rsCap();document.documentElement.toggleAttribute('data-rs',rsC);
-  const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],A?['more','Mehr']:['msg','Nachrichten'],['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
+  const nav=!open&&!edit?`<nav class=tabs>${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],...(A?[['more','Mehr']]:[]),['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+fab+nav+(rsC?rsIsl():'');rsFit();cuesDraw();funkDraw();fkChips();
@@ -1421,27 +1438,123 @@ function webPushView(){
   ${tok?`<div class=card><b>Dein Geräte-Token</b><br><code style="word-break:break-all">${esc(tok)}</code><p><button data-a=copytok>Token kopieren</button></p></div>
   <ol class=m><li>Firebase Console → Messaging → Neue Kampagne → Benachrichtigungen</li><li>Titel und Text eingeben → „Testnachricht senden“</li><li>Token einfügen → Testen</li></ol>`:'<p class=m>Erst „Benachrichtigungen aktivieren“ tippen, dann erscheint hier dein Token.</p>'}`;
 }
+const NSTORE_IOS='https://apps.apple.com/us/app/ntfy/id1625396347',NSTORE_AND='https://play.google.com/store/apps/details?id=io.heckel.ntfy';
+function ntfyTut(bare){
+  const t=NTFY_TOPIC+'_Alle',ab='display:inline-block;padding:11px 15px;border-radius:12px;border:1px solid var(--b);background:var(--c);color:var(--t);text-decoration:none;font-weight:600;margin:4px 8px 4px 0',li=h=>'<li style="margin:9px 0">'+h+'</li>';
+  const body='<p class=m style="margin:6px 0">So bekommst du Meldungen auch dann, wenn die App geschlossen ist. Das dauert etwa zwei Minuten.</p><ol style="padding-left:22px;margin:8px 0">'
+   +li('<b>App installieren</b> (kostenlos):<br><a style="'+ab+'" href="'+NSTORE_IOS+'" target=_blank rel=noopener>App Store (iPhone, iPad)</a><a style="'+ab+'" href="'+NSTORE_AND+'" target=_blank rel=noopener>Google Play (Android)</a>')
+   +li('ntfy öffnen. Fragt die App, ob sie <b>Mitteilungen</b> senden darf, tippe auf <b>Erlauben</b>.')
+   +li('Tippe auf das <b>＋</b> (iPhone: oben rechts, Android: unten rechts).')
+   +li('Kopiere hier den Namen des Kanals:<br><code style="word-break:break-all">'+esc(t)+'</code><br><button data-a=ntfycopy data-t="'+esc(t)+'">Kanal-Namen kopieren</button>')
+   +li('In ntfy in das Feld <b>Thema</b> einfügen (lange auf das Feld tippen, dann <b>Einsetzen</b>). Den Server nicht ändern, dort steht schon <b>ntfy.sh</b>.')
+   +li('Tippe auf <b>Abonnieren</b>. Fertig, ab jetzt kommen die Meldungen aufs Handy.')
+   +'</ol><p class=m style="margin:8px 0 0">Für neue Chat-Nachrichten außerdem dieses persönliche Thema abonnieren: <code style="word-break:break-all">'+esc(ntfyMe())+'</code></p><p class=m style="margin:8px 0 0">Android-Kurzweg: <a href="ntfy://ntfy.sh/'+esc(t)+'">Kanal direkt in ntfy öffnen</a>, wenn die App schon installiert ist.</p>';
+  return bare?body:'<div class=card><b>ntfy einrichten, Schritt für Schritt</b>'+body+'</div>';
+}
+function gCompose(){
+  if(!MSOK)return '';
+  return '<div class=card><b>Nachricht an die Admins</b><textarea id=mi rows=2 maxlength=500 placeholder="Deine Nachricht an die Admins …"></textarea><button class=p data-a=gmsg>An Admins senden</button><p class=m style="margin:6px 0 0">Nur die Admins sehen sie. Antworten kommen als persönliche Nachricht.</p></div>';
+}
+var meU=null,MSOK=false;
+var chtU=null,CHT=[];
+function chatSync(){
+  const ok=!!(U&&acc&&(AA()||MSOK));
+  if(!ok){if(chtU){try{chtU()}catch(_){}chtU=null}CHT=[];return}
+  if(chtU)return;let first=true;
+  chtU=onSnapshot(query(collection(db,'chat'),orderBy('at','desc'),limit(80)),sn=>{
+    CHT=sn.docs.map(d=>({id:d.id,...d.data()}));
+    if(!first)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if(d.uid!=U.uid)notify('Chat · '+(d.n||''),d.t)}});
+    first=false;render()},()=>{CHT=[];chtU=null});
+}
+function chatCard(){
+  if(!(AA()||MSOK))return '';
+  const f=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
+  return '<h3>Chat</h3><p class=m style="margin-top:0">Hier schreiben alle, die für Nachrichten freigeschaltet sind. Alle von ihnen lesen mit.</p><div class=card><textarea id=ci rows=2 maxlength=500 placeholder="Nachricht in den Chat schreiben …"></textarea><button class=p data-a=chsend>Senden</button></div>'
+   +(CHT.length?CHT.map(m=>'<div class=card style="margin:6px 0;padding:10px 14px'+(m.uid==U.uid?';border-left:4px solid var(--a)':'')+'"><b>'+esc(m.n||'?')+'</b> <span class=m>'+esc(f(m))+'</span><br><span style="white-space:pre-wrap">'+esc(m.t)+'</span>'+(AA()?'<p style="margin:8px 0 0"><button data-a=dmall data-id="'+esc(m.id)+'">An alle senden</button> <button class=x data-a=chdel data-id="'+esc(m.id)+'">Löschen</button></p>':'')+'</div>').join(''):'<p class=m>Noch keine Chat-Nachrichten.</p>');
+}
 function pushView(){
   const row=(l,t,d)=>t?`<div class=card style="margin:8px 0"><b>${l}</b><p class=m style="margin:4px 0">${d}</p><code style="word-break:break-all">${esc(t)}</code><p style="margin:8px 0 0"><button data-a=ntfycopy data-t="${esc(t)}">Thema kopieren</button></p></div>`:'';
   const last=NST.at?new Date(NST.at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–';
-  return `<h3>Benachrichtigungen</h3><div class=card><b>ntfy (empfohlen)</b>
+  return `<h3>Benachrichtigungen</h3>${AA()?'':ntfyTut()}<div class=card><b>ntfy (empfohlen)</b>
   <p class=m style="margin:6px 0">Zuverlässige Mitteilungen auch bei geschlossener App. Dafür einmal die kostenlose App <b>ntfy</b> installieren, dort mit „＋“ die Themen unten abonnieren.</p>
   <div class=m style="margin:4px 0">${NQ.length?'⏳ '+NQ.length+' Meldung(en) warten auf Versand'+(NST.err?' ('+esc(NST.err)+')':''):'✅ Nichts ausstehend'} · zuletzt gesendet: ${last}</div>
   <p><button class=p data-a=ntfytest>Test an mich senden</button>${NQ.length?' <button data-a=ntfyflush>Jetzt erneut senden</button>':''}</p></div>
   ${row('Alle Meldungen',NTFY_TOPIC+'_Alle','Nachrichten, neue und geänderte Termine')}
-  ${row('Nur für mich (Test)',ntfyMe(),'Nur für den Test-Knopf. Persönliche Nachrichten gehen bewusst nicht über ntfy.')}
+  ${row('Meine Chats &amp; Test',ntfyMe(),'Hier kommen neue Chat-Nachrichten an und der Test-Knopf. Dieses Thema in der ntfy-App abonnieren.')}
   ${A?row('Admin',NTFY_TOPIC,'Admin-Nachrichten, Zusagen, Fragen, Defekte und Funk'):''}
   <details class=card style="margin-top:10px"><summary><b>Erweitert: Web-Push</b></summary><p class=m style="margin:6px 0">Nur nötig, wenn du Mitteilungen ohne ntfy-App willst. Braucht <code>sw.js</code> und einen VAPID-Schlüssel.</p>${webPushView()}</details>`;
 }
+var CX=[],cxU=null,cxMU=null,CXM=[],cxOpen='',cxNew=false,cxSel=new Set(),cxName='',cxDraft='';
+const cxTitle=c=>c.grp?(c.name||'Gruppe'):((c.m||[]).includes(U.uid)?((Object.keys(c.mn||{}).filter(k=>k!=U.uid).map(k=>c.mn[k])[0])||'Chat'):Object.values(c.mn||{}).join(' ↔ '));
+const cxCan=()=>AA()||isLite();
+const cxUn=c=>c.lu&&c.lu!=U.uid&&((c.lt&&c.lt.seconds)||0)>(+lsGet('cxr_'+c.id)||0);
+const cxF=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
+var cxV=null,CXA=[],CXB=[];
+const cxMerge=()=>{const m=new Map();CXA.concat(CXB).forEach(c=>m.set(c.id,c));CX=[...m.values()].sort((a,b)=>((b.lt&&b.lt.seconds)||9e9)-((a.lt&&a.lt.seconds)||9e9));render()};
+function cxSync(){
+  const ok=!!(U&&(AA()||isLite()||(acc&&!isLiteU())));
+  if(!ok){[cxU,cxV].forEach(f=>{try{f&&f()}catch(_){}});cxU=cxV=null;CX=[];CXA=[];CXB=[];return}
+  if(cxU)return;let f=true;
+  cxU=onSnapshot(query(collection(db,'chats'),where('m','array-contains',U.uid)),sn=>{
+    CXA=sn.docs.map(d=>({id:d.id,...d.data()}));
+    if(!f)sn.docChanges().forEach(c=>{const d=c.doc.data();if(c.type!='removed'&&!c.doc.metadata.hasPendingWrites&&d.lu&&d.lu!=U.uid)notify('Chat · '+cxTitle({...d,id:c.doc.id}),d.ln||'')});
+    f=false;cxMerge()},()=>{CXA=[];cxU=null});
+  if(AA())cxV=onSnapshot(query(collection(db,'chats'),where('lite','==',true)),sn=>{CXB=sn.docs.map(d=>({id:d.id,...d.data()}));cxMerge()},()=>{CXB=[]});
+}
+function cxEnter(id){
+  cxOpen=id;cxNew=false;CXM=[];if(cxMU){try{cxMU()}catch(_){}}
+  cxMU=onSnapshot(query(collection(db,'chats',id,'msgs'),orderBy('at','desc'),limit(100)),sn=>{
+    CXM=sn.docs.map(d=>({id:d.id,...d.data()})).reverse();
+    const c=CX.find(x=>x.id==id);lsSet('cxr_'+id,String(c&&c.lt?c.lt.seconds:Math.floor(Date.now()/1000)));render()},()=>{});
+  render();
+}
+function cxLeave(){cxOpen='';if(cxMU){try{cxMU()}catch(_){}cxMU=null}CXM=[];render()}
+function cxList(){
+  const mine=cxCan()?'<p style="margin:0 0 10px"><button class=p data-a=cxnew>＋ Neuer Chat</button></p>':'';
+  const rows=CX.map(c=>`<div class="card cxr" data-a=cxopen data-id="${esc(c.id)}"><div class=who><div class=av>${c.grp?'👥':'💬'}</div><div style="flex:1;min-width:0"><b>${esc(cxTitle(c))}</b>${(c.m||[]).includes(U.uid)?'':' <span class=m>👁 Einsicht</span>'}${cxUn(c)?' <span class=dot style="position:static;display:inline-block"></span>':''}<span class=m style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.ln?esc(c.ln):'Noch keine Nachricht'}</span></div></div></div>`).join('');
+  return mine+(rows||'<p class=m>Noch keine Chats.'+(cxCan()?'':' Admins können dich zu Chats hinzufügen.')+'</p>');
+}
+function cxCreate(){
+  const ppl=MEM.filter(m=>m.id!=U.uid&&(m.adm||m.g==1||m.lite)).sort((a,b)=>memName(a).localeCompare(memName(b)));
+  return `<p><button data-a=cxback>‹ Zurück</button></p><div class=card><b>Neuer Chat</b><p class=m style="margin:4px 0 8px">${AA()?'Eine Person ergibt einen privaten Chat, mehrere eine Gruppe. Techs können Chats nicht selbst erstellen und nur mit Admins schreiben.':'Wähle eine Person für einen privaten Chat.'}</p><div class=att>${ppl.map(m=>`<label><input type=checkbox data-a=cxpick data-u=${m.id} ${cxSel.has(m.id)?'checked':''}> ${esc(memName(m))} <span class=m>${m.adm?'Admin':'Tech'}</span></label>`).join('')||'<span class=m>Noch keine Personen</span>'}</div>${AA()&&cxSel.size>1?`<input type=text id=cxn maxlength=40 placeholder="Gruppenname" value="${esc(cxName)}">`:''}<button class=p data-a=cxmake>Chat erstellen${cxSel.size?' ('+cxSel.size+')':''}</button></div>`;
+}
+function cxRoom(){
+  const c=CX.find(x=>x.id==cxOpen);if(!c)return '<p><button data-a=cxback>‹ Zurück</button></p><p class=m>Chat nicht gefunden.</p>';
+  const b=CXM.map(m=>`<div class="cxb${m.uid==U.uid?' me':''}">${m.uid==U.uid||!c.grp?'':'<b>'+esc(m.n||'?')+'</b><br>'}<span style="white-space:pre-wrap">${esc(m.t)}</span><span class=cxt>${esc(cxF(m))}</span></div>`).join('');
+  return `<p style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button data-a=cxback>‹ Chats</button>${AA()?'<button class=x data-a=cxdel>Chat löschen</button>':''}</p><h3 style="margin:0">${esc(cxTitle(c))}</h3>${c.grp?'<p class=m style="margin:2px 0 8px">'+esc(Object.values(c.mn||{}).join(', '))+'</p>':''}<div class=cxs id=cxs>${b||'<p class=m>Schreib die erste Nachricht.</p>'}</div>${(c.m||[]).includes(U.uid)?`<div class=cxc><textarea id=cxi rows=1 maxlength=1000 placeholder="Nachricht …">${esc(cxDraft)}</textarea><button class=p data-a=cxsend>Senden</button></div>`:'<p class=m style="margin:10px 0 110px">👁 Einsicht: Du liest diesen privaten Chat nur mit.</p>'}`;
+}
+function chBody(){return cxOpen?cxRoom():cxNew&&cxCan()?cxCreate():cxList()}
+function chPost(){const s=$('#cxs');if(s)s.scrollTop=s.scrollHeight}
+async function cxAct(a,t){
+  if(a=='cxopen')return cxEnter(t.dataset.id);
+  if(a=='cxback'){cxNew=false;return cxLeave()}
+  if(a=='cxnew'&&cxCan()){cxNew=true;cxSel=new Set();cxName='';return render()}
+  if(a=='cxpick'){const n=$('#cxn');if(n)cxName=n.value;if(!AA())cxSel=new Set();t.checked?cxSel.add(t.dataset.u):cxSel.delete(t.dataset.u);return render()}
+  if(a=='cxmake'&&cxCan()){
+    const ids=[...cxSel].slice(0,AA()?60:1);if(!ids.length)return alert('Wähle mindestens eine Person.');
+    const n=($('#cxn')||{}).value||'',grp=ids.length>1;if(grp&&n.trim().length<2)return alert('Bitte gib der Gruppe einen Namen.');
+    const mn={[U.uid]:myN()};ids.forEach(i=>{const m=MEM.find(x=>x.id==i);mn[i]=m?memName(m):'?'});
+    const r=await addDoc(collection(db,'chats'),{grp,name:grp?n.trim().slice(0,40):'',m:[U.uid,...ids],mn,by:U.uid,...(AA()?{}:{lite:true}),at:serverTimestamp(),lt:serverTimestamp(),ln:'',lu:''});
+    cxNew=false;return cxEnter(r.id)}
+  if(a=='cxsend'){const e=$('#cxi'),v=((e&&e.value)||'').trim().slice(0,1000);if(!v||!cxOpen)return;cxDraft='';if(e)e.value='';
+    await addDoc(collection(db,'chats',cxOpen,'msgs'),{t:v,n:myN(),uid:U.uid,at:serverTimestamp()});
+    await updateDoc(doc(db,'chats',cxOpen),{lt:serverTimestamp(),ln:v.slice(0,80),lu:U.uid});
+    const c=CX.find(x=>x.id==cxOpen),to=((c&&c.m)||[]).filter(u=>u!=U.uid);
+    if(to.length)ntfy('💬 '+(c.grp?(c.name||'Gruppe')+' · '+myN():myN()),v,3,['speech_balloon'],to);return}
+  if(a=='cxdel'&&AA()&&confirm('Diesen Chat für alle löschen?')){const id=cxOpen,ms=[...CXM];cxLeave();for(const m of ms)await deleteDoc(doc(db,'chats',id,'msgs',m.id));await deleteDoc(doc(db,'chats',id))}
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id=='cxi')cxDraft=e.target.value;if(e.target&&e.target.id=='cxn')cxName=e.target.value});
+function msgView(bare){return (bare?'':pgh('Chats'))+chBody()+(cxOpen||cxNew?'':'<h3>Ankündigungen</h3>'+msgViewOld(true))}
+
 var msMode='all',msTo=new Set(),msDraft='';
-function msgView(bare){
+function msgViewOld(bare){
   const f=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
   const dm=A?DM:DM.filter(m=>(m.to||[]).includes(U.uid));
-  const dmH=dm.length?'<h3>'+(A?'An Admins oder Personen gesendet':'Nur für dich')+'</h3><div class=cols>'+dm.map(m=>`<div class=card>🔒 <span style="white-space:pre-wrap">${esc(m.t)}</span><br><span class=m>${A?'An: '+esc((m.toN||[]).join(', ')):esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=dmdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'';
+  const dmH=dm.length?'<h3>'+(A?'An Admins oder Personen gesendet':'Nur für dich')+'</h3><div class=cols>'+dm.map(m=>`<div class=card>🔒 <span style="white-space:pre-wrap">${esc(m.t)}</span><br><span class=m>${A?'An: '+esc((m.toN||[]).join(', ')):esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button data-a=dmall data-id=${m.id}>An alle senden</button> <button class=x data-a=dmdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'';
   return (bare?'':pgh('Nachrichten'))+(A?`<div class=popt style="margin-top:6px"><button class="${msMode=='all'?'on':''}" data-a=msmode data-k=all>Alle</button><button class="${msMode=='adm'?'on':''}" data-a=msmode data-k=adm>Nur Admins</button><button class="${msMode=='one'?'on':''}" data-a=msmode data-k=one>Bestimmte Person</button></div>
    ${msMode=='one'?`<div class=card style="margin:0 0 8px"><b>Senden an:</b><div class=att>${MEM.map(m=>`<label><input type=checkbox data-a=msto data-u=${m.id} ${msTo.has(m.id)?'checked':''}> ${esc(memName(m))}</label>`).join('')||'<span class=m>Noch keine Nutzer</span>'}</div><button class=lnk data-a=sub data-k=people>Personen verwalten</button></div>`:''}
    <textarea id=mi rows=2 placeholder="${msMode=='all'?'Kurznachricht an alle…':msMode=='adm'?'Nachricht nur an Admins…':'Nachricht nur an die gewählten Personen…'}">${esc(msDraft)}</textarea><button class=p data-a=msend>Senden${msMode=='one'&&msTo.size?' ('+msTo.size+')':''}</button>
-   <p class=m style="margin:6px 0 10px">${msMode=='all'?'Alle sehen die Nachricht, dazu kommt eine ntfy-Meldung.':msMode=='adm'?'Nur Admins sehen die Nachricht, dazu kommt eine ntfy-Meldung an die Admins.':'Nur die gewählten Personen sehen die Nachricht. Es gibt keine ntfy-Meldung.'}</p>`:dmH)
+   <p class=m style="margin:6px 0 10px">${msMode=='all'?'Alle sehen die Nachricht, dazu kommt eine ntfy-Meldung.':msMode=='adm'?'Nur Admins sehen die Nachricht, dazu kommt eine ntfy-Meldung an die Admins.':'Nur die gewählten Personen sehen die Nachricht. Es gibt keine ntfy-Meldung.'}</p>`:gCompose()+dmH)
    +(MS.length?'<div class=cols>'+MS.map(m=>`<div class=card>${esc(m.t)}<br><span class=m>${esc(m.n||'')} · ${esc(f(m))}</span>${A?` <button class=x data-a=mdel data-id=${m.id}>Löschen</button>`:''}</div>`).join('')+'</div>':'<p class=m>Keine Nachrichten</p>')
    +(A?dmH:'')
    +'<p class=m>Wer die App offen hat und Benachrichtigungen erlaubt hat, bekommt neue Nachrichten sofort als Mitteilung.</p>';
@@ -2426,7 +2539,7 @@ document.addEventListener('click',async ev=>{
     const pw=($('#pw')&&$('#pw').value||'').trim();if(!pw)return alert('Bitte gib das Zugangspasswort ein.');lsSet('tkpw',pw);
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
   else if(a=='rslt'){const k=t.dataset.k;if(k=='music'&&LT=='music'){const b=document.querySelector('#msrc [data-k='+(SRC()=='spotify'?'local':'spotify')+']');b&&b.click()}else setLT(k)}
-  else if(a=='view'){let k=t.dataset.k;sub='';if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
+  else if(a=='view'){let k=t.dataset.k;sub='';view=k;if(view=='you')SIGok=false;render()}
   else if(a=='sub'){sub=t.dataset.k;render()}
   else if(a=='fkq'){funkSend('help',t.dataset.t);if(isLiteU())setTimeout(()=>{funkOpen=false;funkDraw();render()},1400)}
   else if(a=='phtog'){const ev=e||shEv();if(ev&&A){const ph=((ev.show&&ev.show.ph)||[]).map(x=>({...x}));if(ph[i]){ph[i].d=!ph[i].d;updateDoc(doc(db,'events',ev.id),{show:{...(ev.show||{}),ph}})}}}
@@ -2445,8 +2558,8 @@ document.addEventListener('click',async ev=>{
     const ph=lines(v('shph')).map(l=>{const k=l.indexOf(':'),p=k>0?shS(l.slice(0,k)):'Sonstiges',n=shS(k>0?l.slice(k+1):l),o=old.find(x=>x.p==p&&x.n==n);return {p,n,d:!!(o&&o.d)}});
     const inp=lines(v('shin')).map(l=>{const q=sp(l);return {c:q[0]||'',s:q[1]||'',w:q[2]||'',n:q[3]||''}}),con=lines(v('shco')).map(l=>{const q=sp(l);return {n:q[0]||'',t:q[1]||'',r:q[2]||''}});
     try{await updateDoc(doc(db,'events',ev.id),{cues:v('shcu').trim(),show:{...(ev.show||{}),ph,inp,con,ven:v('shve').trim()}});flash('Gespeichert')}catch(x){alert(x.message||x)}}
-  else if(a=='look'){lsSet('tklook',t.dataset.k=='0'?'':t.dataset.k);applyLook();render()}
-  else if(a=='glass'){lsSet('tkglass',lsGet('tkglass')=='0'?'':'0');applyLook();render()}
+  else if(a=='look'&&AA()){lsSet('tklook',t.dataset.k=='0'?'':t.dataset.k);applyLook();render()}
+  else if(a=='glass'&&AA()){lsSet('tkglass',lsGet('tkglass')=='0'?'':'0');applyLook();render()}
   else if(a=='cvgo')cvRun();
   else if(a=='cvdl')cvSave(i);
   else if(a=='cvsh')cvShare(i);
@@ -2465,7 +2578,7 @@ document.addEventListener('click',async ev=>{
   else if(a=='qsave'){try{await updateDoc(doc(db,'events',open,'questions',t.dataset.id),{vis:'some',to:[...qSel]});selq='';render()}catch(x){alert(x.message)}}
   else if(a=='namesave')saveName($('#nmi')?$('#nmi').value:'')
   else if(a=='namereset')saveName('')
-  else if(a=='glink'){const l=location.origin+location.pathname+'?gast';try{await navigator.clipboard.writeText(l);alert('Gast-Link kopiert:\n'+l)}catch(_){prompt('Gast-Link:',l)}}
+  else if(a=='glink'){const l=location.origin+location.pathname+'?gast';try{await navigator.clipboard.writeText(l);alert('Tech-Link kopiert:\n'+l)}catch(_){prompt('Tech-Link:',l)}}
   else if(a=='ntfytest')ntfyTest()
   else if(a=='ntfyflush'){nqFlush()}
   else if(a=='ntfycopy'){const v=t.dataset.t;try{await navigator.clipboard.writeText(v);alert('Kopiert: '+v)}catch(_){prompt('Thema:',v)}}
@@ -2604,6 +2717,7 @@ document.addEventListener('click',async e=>{
 
 // ===== Erweiterungen: Funk, Suche, Kanalliste, Dokumente, Offline, Teilen =====
 const IX={
+ chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
  share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
  funk:'<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
@@ -2617,7 +2731,8 @@ const IX={
 };
 function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IX[n]+'</svg>'}
 function pgh(t){return '<div class=ph><h1>'+t+'</h1><span class=phr>'+avBtn()+LOGO()+'<span class="stt syn">Synchronisiert</span>'+sbtn()+'</span></div>'}
-function sbtn(){return '<button class=ib data-a=search aria-label="Suchen">'+ic('search')+'</button>'}
+function cxAny(){try{if(view=='msg')return false;if(CX.some(cxUn))return true;return !A&&((MS[0]&&MS[0].at&&MS[0].at.seconds)||0)>(+lsGet('tkms')||0)}catch(_){return false}}
+function sbtn(){const n=cxAny(),p=n&&A&&isLive();return '<button class="ib cxbtn'+(p?' cxp':'')+'" data-a=view data-k=msg aria-label="Chats">'+ic('chat')+(n&&!p?'<span class=cxd></span>':'')+'</button>'}
 let flashT=0;
 function flash(m){const e=g$('flash');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>e.classList.remove('on'),2400)}
 // Beim Antippen eines Buttons ein noch fokussiertes Kanallisten-Feld verlassen, damit neu gezeichnet werden darf
@@ -2888,7 +3003,7 @@ document.addEventListener('fullscreenchange',()=>{if(PRO&&!document.fullscreenEl
 // Gast-QR im gleichen Look, ohne Uhr
 function promoQR(svg){
   const o=document.createElement('div');o.className='promo pr-qr';o.setAttribute('role','button');
-  o.innerHTML='<div class="pr-name">Crew<b>Stage</b></div>'+brandEmb('pq')+'<div class="qrb">'+svg+'<p><b>Gast-Zugang</b><br>Scannen und das Passwort eingeben</p></div><div class="pr-h">Tippen zum Schließen</div>';
+  o.innerHTML='<div class="pr-name">Crew<b>Stage</b></div>'+brandEmb('pq')+'<div class="qrb">'+svg+'<p><b>Tech-Zugang</b><br>Scannen und das Passwort eingeben</p></div><div class="pr-h">Tippen zum Schließen</div>';
   o.onclick=()=>o.remove();document.body.appendChild(o);
 }
 
@@ -2896,10 +3011,10 @@ function promoQR(svg){
 // ---- Darstellung: Akzentfarbe + Glas-Effekt (lokal pro Gerät) ----
 const LOOKS=[['Violett','#5b4bff','#8b6bff','#ff8a3d'],['Blau','#1e7bff','#46b3ff','#ff8a3d'],['Grün','#12a150','#3ccf7a','#ff8a3d'],['Pink','#e0307f','#ff6fae','#ffb020'],['Orange','#f26a1b','#ffa14a','#5b4bff'],['Türkis','#0aa5a5','#36d1d1','#ff6a5c']];
 function applyLook(){
-  const k=+lsGet('tklook')||0,L=LOOKS[k]||LOOKS[0],r=document.documentElement,st=r.style,rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
+  const own=AA()||!(U&&rdy),k=own?(+lsGet('tklook')||0):0,L=LOOKS[k]||LOOKS[0],r=document.documentElement,st=r.style,rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
   if(!k)['--a','--a3','--a2','--ton','--g1','--g2'].forEach(v=>st.removeProperty(v));
   else{st.setProperty('--a',L[1]);st.setProperty('--a3',L[2]);st.setProperty('--a2',L[3]);st.setProperty('--ton',L[1]);st.setProperty('--g1','rgba('+rgb(L[1])+',.32)');st.setProperty('--g2','rgba('+rgb(L[3])+',.24)')}
-  r.classList.toggle('glassoff',lsGet('tkglass')=='0');
+  r.classList.toggle('glassoff',own&&lsGet('tkglass')=='0');r.dataset.style=own?(lsGet('tkstyle')||'pro'):'modern';
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=L[1];
 }
 const BGS=[['tech','Technisch','t1'],['haze','Haze','t2'],['pult','Pult','t3'],['glow','Cue-Glow','t4'],['off','Aus','']];
@@ -2915,6 +3030,7 @@ function bgGlow(){
 setInterval(bgGlow,3000);
 ['play','pause','ended'].forEach(n=>AU.addEventListener(n,()=>{document.documentElement.toggleAttribute('data-play',!AU.paused&&!AU.ended);bgGlow()}));
 function lookView(){
+  if(!AA())return '<h3>Darstellung</h3><p class=m style="margin-top:0">Der Stil ist für Gäste fest eingestellt. Du wählst hier nur, ob die App hell oder dunkel aussieht.</p>'+thCard();
   const k=+lsGet('tklook')||0,off=lsGet('tkglass')=='0';
   const st=lsGet('tkstyle')||'pro';
   return '<h3>Darstellung</h3><div class=card><b>Stil</b><p class=m style="margin:6px 0 10px">Profi: ruhig und flach wie ein Mischpult. Modern: Glas, Farbverläufe, bunt. Gilt nur auf diesem Gerät.</p><div class=seg><button class="'+(st=='pro'?'on':'')+'" data-n=style data-v=pro>Profi</button><button class="'+(st=='modern'?'on':'')+'" data-n=style data-v=modern>Modern</button></div></div><div class=card><b>Akzentfarbe</b><div class=swr>'+LOOKS.map((l,i)=>'<button class="swc'+(i==k?' on':'')+'" data-a=look data-k='+i+' style="background:linear-gradient(135deg,'+l[1]+','+l[2]+')" aria-label="'+l[0]+'"></button>').join('')+'</div><p class=m style="margin:10px 0 0">Gilt nur auf diesem Gerät.</p></div>'
@@ -3181,7 +3297,7 @@ function demoBar(){
 }
 function demoCard(){
   if(DEMO)return '<h3>Demo-Modus</h3><div class=card><p class=m style="margin-top:0">Du siehst Beispieldaten. Nichts davon ist echt und nichts wird gespeichert. Oben wechselst du zwischen <b>Admin</b>- und <b>Gast</b>-Ansicht.</p><button data-a=dmexit>Demo beenden</button></div>';
-  if(A)return '<h3>Demo-Modus</h3><div class=card><p class=m style="margin-top:0">Probiere die App mit Beispielterminenn aus, ohne echte Daten anzufassen. Du kannst zwischen Admin- und Gast-Ansicht wechseln. Änderungen werden nicht gespeichert.</p><button data-a=demo data-k=admin>🎭 Demo starten</button></div>';
+  if(A)return '<h3>Demo-Modus</h3><div class=card><p class=m style="margin-top:0">Probiere die App mit Beispielterminenn aus, ohne echte Daten anzufassen. Du kannst zwischen Admin- und Tech-Ansicht wechseln. Änderungen werden nicht gespeichert.</p><button data-a=demo data-k=admin>🎭 Demo starten</button></div>';
   return '';
 }
 
@@ -3197,10 +3313,10 @@ function tutSteps(){
   S.push({ic:'🏠',t:'Heute',p:'Der Start-Tab zeigt, was jetzt wichtig ist.',l:[['📌','Die Termine von heute und der nächste Termin'],['🕐','Widgets mit Datum und Uhr'],['🔔','Ein Hinweis, wenn du morgen eingeteilt bist'],['💬','Die neueste Nachricht']]});
   S.push({ic:'📅',t:'Kalender und Termine',p:'Im Kalender wählst du einen Tag und siehst dessen Termine. Ein Termin öffnet die Details.',l:[['🕒','Zeit (Schulstunden oder Uhrzeit), Ort, Raum und Notizen'],['🧰','Equipment-Liste und eingeteilte Profis'],['✋','Mit <b>Eintragen</b> sagst du zu, mit <b>Austragen</b> wieder ab'],['❓','Fragen zum Termin, auf Wunsch nur für Admins sichtbar']]});
   S.push({ic:'📍',t:'Einsatz',p:'Hier stehen alle kommenden Termine, bei denen du zugesagt hast, als Profi eingeteilt bist oder eine Aufgabe hast.',l:[]});
-  if(!A)S.push({ic:'💬',t:'Nachrichten',p:'Im Tab Nachrichten stehen Mitteilungen der Admins, an alle oder nur an dich. Ein roter Punkt zeigt Ungelesenes.',l:[]});
+  if(!A)S.push({ic:'💬',t:'Chats',p:'Im Tab Chats schreibst du mit Admins, privat oder in Gruppen, die Admins für dich anlegen. Ein roter Punkt zeigt Ungelesenes.',l:[]});
   if(!A)S.push({ic:'📡',t:'Hilfe rufen',p:'Brauchst du die Technik, tippst du unten rechts auf den roten <b>Hilfe</b>-Knopf. Die Admins bekommen einen stillen Ruf, ganz ohne Ton.',l:[]});
   S.push({ic:'🔎',t:'Suche',p:'Mit der Lupe oben rechts findest du Termine und mehr.',l:[]});
-  const st=[['👤','<b>Konto</b>: '+(g?'Abmelden':'Anzeigename ändern, Gast-Link und QR-Code, Abmelden')],['🎓','<b>Mein Stundenplan</b>: Unterricht eintragen oder per KI importieren, damit du bei jedem Termin siehst, ob du frei bist'],['🔔','<b>Benachrichtigungen</b>: Push aktivieren und testen']];
+  const st=[['👤','<b>Konto</b>: '+(g?'Abmelden':'Anzeigename ändern, Tech-Link und QR-Code, Abmelden')],['🎓','<b>Mein Stundenplan</b>: Unterricht eintragen oder per KI importieren, damit du bei jedem Termin siehst, ob du frei bist'],['🔔','<b>Benachrichtigungen</b>: Push aktivieren und testen']];
   if(!g)st.push(['📅','<b>Google Kalender</b>: Termine in deinen Kalender übertragen']);
   st.push(['🛠️','<b>Defekt melden</b>: Kaputtes Equipment melden, auch mit Foto'],['🗳️','<b>Terminumfrage</b>: '+(A?'Umfragen starten und abstimmen':'Abstimmen, wann es am besten passt')],['🎨','<b>Darstellung</b>: Akzentfarbe wählen, Glas-Effekt an oder aus'],['📴','<b>Offline-Modus</b>: Die App läuft auch ohne WLAN']);
   S.push({ic:'⚙️',t:'Settings',p:'Hier richtest du die App ein:',l:st});
@@ -3415,7 +3531,7 @@ document.addEventListener('click',async ev=>{
     if(a=='back'){PE=null}
     else if(a=='search'){if(view!='search')prevView=view;SQ='';view='search';open=edit=null;render();window.scrollTo(0,0)}
     else if(a=='sback'){view=prevView||'home';render()}
-    else if(a=='sgo'){if(k=='msg'){if(A){view='more';sub='msg'}else view='msg'}else if(k=='vault'){view='more';sub='vault'}render()}
+    else if(a=='sgo'){if(k=='msg'){view='msg'}else if(k=='vault'){view='more';sub='vault'}render()}
     else if(a=='shev'){const e=EV.find(x=>x.id==open);if(e)shareText(e.title,evText(e))}
     else if(a=='patchedit'){const e=EV.find(x=>x.id==open);if(!e)return;PE={id:open,rows:patchRows(e).map(r=>({...r}))};if(!PE.rows.length)PE.rows=[{c:'1',q:'',m:'',n:''}];render()}
     else if(a=='patchadd'){peRead();const l=PE.rows[PE.rows.length-1],n=l&&/^\d+$/.test(l.c||'')?+l.c+1:PE.rows.length+1;PE.rows.push({c:String(n),q:'',m:'',n:''});render();const r=document.querySelectorAll('.pe-row');const f=r.length&&r[r.length-1].querySelectorAll('.pi')[1];if(f)f.focus()}
@@ -3494,14 +3610,21 @@ async function guestCreate(){
   if(MEM.some(m=>m.g!=null&&m.u==un))return alert('Diesen Benutzernamen gibt es schon.');
   try{CRA=CRA||initializeApp(cfg,'creator');const a2=getAuth(CRA),c=await createUserWithEmailAndPassword(a2,un+LITE_DOM,pw);
     await updateProfile(c.user,{displayName:nm});const uid=c.user.uid;await signOut(a2);
-    await setDoc(doc(db,'members',uid),{n:nm,u:un,g:1,by:myN(),at:serverTimestamp()});
-    alert('Gast „'+nm+'“ ist freigeschaltet.\n\nBenutzername: '+un+'\nPasswort: '+pw+'\n\nGib ihm beides weiter.');
+    await setDoc(doc(db,'members',uid),{n:nm,u:un,g:1,msg:0,by:myN(),at:serverTimestamp()});
+    alert('Tech „'+nm+'“ ist freigeschaltet.\n\nBenutzername: '+un+'\nPasswort: '+pw+'\n\nGib ihm beides weiter.');
     ['#gnm','#gun','#gpw'].forEach(k=>{const e=$(k);if(e)e.value=''})}
   catch(x){alert(x.code=='auth/email-already-in-use'?'Diesen Benutzernamen gibt es schon (auch gesperrte oder entfernte Namen bleiben belegt). Nimm einen anderen.':x.code=='auth/operation-not-allowed'?'Anmeldung mit E-Mail/Passwort ist in Firebase noch nicht aktiviert.':x.message)}}
 document.addEventListener('click',async ev=>{const t=ev.target.closest&&ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
   try{
     if(a=='gnew')await guestCreate();
+    else if(a.slice(0,2)=='cx')await cxAct(a,t);
     else if(a=='gtog'){const m=MEM.find(x=>x.id==t.dataset.id);if(m)await updateDoc(doc(db,'members',m.id),m.g?{g:0}:{g:1})}
+    else if(a=='chsend'){if(!(AA()||MSOK))return;const v=(($('#ci')||{}).value||'').trim().slice(0,500);if(!v)return;await addDoc(collection(db,'chat'),{t:v,n:myN(),uid:U.uid,at:serverTimestamp()});if($('#ci'))$('#ci').value='';render()}
+    else if(a=='chdel'){if(!AA()||!confirm('Chat-Nachricht löschen?'))return;await deleteDoc(doc(db,'chat',t.dataset.id))}
+    else if(a=='dmall'){if(!AA())return;const m=DM.find(x=>x.id==t.dataset.id)||CHT.find(x=>x.id==t.dataset.id);if(!m||!confirm('Diese Nachricht an alle senden?\n\n'+String(m.t).slice(0,200)))return;await addDoc(collection(db,'messages'),{t:m.t,n:myN(),uid:U.uid,at:serverTimestamp()});ntfy('Nachricht von '+myN(),m.t,3,['speech_balloon'],'all');flash('An alle gesendet ✓')}
+    else if(a=='gmtog'){const m=MEM.find(x=>x.id==t.dataset.id);if(m)await updateDoc(doc(db,'members',m.id),{msg:m.msg?0:1})}
+    else if(a=='grn'){const m=MEM.find(x=>x.id==t.dataset.id);if(!m)return;const n=prompt('Neuer Name für @'+(m.u||'?')+':',m.n||'');if(n&&n.trim().length>=2)await updateDoc(doc(db,'members',m.id),{n:n.trim().slice(0,40)})}
+    else if(a=='gmsg'){if(!MSOK)return;const v=(($('#mi')||{}).value||'').trim().slice(0,500);if(!v)return;await addDoc(collection(db,'dm'),{t:v,n:myN(),uid:U.uid,to:[],toN:['Alle Admins'],adm:true,at:serverTimestamp()});ntfy('Nachricht von '+myN(),v,3,['speech_balloon']);if($('#mi'))$('#mi').value='';flash('Gesendet ✓');render()}
     else if(a=='recheck'){trying=false;pwErr='';await access(true)}
     else if(a=='avpick'){const f=$('#avf');if(f)f.click()}
     else if(a=='avdel'){lsSet('tkav_'+U.uid,'');try{await setDoc(doc(db,'members',U.uid),{av:''},{merge:true})}catch(_){}render()}
@@ -3893,8 +4016,8 @@ async function shExport(list,fn){
 document.addEventListener('click',async e=>{
   const t=e.target.closest&&e.target.closest('[data-n]');if(!t)return;const n=t.dataset.n,id=t.dataset.id,sh=SHOWS.find(x=>x.id==id);
   try{
-    if(n=='bg'){lsSet('tkbg',t.dataset.v);document.documentElement.dataset.bg=t.dataset.v;bgGlow();render()}
-    else if(n=='style'){lsSet('tkstyle',t.dataset.v);document.documentElement.dataset.style=t.dataset.v;render()}
+    if(n=='bg'&&AA()){lsSet('tkbg',t.dataset.v);document.documentElement.dataset.bg=t.dataset.v;bgGlow();render()}
+    else if(n=='style'&&AA()){lsSet('tkstyle',t.dataset.v);document.documentElement.dataset.style=t.dataset.v;render()}
     else if(n=='shsave'){const nm=($('#shn').value||'').trim().slice(0,80),sc=($('#shs').value||'').trim();if(!nm||!sc)return alert('Name und mindestens eine Szene eintragen.');if(SHE)await updateDoc(doc(db,'shows',SHE),{n:nm,scenes:sc});else await addDoc(collection(db,'shows'),{n:nm,scenes:sc,at:serverTimestamp()});SHE=null;render()}
     else if(n=='shedit'){SHE=id;render();scrollTo(0,0)}
     else if(n=='shcancel'){SHE=null;render()}
