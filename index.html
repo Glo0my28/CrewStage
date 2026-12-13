@@ -958,7 +958,6 @@ html[data-style=pro]:not(:has(nav.tabs)) body{margin-left:0}
 @keyframes navp{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,0),0 14px 36px rgba(0,0,0,.18)}50%{box-shadow:0 0 0 3px rgba(168,85,247,.55),0 0 30px 4px rgba(168,85,247,.85),0 14px 36px rgba(0,0,0,.18)}}
 @keyframes pdot{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,.7)}50%{box-shadow:0 0 0 6px rgba(168,85,247,0)}}
 html body nav.tabs.npl{animation:navp 1.3s ease-in-out infinite;border-color:rgba(168,85,247,.8)}
-nav.tabs.npl button[data-k=more]{color:#a855f7;font-weight:700}nav.tabs.npl button[data-k=more] svg{filter:drop-shadow(0 0 7px rgba(168,85,247,.95))}
 .tabs .dot.pdot{background:#a855f7;animation:pdot 1.3s infinite}
 @media(prefers-reduced-motion:reduce){html body nav.tabs.npl{animation:none;box-shadow:0 0 0 3px rgba(168,85,247,.6)}.tabs .dot.pdot{animation:none}}
 .adh{display:block}.adh .hello{margin:0}.adh .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -974,6 +973,16 @@ nav.tabs.npl button[data-k=more]{color:#a855f7;font-weight:700}nav.tabs.npl butt
 .cxc{position:sticky;bottom:96px;z-index:5;margin:8px 0 0!important;padding:8px 0;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html[data-style=pro] .cxc{bottom:calc(14px + var(--sbh,0px))}
 .lt .cxc{bottom:16px}
+
+/* ===== Neu: Linke Leiste pulsiert nicht mehr, dafür die Statusleiste unten (Nachricht = lila) ===== */
+html[data-style=pro] body nav.tabs.npl{animation:none;border-color:var(--b)}
+html[data-style=pro] .tabs .dot.pdot{animation:none;background:#ef4444}
+.sbl i.m{background:linear-gradient(180deg,#b57bff,#7c3aed);--pc:rgba(168,85,247,.95);animation:sbo 1s ease-in-out infinite}
+#sbar.alm #sbS{display:none}#sbar.alm .sbh{display:flex}#sbar.alm .sbh button{color:#6d28d9}
+@media(prefers-reduced-motion:reduce){.sbl i.m{animation:sbo 1s ease-in-out infinite!important}}
+/* ===== Neu: Ablauf-Reiter in der Utility-Insel ===== */
+.abl-d h4{margin:14px 0 6px}.abl-d ol,.abl-d ul{margin:0;padding-left:20px}.abl-d li{margin:2px 0}
+.abl-d .shtb{width:100%}.abl-hint{font-size:13px}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -1065,7 +1074,7 @@ function liteView(){
   fm=LF?'<div class=card><h2>Neuer Termin</h2><p class=m style="margin:8px 0 0">Titel</p><input type=text id=li-t placeholder="z. B. Technik-Check" autocomplete=off><p class=m style="margin:0">Datum</p><input type=date id=li-d value="'+t+'"><p class=m style="margin:0">Uhrzeit (optional)</p><input type=time id=li-h><p class=m style="margin:0">Ort (optional)</p><input type=text id=li-o autocomplete=off><p class=m style="margin:0">Notiz (optional)</p><textarea id=li-n rows=2></textarea><button class="p lbig" data-a=lisave>Termin speichern</button><p style="margin:10px 0 0"><button data-a=licancel>Abbrechen</button></p></div>':'<button class="p lbig" data-a=linew>＋ Neuer Termin</button>';
   const f2=m=>m.at&&m.at.toDate?m.at.toDate().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'',
   lnt='<details class=card><summary><b>Meldungen aufs Handy (ntfy)</b></summary>'+ntfyTut(true)+'</details>';
-  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+cxDash()+'<h3>Ankündigungen</h3>'+liteAnn()+'<h3>Nachrichten</h3>'+gCompose()+liteDm()+lnt+CREDIT()+'</div><button class="lchat'+(cxAny()?' cxp':'')+'" data-a=cxlite aria-label="Chats">'+ic('chat')+'Chats'+(cxAny()?'<span class=cxd style="background:#fff"></span>':'')+'</button><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
+  return '<div class=lt><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class=hello><h1>Guten Tag, Herr '+esc(liteName())+'</h1><div class=m>'+esc(fd(t))+'</div></div><span style="display:flex;align-items:center;gap:10px">'+LOGO()+'<button data-a=out>Abmelden</button></span></div>'+(err?'<p class=x>'+esc(err)+'</p>':'')+st+fm+'<h3>Anstehende Termine</h3>'+up+cxDash()+'<h3>Ankündigungen</h3>'+liteAnn()+'<h3>Nachrichten</h3>'+gCompose()+liteDm()+abTechCard()+lnt+CREDIT()+'</div><button class="lchat'+(cxAny()?' cxp':'')+'" data-a=cxlite aria-label="Chats">'+ic('chat')+'Chats'+(cxAny()?'<span class=cxd style="background:#fff"></span>':'')+'</button><button class=lhelp data-a=lihelp aria-label="Hilfe rufen">'+ic('funk')+'Technik rufen</button>'}
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{if(DEMO&&k=='tkms')return;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1073,7 +1082,7 @@ const isLive=()=>A&&mode=='live'&&!isLiteU();
 // Profi-Stil (breit): Uhr/Musik/Skript wandern in die Seitenleiste, "Zurück" führt ins Hauptmenü
 const rsCap=()=>document.documentElement.dataset.style=='pro'&&innerWidth>=1100&&isLive()&&(view=='home'||view=='show');
 function rsIsl(){
-  if(view=='show'){const T=[['board','Board & Notizen',PI.note],['ch','Kanäle','<svg viewBox="0 0 24 24">'+IC.set+'</svg>'],['sc','Szenen',PDI.doc]];
+  if(view=='show'){const T=[['ab','Ablauf','<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/></svg>'],['board','Board & Notizen',PI.note],['ch','Kanäle','<svg viewBox="0 0 24 24">'+IC.set+'</svg>'],['sc','Szenen',PDI.doc]];
     return '<div class=rsi role=tablist aria-label="Show-Bereiche">'+T.map(([k,l,i])=>'<button role=tab aria-selected='+(STV==k)+' class="'+(STV==k?'on':'')+'" data-x=svt data-k='+k+'>'+i+l.replace('&','&amp;')+'</button>').join('')+'</div>'}
   const on=k=>k=='music'?(LT=='music'||LT=='lib'):LT==k,n=TM.filter(t=>t.run||(t.done&&!t.ack)).length;
   return '<div class=rsi role=tablist aria-label="Live-Bereiche">'
@@ -1088,10 +1097,15 @@ function rsFit(){
 addEventListener('resize',rsFit);try{document.fonts&&document.fonts.ready.then(rsFit)}catch(_){}
 let _rsw=innerWidth>=1100;addEventListener('resize',()=>{const w=innerWidth>=1100;if(w!=_rsw){_rsw=w;try{render()}catch(_){}}});
 let remU=null,RS=null,RE=null,remLast=null,remPubT=0,remBeat=0,remBad='',remVT=0,primeOn=false,PDMSG='',pdSplit=lsGet('tksplit')!='0';
-function stopData(){try{ntfyStop()}catch(_){}try{cxU&&cxU();cxMU&&cxMU();cxV&&cxV()}catch(_){}cxU=cxMU=cxV=null;CX=[];CXA=[];CXB=[];CXM=[];cxOpen='';cxNew=false;[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU,meU,chtU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=meU=chtU=null;MSOK=false;CHT=[];CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
+function stopData(){try{ntfyStop()}catch(_){}try{cxU&&cxU();cxMU&&cxMU();cxV&&cxV()}catch(_){}cxU=cxMU=cxV=null;CX=[];CXA=[];CXB=[];CXM=[];cxOpen='';cxNew=false;[evU,msU,pwU,plU,plaU,memU,attU,secU,dmU,mdU,mfU,remU,callU,meU,chtU].forEach(f=>f&&f());evU=msU=pwU=plU=plaU=memU=attU=secU=dmU=mdU=mfU=remU=callU=meU=chtU=null;MSOK=false;ABOK=false;try{abtU&&abtU()}catch(_){}abtU=null;ABT=[];CHT=[];CALLS=[];callInit=true;remStop();xStop();SMD=[];SFD=[];VT=[];DM=[];vSel='';vTo=new Set();MEM=[];ATT={};PL={};PLn=false;PLA=[];acc=false;EV=[];MS=[];evLoaded=false;plRefresh()}
 function lock(){stopData();closeSubs();open=edit=null;pwErr='Das Passwort wurde geändert. Bitte neu eingeben.';lsSet('tkok_'+(U&&U.uid),'');render()}
 function startData(){
-  evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=sn.docs.map(d=>({id:d.id,...d.data()}));err='';evLoaded=true;render();calSync()},e=>{if(e.code=='permission-denied'&&!A)return lock();err='Termine konnten nicht geladen werden: '+e.message;render()});
+  {const er=e=>{if(e.code=='permission-denied'&&!A)return lock();err='Termine konnten nicht geladen werden: '+e.message;render()},mk=sn=>sn.docs.map(d=>({id:d.id,...d.data()}));
+  if(AA()){const fx=new Set();evU=onSnapshot(query(collection(db,'events'),orderBy('date')),sn=>{EV=mk(sn).filter(evVis);err='';evLoaded=true;render();calSync();
+    sn.docs.forEach(d=>{if(d.data().vis==null&&!d.metadata.hasPendingWrites&&!fx.has(d.id)){fx.add(d.id);updateDoc(doc(db,'events',d.id),{vis:'all',to:[]}).catch(()=>{})}})},er)}
+  else{const P={a:[],s:[]},mix=()=>{const m=new Map();[...P.a,...P.s].forEach(x=>m.set(x.id,x));EV=[...m.values()].filter(evVis);err='';evLoaded=true;render();calSync()};
+    const u1=onSnapshot(query(collection(db,'events'),where('vis','==','all')),sn=>{P.a=mk(sn);mix()},er),u2=onSnapshot(query(collection(db,'events'),where('to','array-contains',U.uid)),sn=>{P.s=mk(sn);mix()},er);
+    evU=()=>{u1();u2()}}}
   let init=true;
   msU=onSnapshot(query(collection(db,'messages'),orderBy('at','desc')),sn=>{
     MS=sn.docs.map(d=>({id:d.id,...d.data()}));
@@ -1099,15 +1113,15 @@ function startData(){
     init=false;render()},e=>{if(e.code=='permission-denied'&&!A)lock()});
   plU=onSnapshot(doc(db,'plans',U.uid),sn=>{PLn=sn.exists();PL=PLn?(sn.data().d||{}):{};render()},()=>{});
   {let di=true;dmU=onSnapshot(AA()?query(collection(db,'dm'),orderBy('at','desc')):query(collection(db,'dm'),where('to','array-contains',U.uid)),sn=>{DM=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.at&&b.at.seconds)||9e9)-((a.at&&a.at.seconds)||9e9));if(!di)sn.docChanges().forEach(c=>{if(c.type=='added'&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();if((d.to||[]).includes(U.uid))notify('Persönliche Nachricht','Du hast eine neue Nachricht nur für dich bekommen.');else if(A&&d.adm&&d.uid!=U.uid)notify('Nachricht an Admins',d.t)}});di=false;render()},()=>{})}
-  if(!AA()){if(isLiteU()){MSOK=true;try{setDoc(doc(db,'members',U.uid),{n:liteName(),lite:1},{merge:true}).catch(()=>{})}catch(_){}}else meU=onSnapshot(doc(db,'members',U.uid),sn=>{MSOK=sn.exists()&&sn.data().msg==1;chatSync();render()},()=>{MSOK=false;chatSync()})}
+  if(!AA()){if(isLiteU()){MSOK=true;try{setDoc(doc(db,'members',U.uid),{n:liteName(),lite:1},{merge:true}).catch(()=>{})}catch(_){}meU=onSnapshot(doc(db,'members',U.uid),sn=>{const d=sn.exists()?sn.data():{};MSOK=d.msg!==0;ABOK=d.ab==1;chatSync();render()},()=>{})}else meU=onSnapshot(doc(db,'members',U.uid),sn=>{MSOK=sn.exists()&&sn.data().msg==1;ABOK=sn.exists()&&sn.data().ab==1;chatSync();render()},()=>{MSOK=false;ABOK=false;chatSync()})}
   chatSync();cxSync();
   if(AA()&&!DEMO)try{setDoc(doc(db,'members',U.uid),{n:myN(),adm:1},{merge:true}).catch(()=>{})}catch(_){}
   if(isLite()&&!DEMO)memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>{const x=d.data();return{id:d.id,n:x.n||'',adm:x.adm||0,lite:x.lite?1:0,g:x.g==null?null:(x.g?1:0)}});render()},()=>{});
-  if(AA())secU=onSnapshot(collection(db,'secrets'),sn=>{SHW2=sn.docs.filter(d=>d.id.startsWith('show_')).map(d=>({id:d.id.slice(5),...d.data()}));VT=sn.docs.filter(d=>!d.id.startsWith('show_')&&d.id!='inventar').map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));try{invSn(sn)}catch(_){}try{shLive()}catch(_){}render()},()=>{});
+  if(AA())secU=onSnapshot(collection(db,'secrets'),sn=>{SHW2=sn.docs.filter(d=>d.id.startsWith('show_')).map(d=>({id:d.id.slice(5),...d.data()}));VT=sn.docs.filter(d=>!d.id.startsWith('show_')&&!d.id.startsWith('ab_')&&d.id!='inventar').map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));try{invSn(sn)}catch(_){}try{abSn(sn)}catch(_){}try{shLive()}catch(_){}render()},()=>{});
   if(AA()){mdU=onSnapshot(collection(db,'media'),sn=>{SMD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh();cleanCache();docRefresh()},()=>{});mfU=onSnapshot(collection(db,'mfolders'),sn=>{SFD=sn.docs.map(d=>({id:d.id,...d.data()}));plRefresh()},()=>{})}
   if(AA())plaU=onSnapshot(collection(db,'plans'),sn=>{PLA=sn.docs.map(d=>({id:d.id,n:d.data().n||'?',d:d.data().d||{}})).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});
   if(A&&U&&!U.isAnonymous&&!DEMO&&!isLiteU())remStart();xStart();callStart();ntfyListen();
-  if(AA()){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>{const x=d.data();return{id:d.id,n:x.n||'',u:x.u||'',av:x.av||'',adm:x.adm||0,msg:x.msg?1:0,lite:x.lite?1:0,g:x.g==null?null:(x.g?1:0)}}).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
+  if(AA()){memU=onSnapshot(collection(db,'members'),sn=>{MEM=sn.docs.map(d=>{const x=d.data();return{id:d.id,n:x.n||'',u:x.u||'',av:x.av||'',adm:x.adm||0,msg:x.msg?1:0,mr:x.msg==null?null:(x.msg?1:0),ab:x.ab?1:0,lite:x.lite?1:0,g:x.g==null?null:(x.g?1:0)}}).sort((a,b)=>a.n.localeCompare(b.n));render()},()=>{});attU=onSnapshot(collection(db,'attendance'),sn=>{ATT={};sn.docs.forEach(d=>ATT[d.id]=d.data().n||[]);render()},()=>{})}
   if(!DEMO&&'Notification' in window&&Notification.permission=='granted')pushOn(true);
 }
 function grant(){if(acc)return;acc=true;err='';lsSet('tkok_'+U.uid,'1');startData();render()}
@@ -1178,7 +1192,9 @@ function evc(e,big){
   +(big&&i2?`<div class=pr><span>Equipment ${i1}/${i2}</span><i><u style="width:${i1/i2*100}%"></u></i></div>`:'')
   +(big&&p2?`<div class=pr><span>Profis da ${p1}/${p2}</span><i><u style="width:${p1/p2*100}%"></u></i></div>`:'')+'</div>';
 }
-const rw=e=>`<div class=row data-a=open data-id=${e.id}><div class=dt><b>${fd(e.date,{day:'numeric'})}</b><span>${fd(e.date,{month:'short'})}</span></div><div class=rb><b>${esc(e.title)}</b><span class=m>${esc([rel(e.date),when(e)].filter(Boolean).join(' · '))}</span></div></div>`;
+const evVis=e=>AA()||!e.vis||e.vis=='all'||(e.vis=='sel'&&!!U&&(e.to||[]).includes(U.uid));
+const evLock=e=>e.vis=='adm'?' <span class=m title="Nur für Admins">🔒 Admins</span>':e.vis=='sel'?' <span class=m title="Nur für ausgewählte Personen">🔒 '+((e.to||[]).length)+'</span>':'';
+const rw=e=>`<div class=row data-a=open data-id=${e.id}><div class=dt><b>${fd(e.date,{day:'numeric'})}</b><span>${fd(e.date,{month:'short'})}</span></div><div class=rb><b>${esc(e.title)}${evLock(e)}</b><span class=m>${esc([rel(e.date),when(e)].filter(Boolean).join(' · '))}</span></div></div>`;
 const hhmm=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 function lessonNow(){
   const d=new Date(),mm=x=>{const[h,m]=x.split(':').map(Number);return h*60+m},hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),now=mm(hm),g=d.getDay();
@@ -1280,9 +1296,9 @@ function moreView(){
 const memName=m=>m.n||('Unbenannt ('+String(m.id).slice(0,6)+')');
 function peopleView(){
   const me=U&&U.uid,gs=MEM.filter(m=>m.g!=null),ot=MEM.filter(m=>m.g==null);
-  const gc=m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(m.n)}</b>${m.g?'':' <span class=x>gesperrt</span>'}<span class=m>@${esc(m.u||'?')} · Tech · Nachrichten an Admins: ${m.msg?'erlaubt':'aus'}</span></div></div><div class=stack><button data-a=gmtog data-id=${m.id}>${m.msg?'Nachrichten sperren':'Nachrichten erlauben'}</button><button data-a=grn data-id=${m.id}>Umbenennen</button><button data-a=gtog data-id=${m.id}>${m.g?'Sperren':'Freigeben'}</button><button class=x data-a=memdel data-id=${m.id}>Entfernen</button></div></div>`;
-  const rows=ot.map(m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(memName(m))}</b>${m.id==me?' <span class=m>(du)</span>':''}<span class=m>${m.adm?'Admin':m.lite?'Einfach-Zugang':'ID '+esc(String(m.id).slice(0,8))+'…'}</span></div></div>${m.id==me?'':`<div class=stack><button class=x data-a=memdel data-id=${m.id}>Löschen</button></div>`}</div>`).join('');
-  return '<h3>Techs</h3><p class=m style="margin-top:0">Nur Techs, die du hier anlegst, kommen in die App. Sie haben keine Admin-Rechte und brauchen keine E-Mail. „Sperren“ nimmt den Zugang sofort weg. Mit „Nachrichten erlauben“ darf ein Tech den Admins schreiben. Techs können ihren Namen nicht selbst ändern, das geht nur hier über „Umbenennen“.</p><div class=card><input type=text id=gnm placeholder="Name, z. B. Anna Schmidt" maxlength=40><input type=text id=gun placeholder="Benutzername, z. B. anna" maxlength=24 autocapitalize=none autocorrect=off autocomplete=off><input type=text id=gpw placeholder="Passwort (mind. 6 Zeichen)" autocomplete=off><button class=p data-a=gnew>Tech anlegen</button></div>'
+  const gc=m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(m.n)}</b>${m.g?'':' <span class=x>gesperrt</span>'}<span class=m>@${esc(m.u||'?')} · Tech · Nachrichten: ${m.msg?'erlaubt':'aus'} · Abläufe: ${m.ab?'erlaubt':'aus'}</span></div></div><div class=stack><button data-a=gmtog data-id=${m.id}>${m.msg?'Nachrichten sperren':'Nachrichten erlauben'}</button><button data-x=abtog data-id=${m.id}>${m.ab?'Abläufe sperren':'Abläufe erlauben'}</button><button data-a=grn data-id=${m.id}>Umbenennen</button><button data-a=gtog data-id=${m.id}>${m.g?'Sperren':'Freigeben'}</button><button class=x data-a=memdel data-id=${m.id}>Entfernen</button></div></div>`;
+  const rows=ot.map(m=>`<div class=card><div class=who><div class=av>${avH(m.av,m.n)}</div><div><b>${esc(memName(m))}</b>${m.id==me?' <span class=m>(du)</span>':''}<span class=m>${m.adm?'Admin':m.lite?'Einfach-Zugang':'ID '+esc(String(m.id).slice(0,8))+'…'}</span></div></div>${m.id==me?'':`<div class=stack>${m.lite&&!m.adm?`<button data-x=lmtog data-id=${m.id}>${m.mr===0?'Nachrichten erlauben':'Nachrichten sperren'}</button><button data-x=abtog data-id=${m.id}>${m.ab?'Abläufe sperren':'Abläufe erlauben'}</button>`:''}<button class=x data-a=memdel data-id=${m.id}>Löschen</button></div>`}</div>`).join('');
+  return abReqCard()+'<h3>Techs</h3><p class=m style="margin-top:0">Nur Techs, die du hier anlegst, kommen in die App. Sie haben keine Admin-Rechte und brauchen keine E-Mail. „Sperren“ nimmt den Zugang sofort weg. Mit „Nachrichten erlauben“ darf ein Tech den Admins schreiben. Techs können ihren Namen nicht selbst ändern, das geht nur hier über „Umbenennen“.</p><div class=card><input type=text id=gnm placeholder="Name, z. B. Anna Schmidt" maxlength=40><input type=text id=gun placeholder="Benutzername, z. B. anna" maxlength=24 autocapitalize=none autocorrect=off autocomplete=off><input type=text id=gpw placeholder="Passwort (mind. 6 Zeichen)" autocomplete=off><button class=p data-a=gnew>Tech anlegen</button></div>'
    +(gs.length?'<div class=cols>'+gs.map(gc).join('')+'</div>':'<p class=m>Noch keine Techs angelegt.</p>')
    +'<h3>Weitere Personen</h3><p class=m style="margin-top:0">Frühere Anmeldungen ohne Tech-Konto. Sie kommen nicht mehr in die App.</p>'+(ot.length?'<div class=cols>'+rows+'</div>':'<p class=m>Niemand.</p>')
    +(ot.length>1?'<p><button class=x data-a=memclean>Alle außer mir löschen</button></p>':'');
@@ -1353,7 +1369,7 @@ function det(){
   ].join('');
   const evAi=A?`<section class="tile"><details><summary><b>🤖 Ablaufplan per KI importieren</b></summary><p class=m style="margin:8px 0">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude) einfügen und den Ablaufplan als Text, Foto oder PDF dazugeben. 3. Die Antwort hier einfügen. Cues (nach Uhrzeit sortiert), Equipment, Profis, Aufgaben, Phasen, Eingangsliste, Kontakte und Notizen werden automatisch richtig eingetragen. Vorhandenes bleibt erhalten.</p><div class=stack><button data-a=shcopy>Prompt kopieren</button></div><textarea id=evai rows=5 placeholder="Antwort der KI hier einfügen" style="margin-top:10px"></textarea><button class=p data-a=evapply>In „${esc(e.title)}“ übernehmen</button></details></section>`:'';
   const half=[T('','Benötigt',row(e.items,'tick','d',()=>'')),tasks,T('','Profis',row(e.pros,'pres','p',x=>x.p?' ✅ da':' ⏳')),so].join('');
-  return `<div class=dhead><button data-a=back>${ic('back')}Zurück</button><button data-a=shev>${ic('share')}Teilen</button></div><h1 class="pg dtitle">${esc(e.title)}</h1><div class=dstack>${full}<div class=tgrid>${half}</div>${qa}${attSec(e)}${A?`<div class=acts><button data-a=edit>Bearbeiten</button><button class=x data-a=del>Löschen</button></div>`:''}</div>`;
+  return `<div class=dhead><button data-a=back>${ic('back')}Zurück</button><button data-a=shev>${ic('share')}Teilen</button></div><h1 class="pg dtitle">${esc(e.title)}${evLock(e)}</h1><div class=dstack>${full}<div class=tgrid>${half}</div>${qa}${attSec(e)}${A?`<div class=acts><button data-a=edit>Bearbeiten</button><button class=x data-a=del>Löschen</button></div>`:''}</div>`;
 }
 function form(){
   const e=edit,j=a=>(a||[]).map(x=>x.n).join('\n');
@@ -1361,6 +1377,7 @@ function form(){
   Titel<input type=text id=f-ti value="${esc(e.title)}">Datum<input type=date id=f-d value="${esc(e.date||sel)}">
   Von Stunde<select id=f-s1>${opt(e.s1)}</select>Bis Stunde (optional)<select id=f-s2>${opt(e.s2)}</select>
   Genaue Uhrzeit (optional)<input type=time id=f-t value="${esc(e.time)}">Da sein um (Uhrzeit, z. B. für den Aufbau)<input type=time id=f-a value="${esc(e.arr)}">Grund (z. B. Aufbau)<input type=text id=f-ar value="${esc(e.arrn)}">Ort<input type=text id=f-p value="${esc(e.place)}">Raum (z. B. 122, Aula)<input type=text id=f-rm value="${esc(e.room)}">
+  <div class=card><b>Wer sieht diesen Termin?</b><select id=f-v><option value="all"${(e.vis||'all')=='all'?' selected':''}>Alle</option><option value="adm"${e.vis=='adm'?' selected':''}>Nur Admins</option><option value="sel"${e.vis=='sel'?' selected':''}>Nur bestimmte Personen (und Admins)</option></select><div id=f-vl class=att style="margin-top:8px;display:${e.vis=='sel'?'block':'none'}">${MEM.filter(m=>!m.adm).map(m=>`<label><input type=checkbox class=f-vp data-u="${esc(m.id)}" ${(e.to||[]).includes(m.id)?'checked':''}> ${esc(memName(m))} <span class=m>${m.lite?'Einfach':'Tech'}</span></label>`).join('')||'<span class=m>Noch keine Personen angelegt</span>'}</div><p class=m style="margin:8px 0 0">Admins sehen immer alle Termine.</p></div>
   Notizen / genauere Erklärung<textarea id=f-n rows=4>${esc(e.notes)}</textarea>
   Benötigt (eine Zeile pro Ding)<textarea id=f-i rows=4>${esc(j(e.items))}</textarea>
   Profis (eine Zeile pro Person)<textarea id=f-r rows=3>${esc(j(e.pros))}</textarea>Aufgaben (eine Zeile: Aufgabe: Name, Name)<textarea id=f-tk rows=3 placeholder="Mikro: Philipp&#10;Licht: Anna, Ben">${esc((e.tasks||[]).map(x=>x.t+': '+x.n).join('\n'))}</textarea>
@@ -1385,7 +1402,7 @@ function _render(){
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&cxAny();if(view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
   const rsC=!open&&!edit&&rsCap();document.documentElement.toggleAttribute('data-rs',rsC);
-  const nav=!open&&!edit?`<nav class="tabs${A&&cxAny()?' npl':''}">${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],...(A?[['more','Mehr']]:[['msg','Chats']]),['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}${k=='more'&&A&&cxAny()?'<span class="dot pdot"></span>':''}</button>`).join('')}</nav>`:'';
+  const nav=!open&&!edit?`<nav class="tabs${A&&cxAny()?' npl':''}">${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],...(A?[['more','Mehr']]:[['msg','Chats']]),['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+(view=='msg'&&cxOpen?'':fab)+nav+(rsC?rsIsl():'');rsFit();cuesDraw();funkDraw();fkChips();
@@ -1492,13 +1509,13 @@ function ntfyTut(bare){
   return bare?body:'<div class=card><b>ntfy einrichten, Schritt für Schritt</b>'+body+'</div>';
 }
 function gCompose(){
-  if(!MSOK)return '';
+  if(!MSOK)return '<div class=card><b>Nachrichten</b><p class=m style="margin:6px 0 10px">Nachrichten an die Admins sind für dich noch nicht freigeschaltet. Du kannst eine Freischaltung anfragen.</p>'+abReqBtn('msg')+'</div>';
   return '<div class=card><b>Nachricht an die Admins</b><textarea id=mi rows=2 maxlength=500 placeholder="Deine Nachricht an die Admins …"></textarea><button class=p data-a=gmsg>An Admins senden</button><p class=m style="margin:6px 0 0">Nur die Admins sehen sie. Antworten kommen als persönliche Nachricht.</p></div>';
 }
 var meU=null,MSOK=false;
 var chtU=null,CHT=[];
 function chatSync(){
-  try{cxSync()}catch(_){}
+  try{cxSync()}catch(_){}try{abtSync()}catch(_){}
   const ok=!!(U&&acc&&(AA()||MSOK));
   if(!ok){if(chtU){try{chtU()}catch(_){}chtU=null}CHT=[];return}
   if(chtU)return;let first=true;
@@ -1612,7 +1629,7 @@ async function cxAct(a,t){
   if(a=='cxdel'&&AA()&&confirm('Diesen Chat für alle löschen?')){const id=cxOpen,ms=[...CXM];cxLeave();for(const m of ms)await deleteDoc(doc(db,'chats',id,'msgs',m.id));await deleteDoc(doc(db,'chats',id))}
 }
 document.addEventListener('input',e=>{if(e.target&&e.target.id=='cxi')cxDraft=e.target.value;if(e.target&&e.target.id=='cxn')cxName=e.target.value});
-function msgView(bare){return (bare?'':pgh('Chats'))+chBody()+(cxOpen||cxNew?'':'<h3>Ankündigungen</h3>'+msgViewOld(true))}
+function msgView(bare){return (bare?'':pgh('Chats'))+(cxOpen||cxNew?'':abTechCard())+chBody()+(cxOpen||cxNew?'':'<h3>Ankündigungen</h3>'+msgViewOld(true))}
 
 var msMode='all',msTo=new Set(),msDraft='';
 function msgViewOld(bare){
@@ -2596,7 +2613,7 @@ document.addEventListener('click',async ev=>{
     catch(x){liErr=x.code=='auth/operation-not-allowed'?'Die Anmeldung mit Passwort ist in Firebase noch nicht aktiviert.':(x.code=='auth/network-request-failed'?'Keine Internetverbindung.':'Benutzername oder Passwort stimmt nicht.');render()}}
   else if(a=='linew'){LF={};render()}
   else if(a=='licancel'){LF=null;render()}
-  else if(a=='lisave'){const d={title:$('#li-t').value.trim(),date:$('#li-d').value,time:$('#li-h').value||'',s1:0,s2:0,place:$('#li-o').value.trim(),room:'',tasks:[],arr:'',arrn:'',notes:$('#li-n').value.trim(),cues:'',plan:'',items:[],pros:[],by:U.uid};
+  else if(a=='lisave'){const d={title:$('#li-t').value.trim(),date:$('#li-d').value,time:$('#li-h').value||'',s1:0,s2:0,place:$('#li-o').value.trim(),room:'',tasks:[],arr:'',arrn:'',notes:$('#li-n').value.trim(),cues:'',plan:'',items:[],pros:[],by:U.uid,vis:'all',to:[]};
     if(!d.title||!d.date)return alert('Bitte Titel und Datum eintragen.');
     try{await addDoc(collection(db,'events'),d);ntfy('Neuer Termin',d.title+' · '+d.date,3,['calendar'],'all')}catch(x){return alert(x.message)}
     LF=null;flash('Termin gespeichert ✓');render()}
@@ -2691,13 +2708,14 @@ document.addEventListener('click',async ev=>{
   else if(a=='edit'){edit={...e};render()}
   else if(a=='save'){
     const old=edit.id?EV.find(x=>x.id==edit.id):{},was=(arr,k,n)=>!!(arr||[]).find(o=>o.n==n&&o[k]);
-    const d={title:$('#f-ti').value.trim(),date:$('#f-d').value,time:$('#f-t').value||(+$('#f-s1').value&&+$('#f-s1').value!=99?LS[+$('#f-s1').value][0]:''),s1:+$('#f-s1').value||0,s2:+$('#f-s1').value&&+$('#f-s1').value!=99?(+$('#f-s2').value||0):0,place:$('#f-p').value.trim(),room:$('#f-rm').value.trim(),tasks:parseTasks($('#f-tk').value,old.tasks),arr:$('#f-a').value||'',arrn:$('#f-ar').value.trim(),notes:$('#f-n').value.trim(),cues:$('#f-cu').value.trim(),plan:edit.plan||'',
+    const d={title:$('#f-ti').value.trim(),date:$('#f-d').value,time:$('#f-t').value||(+$('#f-s1').value&&+$('#f-s1').value!=99?LS[+$('#f-s1').value][0]:''),s1:+$('#f-s1').value||0,s2:+$('#f-s1').value&&+$('#f-s1').value!=99?(+$('#f-s2').value||0):0,place:$('#f-p').value.trim(),room:$('#f-rm').value.trim(),tasks:parseTasks($('#f-tk').value,old.tasks),arr:$('#f-a').value||'',arrn:$('#f-ar').value.trim(),notes:$('#f-n').value.trim(),cues:$('#f-cu').value.trim(),plan:edit.plan||'',vis:($('#f-v')||{}).value||'all',to:[...document.querySelectorAll('.f-vp:checked')].map(x=>x.dataset.u),
       items:lines($('#f-i').value).map(n=>({n,d:was(old.items,'d',n)})),pros:lines($('#f-r').value).map(n=>({n,p:was(old.pros,'p',n)}))};
     if(!d.title||!d.date)return alert('Titel und Datum fehlen');
+    if(d.vis!='sel')d.to=[];else if(!d.to.length)return alert('Bitte mindestens eine Person auswählen oder „Alle“ bzw. „Nur Admins“ wählen.');
     if(d.arr&&sk(d)!='99:99'&&d.arr>sk(d))return alert('„Da sein um“ muss vor dem Beginn des Termins liegen.');
     if(d.s1==99&&!d.time)return alert('Bei „Außerhalb der Schule“ bitte eine genaue Uhrzeit angeben.');
     if(d.s2&&LS[d.s2][0]<LS[d.s1][0])return alert('„Bis Stunde“ darf nicht vor „Von Stunde“ liegen');
-    try{edit.id?await updateDoc(doc(db,'events',edit.id),d):await addDoc(collection(db,'events'),d);ntfy(edit.id?'Termin geändert':'Neuer Termin',d.title+' · '+d.date,3,['calendar'],'all')}catch(x){return alert(x.message)}
+    try{edit.id?await updateDoc(doc(db,'events',edit.id),d):await addDoc(collection(db,'events'),d);ntfy(edit.id?'Termin geändert':'Neuer Termin',d.title+' · '+d.date,3,['calendar'],d.vis=='all'?'all':d.vis=='sel'?d.to:undefined)}catch(x){return alert(x.message)}
     sel=d.date;edit=null;render()}
   else if(a=='del'){if(confirm('Termin löschen?')){await deleteDoc(doc(db,'events',open));closeSubs();open=null;render()}}
   else if(a=='tick'){const n=e.items.map(x=>({...x}));n[i].d=!n[i].d;upd({items:n})}
@@ -2931,6 +2949,7 @@ function callStart(){
       if(c.type!='added'||c.doc.metadata.hasPendingWrites)return;
       const d=c.doc.data();if(d.k=='ack'){const mine=CALLS.find(x=>x.id==d.ref&&x.u===U.uid),ms0=d.at&&d.at.toMillis?d.at.toMillis():Date.now();if(mine&&d.u!==U.uid&&Date.now()-ms0<9e4){flash('✓ '+d.n+(d.r?': '+d.r:' hat quittiert'));try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}return}if(d.u===U.uid)return;
       const ms=d.at&&d.at.toMillis?d.at.toMillis():Date.now();if(Date.now()-ms>90000)return;
+      if(d.k=='req'){const w=d.w=='ab'?'Abläufe':'Nachrichten';flash('🙋 '+d.n+' bittet um Freischaltung: '+w);notify('Freischaltung angefragt',d.n+' bittet um '+w);return}
       funkAlert({...d,id:c.doc.id});
     });
     callInit=false;funkDraw();if(isLiteU())render();
@@ -3016,7 +3035,7 @@ function sbTick(){
   sbTxt('sbSv',d.song||'Nichts ausgewählt');
   { // Zustände: rot = Hilfe, gelb = Timer abgelaufen. Der grüne Fortschritt läuft getrennt und bleibt immer sichtbar.
     const act=[];
-    if(FKP.length)act.push('r');else if(d.timer.ring)act.push('y'); // Hilfe hat Vorrang vor Timer
+    if(FKP.length)act.push('r');else if(d.timer.ring)act.push('y');else if(cxAny())act.push('m'); // Hilfe vor Timer vor Nachricht
     sbLayer(act,1);
     const bar=g$('sbar'),hp=d.frac!=null&&!!d.song;
     if(bar){
@@ -3027,12 +3046,14 @@ function sbTick(){
   if(sbPl!==d.pl){sbPl=d.pl;const bp=g$('sbBp');if(bp)bp.innerHTML=d.pl?PI.pause:PI.play}
   if(FKP.length){const f=FKP[0];sbTxt('sbHv',f.lab+' · '+f.who+(FKP.length>1?'  (+'+(FKP.length-1)+')':''))}
   { // Timer abgelaufen: Bestätigen direkt in der Leiste (Hilfe hat Vorrang)
-    const bar=g$('sbar'),tal=!FKP.length&&!!d.timer.ring;
+    const bar=g$('sbar'),tal=!FKP.length&&!!d.timer.ring,tam=!FKP.length&&!tal&&cxAny();
     if(bar){
       if(bar.classList.contains('alt')!==tal)bar.classList.toggle('alt',tal);
+      if(bar.classList.contains('alm')!==tam)bar.classList.toggle('alm',tam);
       const hb=g$('sbHb');
-      if(tal){sbTxt('sbHl','Timer');sbTxt('sbHv',d.timer.l+' abgelaufen');if(hb&&hb.dataset.a!='tmok'){hb.dataset.a='tmok';hb.dataset.k=(TM.find(t=>t.done&&!t.ack)||{}).id||''}else if(hb){hb.dataset.k=(TM.find(t=>t.done&&!t.ack)||{}).id||''}}
-      else if(hb&&hb.dataset.a!='sbok'){hb.dataset.a='sbok';sbTxt('sbHl','Hilfe')}
+      if(tam){sbTxt('sbHl','Nachricht');sbTxt('sbHv','Neue Chat-Nachricht');sbTxt('sbHb','Öffnen');if(hb&&(hb.dataset.a!='view'||hb.dataset.k!='msg')){hb.dataset.a='view';hb.dataset.k='msg'}}
+      else if(tal){sbTxt('sbHb','Bestätigen');sbTxt('sbHl','Timer');sbTxt('sbHv',d.timer.l+' abgelaufen');if(hb&&hb.dataset.a!='tmok'){hb.dataset.a='tmok';hb.dataset.k=(TM.find(t=>t.done&&!t.ack)||{}).id||''}else if(hb){hb.dataset.k=(TM.find(t=>t.done&&!t.ack)||{}).id||''}}
+      else if(hb&&(hb.dataset.a!='sbok'||hb.textContent!='Bestätigen')){hb.dataset.a='sbok';sbTxt('sbHl','Hilfe');sbTxt('sbHb','Bestätigen')}
     }
   }
 }
@@ -3455,7 +3476,7 @@ function funkSend(k,why){
   addDoc(collection(db,'calls'),{k,u:U.uid,...cd,at:serverTimestamp()}).catch(x=>{if(A)fail(x)});
   ntfy('Funk: '+FK[k][0],fkWho({...cd,r:cd.r||cd.t}),k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
   if(!A||isLiteU()){FKS.at=Date.now();FKS.acks=[];fkWait()}
-  CALLS.forEach(c=>{const ms=c.at&&c.at.toMillis?c.at.toMillis():0;if(ms&&Date.now()-ms>36e5)deleteDoc(doc(db,'calls',c.id)).catch(()=>{})});
+  CALLS.forEach(c=>{const ms=c.at&&c.at.toMillis?c.at.toMillis():0;if(c.k!='req'&&ms&&Date.now()-ms>36e5)deleteDoc(doc(db,'calls',c.id)).catch(()=>{})});
   if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');else if(!AA())flash('Hilfe gesendet – die Admins wurden benachrichtigt');
   funkRedraw();setTimeout(funkRedraw,2600);
 }
@@ -3467,7 +3488,7 @@ function funkPanel(){
   const loc=(!AA()?'<p class=m style="margin:0 0 6px">Wo bist du?</p><div class=fkq style="margin:0 0 8px">'+pl.map(p=>'<button data-a=fkl data-t="'+esc(p)+'">'+esc(p)+'</button>').join('')+'</div>':'')+'<input id=fkw type=text maxlength=60 placeholder="Wo bist du? z. B. Bühne links, Regie" autocomplete=off aria-label="Standort" value="'+esc(lsGet('tkfkw')||'')+'" style="width:100%;margin:0 0 10px">';
   const st=!AA()&&FKS.at?'<div style="margin:10px 0 0">'+(FKS.acks.length?'<span class="stt ok">✓ quittiert von '+esc(FKS.acks.join(', '))+'</span>':'<span class="stt warn">Gesendet · wartet auf Quittung</span>')+'</div>':'';
   if(!AA())return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'+st+'<p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen und, wenn du willst, deinem Grund.</p>';
-  const log=CALLS.filter(c=>c.k!='ack').slice(0,6).map(c=>{const ak=fkAcks(c.id),ms=c.at&&c.at.toMillis?c.at.toMillis():Date.now(),mine=c.u===U.uid,me=ak.some(a=>a.u==U.uid),old=Date.now()-ms>12e4,chip=ak.length?'<span class="stt ok">✓ '+esc(ak.map(a=>a.n+(a.r?' ('+a.r+')':'')).join(', '))+'</span>':'<span class="stt '+(old?'bad':'warn')+'">'+(old?'nicht quittiert':'offen')+'</span>',btn=!mine&&!me&&!old?'<span class=fkr><button class=p data-a=fkack data-id="'+esc(c.id)+'">Quittieren</button>'+FKQ.slice(0,2).map(q=>'<button data-a=fkack data-id="'+esc(c.id)+'" data-r="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</span>':'';return '<div class=fl><span class=m>'+f(c.at)+'</span><div><b>'+esc((FK[c.k]||FK.help)[0])+'</b> <span class=m>'+esc(fkWho(c))+'</span><div style="margin-top:4px">'+chip+'</div></div>'+btn+'</div>'}).join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
+  const log=CALLS.filter(c=>c.k!='ack'&&c.k!='req').slice(0,6).map(c=>{const ak=fkAcks(c.id),ms=c.at&&c.at.toMillis?c.at.toMillis():Date.now(),mine=c.u===U.uid,me=ak.some(a=>a.u==U.uid),old=Date.now()-ms>12e4,chip=ak.length?'<span class="stt ok">✓ '+esc(ak.map(a=>a.n+(a.r?' ('+a.r+')':'')).join(', '))+'</span>':'<span class="stt '+(old?'bad':'warn')+'">'+(old?'nicht quittiert':'offen')+'</span>',btn=!mine&&!me&&!old?'<span class=fkr><button class=p data-a=fkack data-id="'+esc(c.id)+'">Quittieren</button>'+FKQ.slice(0,2).map(q=>'<button data-a=fkack data-id="'+esc(c.id)+'" data-r="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</span>':'';return '<div class=fl><span class=m>'+f(c.at)+'</span><div><b>'+esc((FK[c.k]||FK.help)[0])+'</b> <span class=m>'+esc(fkWho(c))+'</span><div style="margin-top:4px">'+chip+'</div></div>'+btn+'</div>'}).join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
   return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
    +'<div class=fk-row>'+['sound','light','stop'].map(k=>'<button data-a=fk data-k='+k+'>'+FK[k][0]+'</button>').join('')+'</div>'
    +'<label class=fk-sw><input type=checkbox data-a=funkrx '+(funkRx?'checked':'')+'> Funk auf diesem Gerät empfangen</label>'
@@ -3833,7 +3854,7 @@ function showBoard(){var e=shEv(),k=e?e.id:'g',P=invParts(),dt=function(n,t,b){r
  return P.chips+'<div class=shgrid2><div class=shmain><h3>Equipment-Inventar</h3>'+P.inv+'</div><div class=shside><h3>Notizen'+(e?' · '+esc(e.title):'')+'</h3><div class=card><textarea id=qnote data-k="'+esc(k)+'" rows=5 placeholder="Notizen für die Show …">'+esc(lsGet('tkqn_'+k))+'</textarea></div>'+P.pack+dt('imp','📥 Inventar per KI importieren',P.imp.replace(/<h3>.*?<\/h3>/,''))+dt('sb','🔊 Soundboard',sbHtml().replace('<h3>Soundboard</h3>',''))+'</div></div>'}
 
 // ---- Kanäle: Qu-5 lokal + S-Link Stagebox ----
-var STV=['ch','sc'].indexOf(lsGet('tkstv'))>=0?lsGet('tkstv'):'board';SHW.id=lsGet('tkshev')||SHW.id;
+var STV=['ch','sc','ab'].indexOf(lsGet('tkstv'))>=0?lsGet('tkstv'):'board';SHW.id=lsGet('tkshev')||SHW.id;
 var CHE=null;
 function chsAll(){try{return JSON.parse(lsGet('tkchs')||'{}')||{}}catch(_){return{}}}
 function chKey(){return String(CHE!=null?CHE:scGet().cur)}
@@ -3860,7 +3881,7 @@ function chText(){var o=chGet(),L=[];
  var st=saSt(o);for(var ly=0;ly<4;ly++){var a=[];for(var p=0;p<16;p++){var r=saRef(st[ly*16+p]);if(r)a.push((p+1)+': '+(saLab(o,r).n||'–')+(saRoute(o,r)?' ('+saRoute(o,r)+')':''))}if(a.length)L.push('STRIP ASSIGN · LAYER '+(ly+1)),a.forEach(function(z){L.push(z)}),L.push('')}
  return L.join('\n')}
 function chDest(o,r){var x=saRef(r);return x?CHL[x.g]+' '+(x.i+1)+(o[x.g][x.i]?' · '+o[x.g][x.i]:''):''}
-function showTab(){return pgh('Utility')+'<div class=sbtabs>'+[['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ch'?chView():STV=='sc'?scView():showBoard())}
+function showTab(){return pgh('Utility')+'<div class=sbtabs>'+[['ab','📥 Ablauf'],['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ab'?abView():STV=='ch'?chView():STV=='sc'?scView():showBoard())}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare],[data-x=chv]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
  if(a=='svt'){STV=b.dataset.k;lsSet('tkstv',STV);render()}
  else if(a=='chv'){CHV=b.dataset.k;lsSet('tkchv',CHV);SAD.sel=null;render()}
@@ -3868,6 +3889,125 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  else if(a=='chclr'){if(confirm('Diese Tabelle leeren?')){o[g]=[];if(g=='mx')o.mxd=[];chPut(o);render()}}
  else{var t=chText();if(navigator.share)navigator.share({title:'Kanalliste',text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){flash('Kopiert')},function(){})}});
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('mxs'))return;var o=chGet(),d=o.mxd.slice();d[+t.dataset.k]=t.value;o.mxd=d;chPut(o);shSaveSoon();if(document.getElementById('sd'))sdDraw();else render()});
+
+// ---- Ablauf: KI-Import + Speicher in der Utility-Insel (unabhängig von Szenen und Terminen) ----
+// Sync zwischen Admins: je Ablauf ein Dokument secrets/ab_<id>. Freigabe für Crew: Kopie in ablaeufe/<id> (sh=1).
+var ABD={n:'',t:'',o:null,ev:''},abtU=null,ABT=[],ABOK=false,ABTO=null;
+function abGet(){try{var a=JSON.parse(lsGet('tkabl')||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}}
+function abLoc(a){lsSet('tkabl',JSON.stringify(a))}
+function abPubErr(x){if(x&&x.code=='permission-denied')alert('Freigeben nicht möglich: In Firestore fehlt die Regel für die Sammlung „ablaeufe“. Der Ablauf bleibt für Admins gespeichert.');else flash('Freigabe nicht möglich')}
+function abPub(p){return p.sh?setDoc(doc(db,'ablaeufe',p.id),{name:p.name,at:p.at,sh:1,by:myN(),j:JSON.stringify(p.d)}).catch(abPubErr):deleteDoc(doc(db,'ablaeufe',p.id)).catch(function(){})}
+function abSave(p){
+ var L=abGet(),i=L.findIndex(function(x){return x.id==p.id});if(i<0)L.push(p);else L[i]=p;abLoc(L);
+ if(!A||DEMO)return Promise.resolve();
+ return setDoc(doc(db,'secrets','ab_'+p.id),{k:'ab',name:p.name,at:p.at,sh:p.sh?1:0,by:myN(),j:JSON.stringify(p.d)}).then(function(){return abPub(p)},function(){flash('⚠ Nur lokal gespeichert (Cloud nicht erreichbar)')})}
+function abDel(id){abLoc(abGet().filter(function(x){return x.id!=id}));if(!A||DEMO)return;deleteDoc(doc(db,'secrets','ab_'+id)).catch(function(){flash('Löschen in der Cloud nicht möglich')});deleteDoc(doc(db,'ablaeufe',id)).catch(function(){})}
+function abSn(sn){
+ if(!A)return;var L=[],have={};
+ sn.docs.forEach(function(d){if(d.id.indexOf('ab_')!=0)return;var x=d.data();try{var p={id:d.id.slice(3),name:x.name||'Ablauf',at:x.at||0,sh:x.sh?1:0,d:JSON.parse(x.j)};L.push(p);have[p.id]=1}catch(_){}});
+ if(!lsGet('tkabmig')&&!sn.metadata.fromCache){lsSet('tkabmig','1');abGet().forEach(function(p){if(!have[p.id]){L.push(p);setDoc(doc(db,'secrets','ab_'+p.id),{k:'ab',name:p.name,at:p.at,sh:p.sh?1:0,by:myN(),j:JSON.stringify(p.d)}).catch(function(){})}})}
+ else if(sn.metadata.fromCache&&!L.length)return;
+ abLoc(L)}
+function abtSync(){
+ var ok=!!(U&&acc&&!AA()&&ABOK);
+ if(!ok){if(abtU){try{abtU()}catch(_){}abtU=null}ABT=[];return}
+ if(abtU)return;
+ abtU=onSnapshot(query(collection(db,'ablaeufe'),where('sh','==',1)),function(sn){ABT=sn.docs.map(function(d){var x=d.data();try{return{id:d.id,name:x.name||'Ablauf',at:x.at||0,d:JSON.parse(x.j)}}catch(_){return null}}).filter(Boolean).sort(function(a,b){return b.at-a.at});render()},function(){ABT=[];abtU=null})}
+function abCnt(d){return(d.cues||[]).length+(d.items||[]).length+(d.pros||[]).length+(d.tasks||[]).length+(d.phases||[]).length+(d.inputs||[]).length+(d.contacts||[]).length+(d.venue?1:0)+(d.notes?1:0)}
+function abParse(t){
+ var m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('Kein JSON gefunden. Füge die Antwort der KI komplett ein.');
+ var o;try{o=JSON.parse(m[0])}catch(_){throw new Error('Der Code ist nicht lesbar. Bitte die KI die Antwort nochmal im genauen Format ausgeben lassen.')}
+ var ar=function(v){return Array.isArray(v)?v:[]},tm=function(x){var r=/^\s*(\d{1,2})[:.](\d{2})/.exec(x);return r?(+r[1])*60+(+r[2]):null};
+ var cu=ar(o.cues).map(shS).filter(Boolean);
+ if(cu.length>1&&cu.every(function(x){return tm(x)!==null}))cu=cu.map(function(x,i){return[x,i]}).sort(function(p,q){return tm(p[0])-tm(q[0])||p[1]-q[1]}).map(function(p){return p[0]});
+ var ar2=shS(o.arr).match(/^(\d{1,2}):(\d{2})$/);
+ return{notes:shS(o.notes),arr:ar2?ar2[1].padStart(2,'0')+':'+ar2[2]:'',arrn:shS(o.arrn),place:shS(o.place),room:shS(o.room),cues:cu,
+  items:ar(o.items).map(shS).filter(Boolean),pros:ar(o.pros).map(shS).filter(Boolean),
+  tasks:ar(o.tasks).map(function(x){return{t:shS(x&&x.t),n:shS(x&&x.n)}}).filter(function(x){return x.t}),
+  phases:ar(o.phases).map(function(x){return{p:shS(x&&x.p)||'Sonstiges',n:shS(x&&x.n)}}).filter(function(x){return x.n}),
+  inputs:ar(o.inputs).map(function(x){return{c:shS(x&&x.c),s:shS(x&&x.s),w:shS(x&&x.w),n:shS(x&&x.n)}}).filter(function(x){return x.s||x.w}),
+  venue:shS(o.venue),contacts:ar(o.contacts).map(function(x){return{n:shS(x&&x.n),t:shS(x&&x.t),r:shS(x&&x.r)}}).filter(function(x){return x.n})}
+}
+function abText(p){var d=p.d,L=[p.name,''],S=function(h,a){if(a&&a.length){L.push(h);a.forEach(function(z){L.push(z)});L.push('')}};
+ if(d.arr)L.push('Da sein um '+d.arr+(d.arrn?' ('+d.arrn+')':''),'');
+ if(d.place||d.room)L.push([d.place,d.room].filter(Boolean).join(' · '),'');
+ S('ABLAUF',d.cues.map(function(c,i){return(i+1)+'. '+c}));
+ var g={};d.phases.forEach(function(x){(g[x.p]=g[x.p]||[]).push(x.n)});Object.keys(g).forEach(function(k){S('PHASE '+k.toUpperCase(),g[k].map(function(n){return'- '+n}))});
+ S('EINGANGSLISTE',d.inputs.map(function(x){return[x.c,x.s,x.w,x.n].filter(Boolean).join(' | ')}));
+ S('EQUIPMENT',d.items.map(function(x){return'- '+x}));S('PROFIS',d.pros.map(function(x){return'- '+x}));
+ S('AUFGABEN',d.tasks.map(function(x){return'- '+x.t+(x.n?' ('+x.n+')':'')}));
+ if(d.venue)S('RAUM',[d.venue]);
+ S('KONTAKTE',d.contacts.map(function(x){return'- '+x.n+(x.r?' ('+x.r+')':'')+(x.t?': '+x.t:'')}));
+ if(d.notes)S('NOTIZEN',[d.notes]);
+ return L.join('\n').trim()}
+function abDetail(p){var d=p.d,o='',S=function(h,b){return b?'<h4>'+h+'</h4>'+b:''},ul=function(a){return a.length?'<ul>'+a.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':''};
+ if(d.arr||d.place||d.room)o+='<p class=m style="margin:0">'+[d.arr?'Da sein um <b style="color:var(--t)">'+esc(d.arr)+'</b>'+(d.arrn?' ('+esc(d.arrn)+')':''):'',esc([d.place,d.room].filter(Boolean).join(' · '))].filter(Boolean).join('<br>')+'</p>';
+ o+=S('Ablauf',d.cues.length?'<ol>'+d.cues.map(function(c){return'<li>'+esc(c)+'</li>'}).join('')+'</ol>':'');
+ var g={};d.phases.forEach(function(x){(g[x.p]=g[x.p]||[]).push(x.n)});
+ o+=S('Phasen',Object.keys(g).map(function(k){return'<b>'+esc(k)+'</b>'+ul(g[k])}).join(''));
+ o+=S('Eingangsliste',d.inputs.length?'<div style="overflow-x:auto"><table class=shtb><tr><th>Kanal</th><th>Quelle</th><th>Wer</th><th>Notiz</th></tr>'+d.inputs.map(function(x){return'<tr><td>'+esc(x.c)+'</td><td>'+esc(x.s)+'</td><td>'+esc(x.w)+'</td><td>'+esc(x.n)+'</td></tr>'}).join('')+'</table></div>':'');
+ o+=S('Equipment',ul(d.items));o+=S('Profis',ul(d.pros));
+ o+=S('Aufgaben',ul(d.tasks.map(function(x){return x.t+(x.n?' · '+x.n:'')})));
+ o+=S('Raum',d.venue?'<div style="white-space:pre-wrap">'+esc(d.venue)+'</div>':'');
+ o+=S('Kontakte',d.contacts.map(function(x){return'<div style="margin:6px 0"><b>'+esc(x.n)+'</b>'+(x.r?' <span class=m>'+esc(x.r)+'</span>':'')+(x.t?'<br><a href="tel:'+esc(String(x.t).replace(/[^\d+]/g,''))+'">📞 '+esc(x.t)+'</a>':'')+'</div>'}).join(''));
+ o+=S('Notizen',d.notes?'<div style="white-space:pre-wrap">'+esc(d.notes)+'</div>':'');
+ return'<div class=abl-d>'+o+'</div>'}
+function abReqBtn(w){var t=+lsGet('tkreq_'+w)||0;return Date.now()-t<432e5?'<button disabled>✓ Anfrage gesendet</button>':'<button class=p data-x=abreq data-k="'+w+'">Freischaltung anfragen</button>'}
+function abTechCard(){
+ if(AA()||!U)return '';
+ if(!ABOK)return '<h3>Abläufe</h3><div class=card><p class=m style="margin:0 0 10px">Abläufe sind für dich noch nicht freigeschaltet. Du kannst eine Freischaltung bei den Admins anfragen.</p>'+abReqBtn('ab')+'</div>';
+ return '<h3>Abläufe</h3>'+(ABT.length?ABT.map(function(p){var op=ABTO==p.id,dt=p.at?new Date(p.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+  return '<div class=card><div class=chh><div><b>'+esc(p.name)+'</b><div class=m style="font-size:13px">'+dt+'</div></div></div><div class=stack><button data-x=abtv data-k="'+esc(p.id)+'">'+(op?'Zuklappen':'Ansehen')+'</button><button data-x=abtsh data-k="'+esc(p.id)+'">📤 Teilen</button></div>'+(op?abDetail(p):'')+'</div>'}).join(''):'<p class=m>Die Admins haben noch keinen Ablauf für dich freigegeben.</p>')}
+function abReqs(){var seen={},o=[];CALLS.filter(function(c){return c.k=='req'}).forEach(function(c){var key=c.u+'|'+c.w;if(seen[key])return;seen[key]=1;var m=MEM.find(function(x){return x.id==c.u});if(!m)return;var done=c.w=='ab'?m.ab:(m.lite?m.mr!==0:m.msg);if(!done)o.push({c:c,m:m})});return o}
+function abReqCard(){var r=abReqs();if(!r.length)return '';return '<h3>Anfragen</h3>'+r.map(function(x){var w=x.c.w=='ab'?'Abläufe':'Nachrichten';return '<div class=card><b>'+esc(memName(x.m))+'</b><span class=m style="display:block">bittet um Freischaltung: '+w+'</span><div class=stack><button class=p data-x=reqok data-id="'+esc(x.m.id)+'" data-k="'+esc(x.c.w)+'">Erlauben</button><button class=x data-x=reqno data-id="'+esc(x.c.id)+'">Ablehnen</button></div></div>'}).join('')}
+function abView(){
+ var L=abGet().slice().sort(function(a,b){return(b.at||0)-(a.at||0)}),l=SE().filter(function(e){return e.date>=today()}),e=shEv(),
+  ev=ABD.ev&&l.some(function(x){return x.id==ABD.ev})?ABD.ev:(e?e.id:'');
+ var h='<div class=card><b>📥 Ablaufplan per KI importieren</b><p class=m style="margin:6px 0 10px">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude) einfügen und den Ablaufplan als Text, Foto oder PDF dazugeben. 3. Antwort hier einfügen. Der Plan wird gespeichert und mit allen Admins synchronisiert, ganz ohne Termin oder Szene.</p>'
+  +'<button data-x=abcp>📋 Prompt kopieren</button>'
+  +'<input type=text id=abn maxlength=60 placeholder="Name, z. B. Weihnachtskonzert" autocomplete=off value="'+esc(ABD.n)+'" style="margin-top:12px">'
+  +'<textarea id=abin rows=5 placeholder="Antwort der KI hier einfügen" style="margin-top:10px">'+esc(ABD.t)+'</textarea>'
+  +'<button class=p data-x=abimp>Importieren &amp; speichern</button></div>';
+ h+='<h3>Gespeicherte Abläufe'+(L.length?' · '+L.length:'')+'</h3>';
+ if(!L.length)return h+'<p class=m>Noch nichts gespeichert. Importierte Abläufe liegen hier, sind für alle Admins sichtbar und unabhängig von Szenen.</p>';
+ h+='<p class=m style="margin-top:0">„Für Crew freigeben“ macht einen Ablauf für Techs und Einfach-Zugänge sichtbar, die du unter Mehr → Personen für Abläufe erlaubt hast.</p>';
+ if(l.length)h+='<div class=card><label>Ziel-Termin zum Übernehmen<select id=abev>'+l.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id==ev?' selected':'')+'>'+esc(x.date.slice(5))+' · '+esc(x.title)+'</option>'}).join('')+'</select></label><p class="m abl-hint" style="margin:8px 0 0">Beim Übernehmen kommen Cues, Equipment, Phasen, Eingangsliste u. a. in den Termin. Vorhandenes bleibt erhalten.</p></div>';
+ return h+L.map(function(p){var op=ABD.o==p.id,dt=p.at?new Date(p.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+  return'<div class=card><div class=chh><div><b>'+esc(p.name)+'</b><div class=m style="font-size:13px">'+dt+' · '+abCnt(p.d)+' Einträge'+(p.sh?' · 👥 für Crew freigegeben':'')+'</div></div><span class=stc>'+p.d.cues.length+' Cues</span></div>'
+   +'<div class=stack><button data-x=abopen data-k="'+esc(p.id)+'">'+(op?'Zuklappen':'Ansehen')+'</button>'+(l.length?'<button class=p data-x=abapp data-k="'+esc(p.id)+'">In Termin übernehmen</button>':'')+'<button class="'+(p.sh?'p':'')+'" data-x=abfr data-k="'+esc(p.id)+'">'+(p.sh?'✓ Für Crew freigegeben':'👥 Für Crew freigeben')+'</button><button data-x=absh data-k="'+esc(p.id)+'">📤 Teilen</button><button data-x=abren data-k="'+esc(p.id)+'" aria-label="Umbenennen">✎</button><button class=x data-x=abdel data-k="'+esc(p.id)+'" aria-label="Löschen">✕</button></div>'
+   +(op?abDetail(p):'')+'</div>'}).join('')}
+document.addEventListener('input',function(e){var t=e.target;if(!t)return;if(t.id=='abn')ABD.n=t.value;else if(t.id=='abin')ABD.t=t.value});
+document.addEventListener('change',function(e){if(e.target&&e.target.id=='abev')ABD.ev=e.target.value});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x^=ab]');if(!b)return;var a=b.dataset.x,k=b.dataset.k;
+ if(a=='abreq'){var w=k=='ab'?'ab':'msg';if(!U)return;lsSet('tkreq_'+w,String(Date.now()));
+  addDoc(collection(db,'calls'),Object.assign({k:'req',w:w,u:U.uid,n:myN(),at:serverTimestamp()},isLiteU()?{l:1}:{})).catch(function(){});
+  try{ntfy('Freischaltung angefragt',myN()+' bittet um '+(w=='ab'?'Abläufe':'Nachrichten'),3,['raising_hand'])}catch(_){}
+  flash('Anfrage an die Admins gesendet');render();return}
+ if(a=='abtv'){ABTO=ABTO==k?null:k;render();return}
+ if(a=='abtsh'){var q=ABT.find(function(x){return x.id==k});if(q)shareText(q.name,abText(q));return}
+ var L=abGet(),p=L.find(function(x){return x.id==k});
+ if(a=='abcp'){try{navigator.clipboard.writeText(SHP).then(function(){flash('Prompt kopiert')},function(){prompt('Prompt kopieren:',SHP)})}catch(_){prompt('Prompt kopieren:',SHP)}}
+ else if(a=='abimp'){var d;try{d=abParse(ABD.t)}catch(x){alert(x.message);return}
+  if(!abCnt(d)){alert('In dieser Antwort steht nichts, was sich übernehmen lässt.');return}
+  var nm=(ABD.n||'').trim().slice(0,60)||('Ablauf '+new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})),id='ab'+Date.now().toString(36);
+  abSave({id:id,name:nm,at:Date.now(),sh:0,d:d});ABD.n='';ABD.t='';ABD.o=id;flash('Ablauf gespeichert');render()}
+ else if(a=='abopen'){ABD.o=ABD.o==k?null:k;render()}
+ else if(a=='abfr'&&p){p.sh=p.sh?0:1;abSave(p).then(function(){flash(p.sh?'Für Crew freigegeben':'Freigabe zurückgenommen')});render()}
+ else if(a=='abapp'&&p){var sel=document.getElementById('abev'),id2=(sel&&sel.value)||ABD.ev||(shEv()||{}).id,e=EV.find(function(x){return x.id==id2});if(!e){alert('Bitte zuerst einen Termin wählen.');return}
+  if(!confirm('„'+p.name+'“ in den Termin „'+e.title+'“ übernehmen?\n\nVorhandenes bleibt erhalten, Neues wird ergänzt.'))return;
+  shApply(e,JSON.stringify(p.d)).then(function(n){flash(n+' Einträge in „'+e.title+'“ übernommen')}).catch(function(x){alert(x&&x.message||'Übernehmen nicht möglich')})}
+ else if(a=='absh'&&p)shareText(p.name,abText(p));
+ else if(a=='abren'&&p){var n=prompt('Neuer Name',p.name);if(n===null)return;n=n.trim().slice(0,60);if(!n)return;p.name=n;abSave(p);render()}
+ else if(a=='abdel'&&p){if(!confirm('Ablauf „'+p.name+'“ für alle Admins löschen?'))return;abDel(k);if(ABD.o==k)ABD.o=null;render()}});
+// Freischaltungen (Admin): Abläufe / Nachrichten pro Person, Anfragen annehmen oder ablehnen
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=abtog],[data-x=lmtog],[data-x=reqok],[data-x=reqno]');if(!b||!AA())return;var a=b.dataset.x,id=b.dataset.id,m=MEM.find(function(x){return x.id==id}),bad=function(){flash('Änderung nicht möglich')};
+ if(a=='reqno'){deleteDoc(doc(db,'calls',id)).catch(bad);return}
+ if(!m)return;
+ if(a=='abtog')updateDoc(doc(db,'members',id),{ab:m.ab?0:1}).catch(bad);
+ else if(a=='lmtog')updateDoc(doc(db,'members',id),{msg:m.mr===0?1:0}).catch(bad);
+ else updateDoc(doc(db,'members',id),b.dataset.k=='ab'?{ab:1}:{msg:1}).then(function(){flash('Freigeschaltet: '+memName(m))}).catch(bad)});
+
+document.addEventListener('change',function(e){if(e.target&&e.target.id=='f-v'){var l=document.getElementById('f-vl');if(l)l.style.display=e.target.value=='sel'?'block':'none'}});
 
 // ---- Strip Assign (4 Layer × 16 Strips, Drag & Drop) ----
 var SAD={sel:null,fl:'in',ly:Math.min(3,Math.max(0,+lsGet('tksaly')||0)),nc:0},DR=null;
