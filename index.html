@@ -358,6 +358,7 @@ html[data-style=pro][data-bg=tech]:not([data-stage]) body::after{content:"";posi
 html[data-rs]{--rsgap:8px}
 html[data-rs] #live .lseg{display:none}
 html[data-rs] .hello{visibility:hidden}
+html[data-rs] .ph{min-height:66px}html[data-rs] .ph h1{visibility:hidden}html[data-rs] .sbtabs{display:none}
 .rsi{position:fixed;z-index:41;left:calc(84px + var(--rsgap,8px));top:24px;height:66px;display:flex;align-items:stretch;gap:4px;padding:5px;border-radius:22px;background:var(--c);border:1px solid var(--b);box-shadow:var(--sh);animation:rsin .22s ease-out}
 .rsi::before{content:"";position:absolute;left:calc(-1 * var(--rsgap,8px));top:50%;width:var(--rsgap,8px);height:2px;margin-top:-1px;background:var(--bi)}
 .rsi button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:none;border:0;box-shadow:none;font-size:14px;font-weight:600;white-space:nowrap;padding:0 18px;border-radius:17px;color:var(--m)}
@@ -880,14 +881,16 @@ html.mfit #lpm>.pcard .pnow,html.spfit #spp .spc .pnow{font-size:24px;-webkit-li
 .spei svg{width:30px;height:30px}
 /* Demo-Leiste im Show-Modus: schmale Kapsel oben mittig, verdeckt keine Tabs mehr */
 @media(min-width:720px){
-html[data-lv] .dmb{position:fixed;top:calc(3px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 16px);padding:2px 4px 2px 12px;gap:6px;z-index:90;box-shadow:0 4px 14px rgba(255,138,61,.35)}
-html[data-lv] .dmb .dml{font-size:12px}
-html[data-lv] .dmb .seg{margin:0 0 0 4px;padding:2px}
-html[data-lv] .dmb .seg button{padding:3px 10px;font-size:12px;min-height:0}
-html[data-lv] .dmb .dmx{padding:3px 10px;font-size:12px;min-height:0}
+html:is([data-lv],[data-rs]) .dmb{position:fixed;top:calc(3px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 16px);padding:2px 4px 2px 12px;gap:6px;z-index:90;box-shadow:0 4px 14px rgba(255,138,61,.35)}
+html:is([data-lv],[data-rs]) .dmb .dml{font-size:12px}
+html:is([data-lv],[data-rs]) .dmb .seg{margin:0 0 0 4px;padding:2px}
+html:is([data-lv],[data-rs]) .dmb .seg button{padding:3px 10px;font-size:12px;min-height:0}
+html:is([data-lv],[data-rs]) .dmb .dmx{padding:3px 10px;font-size:12px;min-height:0}
 }
 /* Skript offen: Tab-Leiste oben weg, sie überdeckt sonst das Skript. Zurück geht es mit dem Pfeil im Skript-Kopf. */
 html.pdopen .rsi{display:none!important}
+/* Ohne Seitenleiste (Herr Schem, Login, Formulare) wird der Inhalt wirklich zentriert */
+html[data-style=pro]:not(:has(nav.tabs)) body{margin-left:0}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -978,8 +981,10 @@ let mode=lsGet('tkmode')=='live'?'live':'plan';
 const IPAD=/iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const isLive=()=>A&&mode=='live'&&!isLiteU();
 // Profi-Stil (breit): Uhr/Musik/Skript wandern in die Seitenleiste, "Zurück" führt ins Hauptmenü
-const rsCap=()=>document.documentElement.dataset.style=='pro'&&innerWidth>=1100&&isLive()&&view=='home';
+const rsCap=()=>document.documentElement.dataset.style=='pro'&&innerWidth>=1100&&isLive()&&(view=='home'||view=='show');
 function rsIsl(){
+  if(view=='show'){const T=[['board','Board & Notizen',PI.note],['ch','Kanäle','<svg viewBox="0 0 24 24">'+IC.set+'</svg>'],['sc','Szenen',PDI.doc]];
+    return '<div class=rsi role=tablist aria-label="Show-Bereiche">'+T.map(([k,l,i])=>'<button role=tab aria-selected='+(STV==k)+' class="'+(STV==k?'on':'')+'" data-x=svt data-k='+k+'>'+i+l.replace('&','&amp;')+'</button>').join('')+'</div>'}
   const on=k=>k=='music'?(LT=='music'||LT=='lib'):LT==k,n=TM.filter(t=>t.run||(t.done&&!t.ack)).length;
   return '<div class=rsi role=tablist aria-label="Live-Bereiche">'
    +[['clock','Uhr & Timer',PI.clock],['music','Musik',PI.note],['pdf','Skript',PDI.doc]].map(([k,l,i])=>'<button role=tab aria-selected='+on(k)+' class="'+(on(k)?'on':'')+'" data-a=rslt data-k='+k+'>'+i+l.replace('&','&amp;')+(k=='clock'?'<span class=dot id=rtb'+(n?'':' hidden')+'></span>':'')+'</button>').join('')+'</div>';
@@ -2376,14 +2381,15 @@ document.addEventListener('click',async ev=>{
     try{await addDoc(collection(db,'events'),d);ntfy('Neuer Termin',d.title+' · '+d.date,3,['calendar'],'all')}catch(x){return alert(x.message)}
     LF=null;flash('Termin gespeichert ✓');render()}
   else if(a=='lidel'){if(confirm('Diesen Termin wirklich löschen?')){try{await deleteDoc(doc(db,'events',t.dataset.id))}catch(x){alert(x.message)}}}
-  else if(a=='lihelp'){funkSend('help','');render();setTimeout(render,2700)}
+  else if(a=='lihelp'){funkOpen=true;funkDraw();fkChips();setTimeout(()=>{const w=g$('fkw');if(w&&!w.value)w.focus()},80)}
+  else if(a=='fkl'){const w=g$('fkw');if(w){w.value=t.dataset.t;lsSet('tkfkw',w.value);const r=g$('fkr');if(r)r.focus()}}
   else if(a=='guest'){const nm=($('#gn')&&$('#gn').value||'').trim();if(nm.length<2)return alert('Bitte gib deinen Namen ein.');
     const pw=($('#pw')&&$('#pw').value||'').trim();if(!pw)return alert('Bitte gib das Zugangspasswort ein.');lsSet('tkpw',pw);
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
   else if(a=='rslt'){const k=t.dataset.k;if(k=='music'&&LT=='music'){const b=document.querySelector('#msrc [data-k='+(SRC()=='spotify'?'local':'spotify')+']');b&&b.click()}else setLT(k)}
   else if(a=='view'){let k=t.dataset.k;sub='';if(k=='msg'&&A){k='more';sub='msg'}view=k;if(view=='you')SIGok=false;render()}
   else if(a=='sub'){sub=t.dataset.k;render()}
-  else if(a=='fkq')funkSend('help',t.dataset.t);
+  else if(a=='fkq'){funkSend('help',t.dataset.t);if(isLiteU())setTimeout(()=>{funkOpen=false;funkDraw();render()},1400)}
   else if(a=='phtog'){const ev=e||shEv();if(ev&&A){const ph=((ev.show&&ev.show.ph)||[]).map(x=>({...x}));if(ph[i]){ph[i].d=!ph[i].d;updateDoc(doc(db,'events',ev.id),{show:{...(ev.show||{}),ph}})}}}
   else if(a=='cgo'||a=='cgb'||a=='cgr'){const ev=shEv();if(ev){const cu=lines(ev.cues||''),k='tkcg_'+ev.id;let n=Math.min(+lsGet(k)||0,cu.length);
     if(a=='cgo'&&n<cu.length){const c=cu[n],tm=c.match(/^(\d{1,2}):(\d{2})/),nw=new Date(),df=tm?(nw.getHours()*60+nw.getMinutes())-(+tm[1]*60+ +tm[2]):null,lg=shJ('tkcgl_'+ev.id);lg.push(nw.toLocaleTimeString('de-DE')+' · '+c+(df==null?'':' ('+(df>0?'+':'')+df+' min)'));lsSet('tkcgl_'+ev.id,JSON.stringify(lg.slice(-50)));n++;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
@@ -3217,7 +3223,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='
 function funkSend(k,why){
   if(!U||!FK[k])return;
   if(!A&&k!='help')return;
-  if(Date.now()-funkLast<(A?3000:10000)){if(!A)flash('Hilfe wurde gerade erst gesendet');return}
+  if(Date.now()-funkLast<(AA()?3000:10000)){if(!AA())flash('Hilfe wurde gerade erst gesendet');return}
   funkLast=Date.now();
   const g=String(why||'').replace(/\s+/g,' ').trim().slice(0,140),gi=g$('fkr');if(gi)gi.value='';
   const e=EV.find(x=>x.date==today());
@@ -3227,16 +3233,17 @@ function funkSend(k,why){
   ntfy('Funk: '+FK[k][0],fkWho({...cd,r:cd.r||cd.t}),k=='help'?5:4,[k=='help'?'rotating_light':'loudspeaker']);
   if(!A||isLiteU()){FKS.at=Date.now();FKS.acks=[];fkWait()}
   CALLS.forEach(c=>{const ms=c.at&&c.at.toMillis?c.at.toMillis():0;if(ms&&Date.now()-ms>36e5)deleteDoc(doc(db,'calls',c.id)).catch(()=>{})});
-  if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');else if(!A)flash('Hilfe gesendet – die Admins wurden benachrichtigt');
+  if(!navigator.onLine)flash('Kein Netz: wird gesendet, sobald wieder Verbindung da ist');else if(!AA())flash('Hilfe gesendet – die Admins wurden benachrichtigt');
   funkRedraw();setTimeout(funkRedraw,2600);
 }
 function funkRedraw(){funkDraw();if(isLiteU())render();if(view=='more'&&sub=='funk')render()}
 function funkPanel(){
   const f=t=>t&&t.toDate?t.toDate().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
   const sent=Date.now()-funkLast<2500;
-  const loc='<input id=fkw type=text maxlength=60 placeholder="Wo bist du? z. B. Bühne links, Regie" autocomplete=off aria-label="Standort" value="'+esc(lsGet('tkfkw')||'')+'" style="width:100%;margin:0 0 10px">';
-  const st=!A&&FKS.at?'<div style="margin:10px 0 0">'+(FKS.acks.length?'<span class="stt ok">✓ quittiert von '+esc(FKS.acks.join(', '))+'</span>':'<span class="stt warn">Gesendet · wartet auf Quittung</span>')+'</div>':'';
-  if(!A)return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'+st+'<p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen und, wenn du willst, deinem Grund.</p>';
+  const pl=(()=>{const q=new Set(['Aula','Mensa','Sporthalle']);EV.forEach(e=>[e.room,e.place].forEach(x=>{x=String(x||'').trim();if(x&&x.length<=24)q.add(x)}));return [...q].slice(0,8)})();
+  const loc=(!AA()?'<p class=m style="margin:0 0 6px">Wo bist du?</p><div class=fkq style="margin:0 0 8px">'+pl.map(p=>'<button data-a=fkl data-t="'+esc(p)+'">'+esc(p)+'</button>').join('')+'</div>':'')+'<input id=fkw type=text maxlength=60 placeholder="Wo bist du? z. B. Bühne links, Regie" autocomplete=off aria-label="Standort" value="'+esc(lsGet('tkfkw')||'')+'" style="width:100%;margin:0 0 10px">';
+  const st=!AA()&&FKS.at?'<div style="margin:10px 0 0">'+(FKS.acks.length?'<span class="stt ok">✓ quittiert von '+esc(FKS.acks.join(', '))+'</span>':'<span class="stt warn">Gesendet · wartet auf Quittung</span>')+'</div>':'';
+  if(!AA())return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'+st+'<p class=m style="margin:10px 2px 0">Ein Tipp schickt allen Admins sofort eine Meldung mit deinem Namen und, wenn du willst, deinem Grund.</p>';
   const log=CALLS.filter(c=>c.k!='ack').slice(0,6).map(c=>{const ak=fkAcks(c.id),ms=c.at&&c.at.toMillis?c.at.toMillis():Date.now(),mine=c.u===U.uid,me=ak.some(a=>a.u==U.uid),old=Date.now()-ms>12e4,chip=ak.length?'<span class="stt ok">✓ '+esc(ak.map(a=>a.n+(a.r?' ('+a.r+')':'')).join(', '))+'</span>':'<span class="stt '+(old?'bad':'warn')+'">'+(old?'nicht quittiert':'offen')+'</span>',btn=!mine&&!me&&!old?'<span class=fkr><button class=p data-a=fkack data-id="'+esc(c.id)+'">Quittieren</button>'+FKQ.slice(0,2).map(q=>'<button data-a=fkack data-id="'+esc(c.id)+'" data-r="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</span>':'';return '<div class=fl><span class=m>'+f(c.at)+'</span><div><b>'+esc((FK[c.k]||FK.help)[0])+'</b> <span class=m>'+esc(fkWho(c))+'</span><div style="margin-top:4px">'+chip+'</div></div>'+btn+'</div>'}).join('')||'<p class=m style="margin:6px 0 0">Noch keine Funkrufe.</p>';
   return loc+'<input id=fkr type=text maxlength=140 placeholder="Grund (optional), z. B. Mikro 3 ohne Ton" autocomplete=off enterkeyhint=send aria-label="Grund für den Ruf" style="width:100%;margin:0 0 10px">'+'<button class="fk-help'+(sent?' ok':'')+'" data-a=fk data-k=help>'+(sent?ic('check')+'Gesendet':ic('funk')+'Hilfe an Technik')+'</button>'
    +'<div class=fk-row>'+['sound','light','stop'].map(k=>'<button data-a=fk data-k='+k+'>'+FK[k][0]+'</button>').join('')+'</div>'
@@ -3381,7 +3388,7 @@ document.addEventListener('click',async ev=>{
     else if(a=='patchimg'){const e=EV.find(x=>x.id==open);if(!e)return;const b=await patchImage(e);await shareFile(b,'Kanalliste-'+e.date+'.png','image/png','Kanalliste · '+e.title)}
     else if(a=='funk'){funkOpen=true;funkDraw()}
     else if(a=='funkclose'){funkOpen=false;funkDraw()}
-    else if(a=='fk')funkSend(k,(g$('fkr')||{}).value)
+    else if(a=='fk'){funkSend(k,(g$('fkr')||{}).value);if(isLiteU())setTimeout(()=>{funkOpen=false;funkDraw();render()},1400)}
     else if(a=='funkrx'){funkRx=t.checked;lsSet('tkfunk',funkRx?'':'0')}
     else if(a=='tmok'){tmAck(k)}
     else if(a=='funkok'){funkAck(FKB,t.dataset.r);g$('funkb').classList.remove('on')}
