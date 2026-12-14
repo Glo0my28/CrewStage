@@ -738,6 +738,7 @@ html[data-style=pro] .tile h4{text-transform:uppercase;letter-spacing:.09em;font
 .chr .cht{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:var(--c2);color:var(--m);white-space:nowrap}
 .chr.new .cht{color:var(--ok)}.chr.mod .cht{color:var(--warn)}.chr.off .cht{color:var(--bad)}
 .chdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chcp{display:flex;gap:8px;margin-top:12px}.chcp button{flex:1;padding:10px 8px;font-size:14px}.chcp button[disabled]{pointer-events:none}
 /* Kanäle: Sub-Tabs + Strip Assign */
 .chtabs{display:flex;gap:6px;padding:4px;border-radius:16px;background:var(--f);border:1px solid var(--c2);margin:12px 0}.chtabs button{flex:1;padding:9px 2px;border-radius:12px;border:0;background:transparent;font-weight:600;font-size:13px;white-space:nowrap;box-shadow:none}.chtabs button.on{background:var(--a);color:#fff}.chtabs small{display:inline-block;margin-left:5px;padding:0 6px;border-radius:99px;background:rgba(127,127,127,.25);font-size:11px;font-weight:700}.chtabs .on small{background:rgba(255,255,255,.28)}
 .sab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:14px;background:var(--c);border:1px dashed var(--bi);font-size:13px;color:var(--m);min-height:46px;margin:0 0 10px;position:sticky;top:68px;z-index:4;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.sab.on{border-style:solid;border-color:var(--a);color:var(--t);background:color-mix(in srgb,var(--a) 14%,var(--bg))}.sabb{display:flex;gap:6px}.sab button{padding:6px 11px;font-size:13px;border-radius:10px}
@@ -3900,6 +3901,8 @@ function chsAll(){try{return JSON.parse(lsGet('tkchs')||'{}')||{}}catch(_){retur
 function chKey(){return String(CHE!=null?CHE:scGet().cur)}
 function chPut(o){var m=chsAll();m[chKey()]=o;lsSet('tkchs',JSON.stringify(m))}
 var CHP=null;
+function chClip(){try{return JSON.parse(lsGet('tkchclip')||'null')}catch(_){return null}}
+function chScName(i){var r=sceneRows()[i];return 'Szene '+(i+1)+(r&&r.n?' · '+r.n:'')}
 var CHN={l:16,s:16,lo:12,so:8,mx:10,fx:4,dc:4},CHG=['l','s','lo','so','mx','fx','dc'];
 var CHL={l:'Lokal In',s:'S-Link In',lo:'Lokal Out',so:'S-Link Out',mx:'Mix',fx:'FX',dc:'DCA'};
 var CHV=['out','mx','st'].indexOf(lsGet('tkchv'))>=0?lsGet('tkchv'):'in';
@@ -3907,10 +3910,12 @@ function chGet(kk){var m=chsAll(),k=kk==null?chKey():String(kk),o=m[k];if(!o){va
 function chDiff(){var d={n:0,m:0,o:0};if(!CHP)return d;var c=chGet();CHG.forEach(function(g){for(var i=0;i<CHN[g];i++){var v=c[g][i]||'',p=CHP[g][i]||'';if(v&&!p)d.n++;else if(!v&&p)d.o++;else if(v&&p&&v!=p)d.m++}});return d}
 function chCard(g,t,sub){var o=chGet()[g],N=CHN[g],n=0,r='',fed={},snd=chGet();if(g=='lo'||g=='so')chGet().mxd.forEach(function(d,m){if(d)(fed[d]=fed[d]||[]).push(m+1)});for(var i=0;i<N;i++){var v=o[i]||'',sl=(g=='l'||g=='s')?sdTo(snd,g+':'+i):[],ft=sl.length?'<em class=cht>→ '+esc(sl.join(', '))+'</em>':fed[g+':'+i]?'<em class=cht>← Mix '+fed[g+':'+i].join(', ')+'</em>':'',pv=CHP?(CHP[g][i]||''):'',cl=v?' on':'',tg='';if(v)n++;if(CHP){if(v&&!pv){cl+=' new';tg='<em class=cht>neu</em>'}else if(!v&&pv){cl+=' off';tg='<em class=cht>aus · war '+esc(pv)+'</em>'}else if(v&&pv&&v!=pv){cl+=' mod';tg='<em class=cht>war '+esc(pv)+'</em>'}}r+='<button class="chr'+cl+'" data-x=chn data-g='+g+' data-k='+i+'><b>'+(i+1)+'</b><span>'+(v?esc(v):'frei')+'</span>'+ft+tg+'</button>'}
  return '<div class=card><div class=chh><div><b>'+t+'</b><div class=m style="font-size:13px">'+sub+'</div></div><span class=stc>'+n+'/'+N+'</span></div><div class=chl>'+r+'</div><button class="x chclr" data-x=chclr data-g='+g+'>Tabelle leeren</button></div>'}
+function chCp(k){var c=chClip(),same=c&&c.k===k;
+ return '<div class=chcp><button data-x=chcp>📋 Alle Kanäle kopieren</button><button data-x=chps class=p'+(c&&!same?'':' disabled')+(c&&!same?'':' style="opacity:.45"')+'>📥 Einfügen'+(c?' ← Szene '+(c.k+1):'')+'</button></div>'+(c?'<p class=m style="margin:8px 2px 0;font-size:13px">Zwischenablage: '+esc(c.n)+' (Kanäle, Mixe, Sends &amp; Strips)'+(same?' · gleiche Szene gewählt':'')+'</p>':'<p class=m style="margin:8px 2px 0;font-size:13px">Kopiert Eingänge, Ausgänge, Mixe, FX, DCA, Sends und Strip-Belegung dieser Szene.</p>')}
 function chView(){return '<div id=chroot>'+chViewIn()+'</div>'}
 function chRefresh(){var r=document.getElementById('chroot');if(!r)return false;var y=scrollY,pl=r.querySelector('.sapl'),px=pl?pl.scrollLeft:0;r.innerHTML=chViewIn();var n=r.querySelector('.sapl');if(n&&px)n.scrollLeft=px;if(Math.abs(scrollY-y)>1)scrollTo(0,y);return true}
 function chViewIn(){var S=sceneRows(),k=+chKey();CHP=S.length&&k>0?chGet(k-1):null;var df=chDiff(),dh=CHP?'<div class=chdf><span class="stt ok">'+df.n+' neu</span><span class="stt warn">'+df.m+' geändert</span><span class="stt bad">'+df.o+' aus</span><span class=m style="align-self:center">gegenüber Szene '+k+'</span></div>':'',
- sel=!S.length?emp('🎚️','Zuerst Szenen anlegen','Die Kanalliste gilt pro Szene. Lege Szenen an, dann siehst du hier, was sich von Szene zu Szene ändert.','<button class=p data-x=svt data-k=sc>Zu den Szenen</button>'):'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+dh+'</div>',
+ sel=!S.length?emp('🎚️','Zuerst Szenen anlegen','Die Kanalliste gilt pro Szene. Lege Szenen an, dann siehst du hier, was sich von Szene zu Szene ändert.','<button class=p data-x=svt data-k=sc>Zu den Szenen</button>'):'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+chCp(k)+dh+'</div>',
  tabs='<div class=chtabs>'+[['in','Eingänge'],['out','Ausgänge'],['mx','Mix, FX &amp; DCA'],['st','Strips']].map(function(t){return '<button data-x=chv data-k='+t[0]+' class="'+(CHV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>',
  body=CHV=='mx'?'<div id=sd>'+sdInner()+'</div>':CHV=='st'?'<div id=sa>'+saInner()+'</div>':CHV=='out'?'<div class=chg>'+chCard('lo','Qu-5 · Lokal Out','XLR-Ausgänge am Pult (Main, Mixe, Monitor)')+chCard('so','Stagebox · S-Link Out','8 Ausgänge über dSnake/S-Link zur Stagebox')+'</div>':'<div class=chg>'+chCard('l','Qu-5 · Lokal In','XLR-Eingänge am Pult')+chCard('s','Stagebox · S-Link In','16 Kanäle über dSnake/S-Link')+'</div>';
  return sel+tabs+body+'<div class=card style="margin-top:12px"><button data-x=chshare>📤 Kanalliste teilen / kopieren</button></div>'}
@@ -3924,10 +3929,12 @@ function chText(){var o=chGet(),L=[];
  return L.join('\n')}
 function chDest(o,r){var x=saRef(r);return x?CHL[x.g]+' '+(x.i+1)+(o[x.g][x.i]?' · '+o[x.g][x.i]:''):''}
 function showTab(){return pgh('Utility')+'<div class=sbtabs>'+[['ab','📥 Ablauf'],['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ab'?abView():STV=='ch'?chView():STV=='sc'?scView():showBoard())}
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare],[data-x=chv]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare],[data-x=chv],[data-x=chcp],[data-x=chps]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
  if(a=='svt'){STV=b.dataset.k;lsSet('tkstv',STV);render()}
  else if(a=='chv'){CHV=b.dataset.k;lsSet('tkchv',CHV);SAD.sel=null;render()}
  else if(a=='chn'){var i=+b.dataset.k,n=prompt(CHL[g]+' '+(i+1)+(g=='l'||g=='s'?': Name / Quelle':g=='lo'||g=='so'?': Name / Ziel':': Name'),o[g][i]||'');if(n===null)return;o[g][i]=n.trim().slice(0,28);chPut(o);if(!chRefresh())render()}
+ else if(a=='chcp'){var kk=+chKey();lsSet('tkchclip',JSON.stringify({k:kk,n:chScName(kk),d:o}));flash('Kanäle von Szene '+(kk+1)+' kopiert');if(!chRefresh())render()}
+ else if(a=='chps'){var c=chClip(),tk=+chKey();if(!c||c.k===tk)return;if(!confirm('Alle Kanäle aus '+c.n+' in '+chScName(tk)+' einfügen?\nDie bisherige Belegung dieser Szene wird ersetzt.'))return;chPut(JSON.parse(JSON.stringify(c.d)));shSaveSoon();flash('Kanäle in Szene '+(tk+1)+' eingefügt');if(!chRefresh())render()}
  else if(a=='chclr'){if(confirm('Diese Tabelle leeren?')){o[g]=[];if(g=='mx')o.mxd=[];chPut(o);if(!chRefresh())render()}}
  else{var t=chText();if(navigator.share)navigator.share({title:'Kanalliste',text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){flash('Kopiert')},function(){})}});
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('mxs'))return;var o=chGet(),d=o.mxd.slice();d[+t.dataset.k]=t.value;o.mxd=d;chPut(o);shSaveSoon();if(document.getElementById('sd'))sdDraw();else render()});
@@ -4091,11 +4098,11 @@ function saInner(){
   h+='</div>'}
  h+='</div><div class=sabt><button data-x=saauto>Auto-Belegung</button><button class=x data-x=saclr>Layer '+(ly+1)+' leeren</button></div></div>';
  // Kanal-Dock (bleibt unten sichtbar, Chips seitlich scrollbar)
- var FL={'in':['l','s'],mx:['mx'],fx:['fx'],out:['lo','so']},items=[];
- FL[SAD.fl].forEach(function(g){for(var i=0;i<CHN[g];i++)if(o[g][i]||g=='mx'||g=='fx')items.push([g,i])});
- h+='<div class="sapool"><div class=sapf>'+[['in','Eingänge'],['mx','Mixe'],['fx','FX'],['out','Ausgänge']].map(function(f){return '<button data-x=saf data-k='+f[0]+' class="'+(SAD.fl==f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>';
+ var FL={'in':['l','s'],mx:['mx'],fx:['fx'],dc:['dc'],out:['lo','so']},items=[];
+ FL[SAD.fl].forEach(function(g){for(var i=0;i<CHN[g];i++)items.push([g,i])});
+ h+='<div class="sapool"><div class=sapf>'+[['in','Eingänge'],['mx','Mixe'],['fx','FX'],['dc','DCA'],['out','Ausgänge']].map(function(f){return '<button data-x=saf data-k='+f[0]+' class="'+(SAD.fl==f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>';
  if(!items.length)h+='<p class=m style="margin:2px 2px 4px;font-size:13px">Noch keine Namen vergeben. <button class=lnk data-x=chv data-k='+(SAD.fl=='out'?'out':'in')+' style="display:inline;padding:0;min-height:0">Jetzt benennen</button></p>';
- else h+='<div class=sapl>'+items.map(function(x){var r=x[0]+':'+x[1],u=used[r],sl=sel&&sel.from<0&&sel.ref==r,lb=saLab(o,{g:x[0],i:x[1]});return '<div class="sac t-'+x[0]+(u?' used':'')+(sl?' sel':'')+'" role=button tabindex=0 data-sa=p data-ref="'+r+'"><b>'+esc(lb.n||'–')+'</b><span>'+esc(lb.s||' ')+'</span>'+(u?'<em>'+saPos(u[0])+(u.length>1?' +'+(u.length-1):'')+'</em>':'')+'</div>'}).join('')+'</div>';
+ else h+='<div class=sapl>'+items.map(function(x){var r=x[0]+':'+x[1],u=used[r],sl=sel&&sel.from<0&&sel.ref==r,lb=saLab(o,{g:x[0],i:x[1]});return '<div class="sac t-'+x[0]+(u?' used':'')+(sl?' sel':'')+'" role=button tabindex=0 data-sa=p data-ref="'+r+'"><b>'+esc(lb.n||CHL[x[0]]+' '+(x[1]+1))+'</b><span>'+esc(lb.s||' ')+'</span>'+(u?'<em>'+saPos(u[0])+(u.length>1?' +'+(u.length-1):'')+'</em>':'')+'</div>'}).join('')+'</div>';
  return h+'</div>'}
 function saAssign(ref,from,to){var o=chGet(),st=saSt(o);if(from>=0){var t=st[to];st[to]=st[from];st[from]=t}else st[to]=ref;o.st=st;saPut(o);SAD.sel=null;saDraw()}
 function saRemove(idx){var o=chGet(),st=saSt(o);st[idx]='';o.st=st;saPut(o);SAD.sel=null;saDraw()}
