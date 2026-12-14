@@ -1383,6 +1383,7 @@ function det(){
   ;const qa=!U?'':T('w','Fragen',`${QU.map(q=>`<div class=card><b>${esc(q.n)}:</b> ${esc(q.t)}${visTag(q)}${q.a?`<br><span class=m>Antwort: ${esc(q.a)}</span>`:''}${A?` <br><button data-a=ans data-id=${q.id}>${q.a?'Antwort ändern':'Antworten'}</button>${q.a?` <button class=x data-a=delans data-id=${q.id}>Antwort löschen</button>`:''} <button class=x data-a=delq data-id=${q.id}>Frage löschen</button><br>${visBtns(q)}`:''}</div>`).join('')}
   <input type=text id=qi placeholder="Frage stellen…"><label style="display:block;margin:6px 0"><input type=checkbox id=qpriv> Nur Admins dürfen die Frage lesen</label><button data-a=ask>Senden</button>`);
   const ik=(sym,v)=>v?`<div>${sym} ${esc(v)}</div>`:'';
+  const evAi=A?`<section class="tile"><details><summary><b>🤖 Ablaufplan per KI importieren</b></summary><p class=m style="margin:8px 0">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude) einfügen und den Ablaufplan als Text, Foto oder PDF dazugeben. 3. Die Antwort hier einfügen. Cues (nach Uhrzeit sortiert), Equipment, Profis, Aufgaben, Phasen, Eingangsliste, Kontakte und Notizen werden automatisch richtig eingetragen. Vorhandenes bleibt erhalten.</p><div class=stack><button data-a=shcopy>Prompt kopieren</button></div><textarea id=evai rows=5 placeholder="Antwort der KI hier einfügen" style="margin-top:10px"></textarea><button class=p data-a=evapply>In „${esc(e.title)}“ übernehmen</button></details></section>`:'';
   const full=[
     T('','Wann &amp; wo',ik('📅',fd(e.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+ik('🕒',when(e))+ik('📍',e.place)+ik('🚪',e.room?'Raum '+e.room:'')+myBadge(e)),
     e.arr?`<section class="tile hl">${esc(arrTxt(e))}</section>`:'',
@@ -1392,7 +1393,6 @@ function det(){
     imgOk(e.plan)?T('','Aufbauplan',`<img class=plan src="${esc(e.plan)}" alt="Aufbauplan">`):'',
     patchTile(e),shTiles(e),whoFree(e),evAi
   ].join('');
-  const evAi=A?`<section class="tile"><details><summary><b>🤖 Ablaufplan per KI importieren</b></summary><p class=m style="margin:8px 0">1. Prompt kopieren. 2. In einen KI-Chat (z. B. Claude) einfügen und den Ablaufplan als Text, Foto oder PDF dazugeben. 3. Die Antwort hier einfügen. Cues (nach Uhrzeit sortiert), Equipment, Profis, Aufgaben, Phasen, Eingangsliste, Kontakte und Notizen werden automatisch richtig eingetragen. Vorhandenes bleibt erhalten.</p><div class=stack><button data-a=shcopy>Prompt kopieren</button></div><textarea id=evai rows=5 placeholder="Antwort der KI hier einfügen" style="margin-top:10px"></textarea><button class=p data-a=evapply>In „${esc(e.title)}“ übernehmen</button></details></section>`:'';
   const half=[T('','Benötigt',row(e.items,'tick','d',()=>'')),tasks,T('','Profis',row(e.pros,'pres','p',x=>x.p?' ✅ da':' ⏳')),so].join('');
   return `<div class=dhead><button data-a=back>${ic('back')}Zurück</button><button data-a=shev>${ic('share')}Teilen</button></div><h1 class="pg dtitle">${esc(e.title)}${evLock(e)}</h1><div class=dstack>${full}<div class=tgrid>${half}</div>${qa}${attSec(e)}${A?`<div class=acts><button data-a=edit>Bearbeiten</button><button class=x data-a=del>Löschen</button></div>`:''}</div>`;
 }
@@ -1428,7 +1428,7 @@ function _render(){
   const _s=(MS[0]&&MS[0].at&&MS[0].at.seconds)||0;if(MS.length&&!lsGet('tkms'))lsSet('tkms',String(_s));const unread=!A&&cxAny();if(view=='msg'&&_s)lsSet('tkms',String(_s));
   tutAuto();
   const rsC=!open&&!edit&&rsCap();document.documentElement.toggleAttribute('data-rs',rsC);
-  const nav=!open&&!edit?`<nav class="tabs${A&&cxAny()?' npl':''}">${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],...(A?[['more','Mehr']]:[['msg','Chats']]),['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
+  const nav=!edit?`<nav class="tabs${A&&cxAny()?' npl':''}">${[['home',isLive()?'Home':'Heute'],...(isLive()&&innerWidth>=720?[['show','Utility']]:[]),['cal','Kalender'],['you','Einsatz'],...(A?[['more','Mehr']]:[['msg','Chats']]),['set','Settings']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a=view data-k=${k}><svg viewBox="0 0 24 24">${IC[k=='home'&&isLive()?'logo':k]}</svg>${l}${k=='msg'&&unread?'<span class=dot></span>':''}</button>`).join('')}</nav>`:'';
   const body=edit?form():open?det():view=='search'?searchView():view=='show'&&A?showTab():view=='more'&&A?moreView():view=='msg'?msgView():view=='you'?youView():view=='set'?setv():view=='cal'?cal():home();
   const fab=A&&!open&&!edit&&view!='search'?(isLive()?'<button class="fab fk" data-a=funk>'+ic('funk')+'Funk</button>':((view=='home'||view=='cal')?'<button class=fab data-a=new>＋ Termin</button>':'')):(!A&&U&&!open&&!edit&&view!='search'?'<button class="fab fk" data-a=funk aria-label="Hilfe an Technik rufen">'+ic('funk')+'Hilfe</button>':'');
   a.innerHTML=(DEMO?demoBar():'')+(err?`<p class=x>${esc(err)}</p>`:'')+body+(view=='msg'&&cxOpen?'':fab)+nav+(rsC?rsIsl():'');rsFit();cuesDraw();funkDraw();fkChips();
@@ -2651,7 +2651,7 @@ document.addEventListener('click',async ev=>{
     const pw=($('#pw')&&$('#pw').value||'').trim();if(!pw)return alert('Bitte gib das Zugangspasswort ein.');lsSet('tkpw',pw);
     try{const r=await signInAnonymously(auth);await updateProfile(r.user,{displayName:nm});U=auth.currentUser;render()}catch(x){alert(x.code=='auth/operation-not-allowed'||x.code=='auth/admin-restricted-operation'?'Gast-Login ist in Firebase noch nicht aktiviert (Authentication → Anonym).':x.message)}}
   else if(a=='rslt'){const k=t.dataset.k;if(k=='music'&&LT=='music'){const b=document.querySelector('#msrc [data-k='+(SRC()=='spotify'?'local':'spotify')+']');b&&b.click()}else setLT(k)}
-  else if(a=='view'){let k=t.dataset.k;sub='';view=k;if(view=='you')SIGok=false;render()}
+  else if(a=='view'){let k=t.dataset.k;sub='';if(open){closeSubs();open=null}view=k;if(view=='you')SIGok=false;render()}
   else if(a=='sub'){sub=t.dataset.k;render()}
   else if(a=='fkq'){funkSend('help',t.dataset.t);if(isLiteU())setTimeout(()=>{funkOpen=false;funkDraw();render()},1400)}
   else if(a=='phtog'){const ev=e||shEv();if(ev&&A){const ph=((ev.show&&ev.show.ph)||[]).map(x=>({...x}));if(ph[i]){ph[i].d=!ph[i].d;updateDoc(doc(db,'events',ev.id),{show:{...(ev.show||{}),ph}})}}}
