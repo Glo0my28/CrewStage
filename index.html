@@ -1043,6 +1043,19 @@ html[data-style=pro] .tabs .dot.pdot{animation:none;background:#ef4444}
 #pufs .sab{position:static;margin:6px 0 0}
 #pufs .sapool{position:static;margin-top:6px;flex:none}
 .flash{z-index:9500}
+/* mehr Platz */
+.puq{padding:10px 12px 14px}.puq .pufd{height:270px;max-width:100%;width:100%}
+.puq-side{gap:3px}.puq-side .pubox{gap:1px;padding:3px}#sa .pu .puq-side .pub,.puq-side .pudk{height:16px}
+.sapf{align-items:center}.pudl{font-size:12px;color:var(--m);margin-left:8px}
+#sa .sapf button.pudc{flex:none;min-width:34px;padding:6px 0}#sa .sapf button.pudc.mu{box-shadow:inset 0 0 0 2px #ff303b}#sa .sapf button.pudc.on{background:#1686e0;color:#fff}
+.pusn{margin-left:auto;font-size:12px;color:var(--m);white-space:nowrap;padding-left:8px}
+#sa .sapf button.pux{position:sticky;right:0;flex:none;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;background:#c4252e;color:#fff;font-size:17px}
+#pufs{padding:calc(4px + env(safe-area-inset-top)) 6px calc(4px + env(safe-area-inset-bottom))}
+#pufs #sa .pu{margin-top:0;justify-content:center}
+#pufs .sab:not(.on){display:none}
+#pufs .sab.on{position:absolute;left:10px;right:10px;top:calc(6px + env(safe-area-inset-top));z-index:5;margin:0;background:var(--bg,#0d0f14)}
+#pufs .sapool{margin-top:4px;padding:6px}#pufs .sapf{margin-bottom:6px}
+#pufs .sapool .sac{min-height:0;padding:4px 9px;gap:0}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -4128,7 +4141,7 @@ function chMuteRow(){if(!CHP)return '';var c=chGet(),on=[],off=[];
  Object.keys(c.mu||{}).forEach(function(r){if(!(CHP.mu||{})[r])on.push(r)});
  Object.keys(CHP.mu||{}).forEach(function(r){if(!(c.mu||{})[r])off.push(r)});
  if(!on.length&&!off.length)return '';
- function nm(r){var q=saRef(r);if(!q)return r;var l=saLab(c,q);return l.n||CHL[q.g]+' '+(q.i+1)}
+ function nm(r){if(r=='lr')return 'Main LR';var q=saRef(r);if(!q)return r;var l=saLab(c,q);return l.n||CHL[q.g]+' '+(q.i+1)}
  return '<div class=chdf>'+(on.length?'<span class="stt bad">🔇 wird stumm: '+esc(on.map(nm).join(', '))+'</span>':'')+(off.length?'<span class="stt ok">🔊 wird aktiv: '+esc(off.map(nm).join(', '))+'</span>':'')+'</div>'}
 function chBk(){return '<div class=chcp style="margin-top:8px"><button data-x=chbk>⬇️ Backup sichern</button><button data-x=chbr>⬆️ Backup laden</button></div>'}
 function bkExport(){var d={app:'crewstage',v:1,date:new Date().toISOString(),data:shData(),tpl:lsGet('tkstpl')||'[]'},txt=JSON.stringify(d),name='CrewStage-Backup-'+d.date.slice(0,10)+'.json',f=new File([txt],name,{type:'application/json'});
@@ -4339,10 +4352,11 @@ function puScreen(o,st){var h='',m=SAD.mix,k=SAD.psel,r=k!=null?st[k]:'';
  var pf=Object.keys(SAD.pafl).filter(function(i){return st[i]}).map(function(i){return puName(o,st[i])});
  return h+(pf.length?'<span class=pupl>🎧 PAFL: '+esc(pf.join(', '))+'</span>':'')}
 SAD.big=false;SAD.fs=false;
-function puOpen(){if(document.getElementById('pufs'))return;var d=document.createElement('div');d.id='pufs';d.setAttribute('role','dialog');d.setAttribute('aria-label','Pult im Vollbild');d.innerHTML='<div class=pufsh><b>Strips · '+esc(chScName(+chKey()))+'</b><button data-pux aria-label="Schließen">✕</button></div><div id=sa></div>';SAD.fs=true;SAD.sel=null;document.body.insertBefore(d,document.body.firstChild);document.documentElement.style.overflow='hidden';saDraw()}
+function puOpen(){if(document.getElementById('pufs'))return;var d=document.createElement('div');d.id='pufs';d.setAttribute('role','dialog');d.setAttribute('aria-label','Pult im Vollbild');d.innerHTML='<div id=sa></div>';SAD.fs=true;SAD.sel=null;document.body.insertBefore(d,document.body.firstChild);document.documentElement.style.overflow='hidden';saDraw()}
 function puClose(){var d=document.getElementById('pufs');if(!d)return;d.remove();SAD.fs=false;SAD.sel=null;document.documentElement.style.overflow='';if(!chRefresh())render()}
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-pux]'))puClose()});
 document.addEventListener('keydown',function(e){if(e.key=='Escape')puClose()});SAD.asg=false;SAD.vw=false;var PULEN=6;
+function puDca(o){var h='<span class=pudl>DCA</span>';for(var i=0;i<CHN.dc;i++)h+='<button class="pudc'+(SAD.mix=='dc:'+i?' on':'')+(o.mu['dc:'+i]?' mu':'')+'" data-x=pumix data-k="'+(SAD.mix=='dc:'+i?'':'dc:'+i)+'" title="'+esc(o.dc[i]||'DCA '+(i+1))+'">'+(i+1)+'</button>';return h}
 function puDm(o,r){for(var i=0;i<CHN.dc;i++)if(o.mu['dc:'+i]&&sdOf(o,'dc:'+i).indexOf(r)>=0)return true;return false}
 function puInner(o,st){var ly=SAD.ly,m=SAD.mix,i;
  function key(t,l,c){return '<div class=pk><span>'+l+'</span><button class="pub '+(c||'')+'" '+t+' aria-label="'+l+'"></button></div>'}
@@ -4354,7 +4368,7 @@ function puInner(o,st){var ly=SAD.ly,m=SAD.mix,i;
  function fader(){var y=[34,58,84,114,142,170,196,222,248],n=['10','5','0','5','10','20','30','40','∞'],v='<svg class=pufd viewBox="0 0 44 280" aria-hidden=true><circle class=sc cx="22" cy="8" r="6"/><circle class=sc cx="22" cy="272" r="6"/><rect x="19.5" y="18" width="5" height="244" rx="2.5" fill="#000"/>';
   y.forEach(function(t,k){v+='<path d="M5 '+t+'h11M28 '+t+'h11" stroke="#c9ccd1"/><text x="1" y="'+(t-2)+'">'+n[k]+'</text>';if(k<8)v+='<path d="M10 '+(t+9)+'h6M28 '+(t+9)+'h6M10 '+(t+18)+'h6M28 '+(t+18)+'h6" stroke="#666"/>'});
   return v+'<g transform="translate(10 54)"><rect y="4" width="24" height="60" rx="5" fill="#000" opacity=".55"/><path d="M3 0h18l2 26H1z" fill="#34373c"/><rect x="1" y="26" width="22" height="7" fill="#08090a"/><rect x="2" y="29" width="20" height="1.6" fill="#eee"/><path d="M1 33h22l-2 24q-9 5-18 0z" fill="#222428" stroke="#4a4d53"/></g></svg>'}
- h+='<div class=puq-left><div class=puv-view>'+key('data-x=puvw','VIEW',SAD.vw?'lit':'')+'</div>'+box('',deko('PRE FADE')+key('data-x=puasg aria-pressed='+SAD.asg,'ASSIGN',SAD.asg?'lit':'')+deko('CH TO ALL MIX','blue'))+box('',deko('COPY')+deko('PASTE','red')+deko('RESET','red'))+box('',deko('GEQ FADER FLIP'))+box('lays','<span>LAYERS</span>'+['A','B','C','D'].map(function(n,l){return key('data-x=sal data-k='+l+' aria-pressed='+(l==ly),n,'lay'+(l==ly?' lit':''))}).join(''))+'</div>';
+ h+='<div class=puq-left><div class=puv-view>'+key('data-x=puvw','VIEW',SAD.vw?'lit':'')+'</div>'+box('',deko('PRE FADE')+key('data-x=puasg aria-pressed='+SAD.asg,'ASSIGN',SAD.asg?'lit':'')+deko('CH TO ALL MIX','blue'))+box('',deko('COPY')+deko('PASTE','red')+deko('RESET','red'))+box('lays','<span>LAYERS</span>'+['A','B','C','D'].map(function(n,l){return key('data-x=sal data-k='+l+' aria-pressed='+(l==ly),n,'lay'+(l==ly?' lit':''))}).join(''))+'</div>';
  h+='<div class=pustr>';
  for(var g=0;g<4;g++){h+='<div class=pugrp>';for(var p=g*4;p<g*4+4;p++){var idx=ly*16+p,r=st[idx],q=saRef(r),inm=m&&r&&sdOf(o,m).indexOf(r)>=0;
   h+='<div class="sas'+(q?' has t-'+q.g:'')+(r&&o.mu[r]?' mut':'')+(inm?' inm':'')+(m&&!inm?' dim':'')+(SAD.sel&&SAD.sel.from==idx?' sel':'')+'" data-sa=s data-strip='+idx+(q?' data-ref="'+r+'"':'')+'>'
@@ -4363,10 +4377,9 @@ function puInner(o,st){var ly=SAD.ly,m=SAD.mix,i;
   +key('data-x=pusel data-strip='+idx,'SEL','sel'+(SAD.psel==idx?' lit':''))
   +key('data-x=pupafl data-strip='+idx,'PAFL','pup'+(SAD.pafl[idx]?' lit':''))
   +'<small>PK</small><em class=puled></em>'+fader()+'</div>'}h+='</div>'}
- h+='</div><div class=puq-master><div class=pulr><span>LR</span><button class="pub lr'+(m?'':' lit')+'" data-x=pumix data-k="" aria-label="LR"></button></div>'+key(m?'data-x=samu data-ref="'+m+'"':'disabled','MUTE','sq'+(m?' sam'+(o.mu[m]?' on':''):''))+deko('SEL','teal')+deko('PAFL')+'<small>PK</small><em class="puled or"></em>'+fader()+'<small class=pumx>'+esc(m?puName(o,m).slice(0,PULEN):'MIX')+'</small></div>';
- h+='<div class=puq-side>';var c='';for(i=0;i<4;i++)c+=mk('fx',i);h+=box('fx',c);c='';for(i=0;i<6;i++)c+=mk('mx',i);h+=box('m1',c);c='';for(i=6;i<12;i++)c+=mk('mx',i);h+=box('m2',c)+box('',"<span>SOFTKEYS</span>"+deko(7)+deko(8))+'</div>';
- h+='</div></div><div class=pudca><span>DCA-Gruppen:</span>';for(i=0;i<CHN.dc;i++)h+='<button class="'+(m=='dc:'+i?'on':'')+'" data-x=pumix data-k="dc:'+i+'">'+(i+1)+'</button>';
- h+='</div><div class=puscr aria-live=polite>'+puScreen(o,st)+'</div><p class=puhint>Kanal gedrückt halten und auf einen Strip ziehen.</p>';
+ h+='</div><div class=puq-master><div class=pulr><span>LR</span><button class="pub lr'+(m?'':' lit')+'" data-x=pumix data-k="" aria-label="LR"></button></div>'+key('data-x=samu data-ref="'+(m||'lr')+'"','MUTE','sq sam'+(o.mu[m||'lr']?' on':''))+deko('SEL','teal')+deko('PAFL')+'<small>PK</small><em class="puled or"></em>'+fader()+'<small class=pumx>'+esc(m?puName(o,m).slice(0,PULEN):'MIX')+'</small></div>';
+ h+='<div class=puq-side>';var c='';for(i=0;i<4;i++)c+=mk('fx',i);h+=box('fx',c);c='';for(i=0;i<6;i++)c+=mk('mx',i);h+=box('m1',c);c='';for(i=6;i<12;i++)c+=mk('mx',i);h+=box('m2',c)+'</div>';
+ h+='</div></div><div class=puscr aria-live=polite>'+puScreen(o,st)+'</div><p class=puhint>Kanal gedrückt halten und auf einen Strip ziehen.</p>';
  setTimeout(puFit,0);
  return '<div class=pu>'+h+'</div>'}
 function puFit(){var e=document.querySelector('#sa .pusc');if(!e||!e.clientWidth)return;var q=e.firstChild;q.style.zoom=1;var z=SAD.big?1:Math.min(1,e.clientWidth/1000);if(SAD.fs)z=Math.min(e.clientWidth/1000,e.clientHeight/q.offsetHeight);q.style.zoom=z;e.scrollLeft=SAD.px;e.onscroll=function(){SAD.px=e.scrollLeft}}
@@ -4410,7 +4423,7 @@ function saInner(){
  // Kanal-Dock (bleibt unten sichtbar, Chips seitlich scrollbar)
  var FL={'in':['l','s'],mx:['mx'],fx:['fx'],dc:['dc'],out:['lo','so']},items=[];
  FL[SAD.fl].forEach(function(g){for(var i=0;i<CHN[g];i++)items.push([g,i])});
- h+='<div class="sapool"><div class=sapf>'+[['in','Eingänge'],['mx','Mixe'],['fx','FX'],['dc','DCA'],['out','Ausgänge']].map(function(f){return '<button data-x=saf data-k='+f[0]+' class="'+(SAD.fl==f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>';
+ h+='<div class="sapool"><div class=sapf>'+[['in','Eingänge'],['mx','Mixe'],['fx','FX'],['dc','DCA'],['out','Ausgänge']].map(function(f){return '<button data-x=saf data-k='+f[0]+' class="'+(SAD.fl==f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+(SAD.view=='pult'||SAD.fs?puDca(o):'')+(SAD.fs?'<span class=pusn>'+esc(chScName(+chKey()))+'</span><button class=pux data-pux aria-label="Vollbild schließen">✕</button>':'')+'</div>';
  if(!items.length)h+='<p class=m style="margin:2px 2px 4px;font-size:13px">Noch keine Namen vergeben. <button class=lnk data-x=chv data-k='+(SAD.fl=='out'?'out':'in')+' style="display:inline;padding:0;min-height:0">Jetzt benennen</button></p>';
  else h+='<div class=sapl>'+items.map(function(x){var r=x[0]+':'+x[1],u=used[r],sl=sel&&sel.from<0&&sel.ref==r,lb=saLab(o,{g:x[0],i:x[1]});return '<div class="sac t-'+x[0]+(o.mu[r]?' mut':'')+(stOn(o,r)?' st':'')+(u?' used':'')+(sl?' sel':'')+'" role=button tabindex=0 data-sa=p data-ref="'+r+'">'+(stOn(o,r)?'<u class=stb>'+stTag(o,r)+'</u>':'')+'<b>'+esc(lb.n||CHL[x[0]]+' '+(x[1]+1))+'</b><span>'+esc(lb.s||' ')+'</span>'+(u?'<em>'+saPos(u[0])+(u.length>1?' +'+(u.length-1):'')+'</em>':'')+'</div>'}).join('')+'</div>';
  return h+'</div>'}
