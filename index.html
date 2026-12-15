@@ -737,7 +737,10 @@ html[data-style=pro] .tile h4{text-transform:uppercase;letter-spacing:.09em;font
 .chr.new b{background:var(--ok)}.chr.mod b{background:var(--warn);color:#1a1200}.chr.off b{background:var(--bad);color:#fff}
 .chr .cht{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:var(--c2);color:var(--m);white-space:nowrap}
 .chr.new .cht{color:var(--ok)}.chr.mod .cht{color:var(--warn)}.chr.off .cht{color:var(--bad)}
-.sas{position:relative}.sam{position:absolute;top:6px;right:6px;width:34px;height:34px;min-width:0;padding:0;border-radius:10px;font:800 15px var(--h);background:var(--c2);color:var(--m)}.sam.on{background:#ff3b4e;color:#fff;border-color:transparent}.sas.mut{border-color:#ff3b4e;background:color-mix(in srgb,#ff3b4e 14%,transparent)}.sas.mut .san,.sas.mut .sar,.sac.mut b{opacity:.5;text-decoration:line-through}.sac.mut{border-color:#ff3b4e}
+.sas{position:relative}.sam{order:10;width:100%;height:36px;min-width:0;margin-top:6px;padding:0;border-radius:9px;font:800 12px var(--h);letter-spacing:.06em;background:var(--c2);color:var(--m);border:1px solid var(--bi)}.sam.on{background:#ff3b4e;color:#fff;border-color:transparent;box-shadow:0 2px 10px rgba(255,59,78,.4)}.sas.has{min-height:128px}.sas.mut{border-color:#ff3b4e;background:color-mix(in srgb,#ff3b4e 14%,transparent)}.sas.mut .san,.sas.mut .sar,.sac.mut b{opacity:.5;text-decoration:line-through}.sac.mut{border-color:#ff3b4e}
+.satp{margin-top:12px;display:grid;gap:8px}.satr{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--c2)}.satr span{flex:1;min-width:0}.satr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.satr small{color:var(--m)}.satr button{flex:none;padding:8px 12px}
+#strprint{display:none}
+@media print{html,body{background:#fff!important}body>*:not(#strprint){display:none!important}#strprint{display:block!important;color:#000;background:#fff;font-family:-apple-system,system-ui,sans-serif}#strprint h1{font-size:16pt;margin:0 0 4mm}#strprint h2{font-size:12pt;margin:5mm 0 2mm;break-after:avoid}#strprint table{width:100%;table-layout:fixed;border-collapse:collapse;break-inside:avoid}#strprint td{border:1px solid #000;height:30mm;padding:2mm 1.5mm;vertical-align:top;overflow:hidden}#strprint td.g{border-left:3px solid #000}#strprint i{display:block;font-style:normal;font-size:7pt;color:#555}#strprint b{display:block;font-size:10pt;line-height:1.15;word-break:break-word;margin-top:1mm}#strprint span{display:block;font-size:6.5pt;color:#444;margin-top:1mm}@page{size:A4 landscape;margin:8mm}}
 .chdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chcp{display:flex;gap:8px;margin-top:12px}.chcp button{flex:1;padding:10px 8px;font-size:14px}.chcp button[disabled]{pointer-events:none}
 /* Kanäle: Sub-Tabs + Strip Assign */
@@ -1300,7 +1303,7 @@ function setv(){
     else if(k=='def')b=defView();else if(k=='poll')b=pollView();else if(k=='off')b=offView();else if(k=='tut')b=tutView();else if(k=='look')b=lookView();else if(k=='shows')b=showsView();
     else if(k=='plan')b=plCard();
     else if(k=='push')b=pushView();
-    else if(k=='cal')b='<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
+    else if(k=='cal')b='<h3>Apple Kalender</h3>'+apCard()+'<h3>Google Kalender</h3>'+(U.isAnonymous?'<div class="card m">Der Abgleich geht nur mit Google-Anmeldung.</div>':calCard());
     else if(A&&k=='spot')b=spView();else if(A&&k=='dim')b=dimView();
     else if(A&&k=='plans')b=plAll();
     else if(A&&k=='hist')b=histView();
@@ -1717,6 +1720,39 @@ async function calSync(){
     calMsg='Zuletzt abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   }catch(x){calMsg='⚠️ '+x.message}
   calBusy=false;render();
+}
+// ---- Apple Kalender (ICS-Export, feste UIDs: erneutes Übernehmen aktualisiert statt zu verdoppeln) ----
+const icsE=x=>String(x==null?'':x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const icsT=x=>x.replace(/[-:]/g,'');
+function icsFold(l){const o=[];while(l.length>72){o.push(l.slice(0,72));l=' '+l.slice(72)}o.push(l);return o.join('\r\n')}
+function icsBuild(list,al){
+  const now=new Date().toISOString().replace(/[-:]|\.\d+/g,''),seq=Math.floor(Date.now()/1000);
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CrewStage//Termine//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:CrewStage'];
+  list.forEach(e=>{
+    const sp=span(e);
+    L.push('BEGIN:VEVENT','UID:'+hexId(e.id)+'@crewstage','DTSTAMP:'+now,'LAST-MODIFIED:'+now,'SEQUENCE:'+seq);
+    if(sp){L.push('DTSTART:'+icsT(sp[0]),'DTEND:'+icsT(sp[1]))}
+    else{const n=new Date(e.date+'T12:00');n.setDate(n.getDate()+1);L.push('DTSTART;VALUE=DATE:'+e.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+iso(n).replace(/-/g,''))}
+    L.push('SUMMARY:'+icsE(e.title||'Termin'));
+    if(e.place)L.push('LOCATION:'+icsE(e.place));
+    const d=[e.notes,(e.items||[]).length?'Benötigt: '+e.items.map(x=>x.n).join(', '):''].filter(Boolean).join('\n\n');
+    if(d)L.push('DESCRIPTION:'+icsE(d));
+    if(sp&&al>0)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsE(e.title||'Termin'),'TRIGGER:-PT'+al+'M','END:VALARM');
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n')+'\r\n';
+}
+async function icsSend(txt,name){
+  const f=new File([txt],name,{type:'text/calendar'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'CrewStage Termine'});return}catch(x){if(x&&x.name=='AbortError')return}}
+  const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id=='apal')lsSet('tkapal',e.target.value)});
+function apCard(){
+  const today=iso(new Date()),n=(typeof EV!='undefined'?EV:[]).filter(e=>e.date>=today).length;
+  return`<div class=card>🍎 Alle kommenden Termine (${n}) in den Apple Kalender übernehmen<label style="display:block;margin:8px 0">Erinnerung vor Terminen mit Uhrzeit<select id=apal>${[['0','keine'],['15','15 Minuten vorher'],['30','30 Minuten vorher'],['60','1 Stunde vorher'],['120','2 Stunden vorher'],['1440','1 Tag vorher']].map(o=>`<option value="${o[0]}"${(lsGet('tkapal')||'60')==o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label><p class=m style="margin:6px 0 10px">Es öffnet sich das Teilen-Menü: dort <b>Kalender</b> wählen und mit „Alle hinzufügen“ bestätigen. Erneut übernehmen aktualisiert bestehende Termine, statt sie doppelt anzulegen.</p><button class=p data-a=apcal${n?'':' disabled style="opacity:.5"'}>In Apple Kalender übernehmen</button></div>`;
 }
 function calCard(){
   if(!U||U.isAnonymous)return'';
@@ -2711,6 +2747,7 @@ document.addEventListener('click',async ev=>{
     else{if(!msTo.size)return alert('Wähle mindestens eine Person aus.');const nm=MEM.filter(m=>msTo.has(m.id)).map(m=>memName(m));await addDoc(collection(db,'dm'),{t:v,n:myN(),uid:U.uid,to:[...msTo],toN:nm,at:serverTimestamp()});alert('Gesendet an: '+nm.join(', '))}
     msDraft='';$('#mi').value='';render()}catch(x){alert(x.message)}}
   else if(a=='mdel'){if(confirm('Nachricht löschen?'))deleteDoc(doc(db,'messages',t.dataset.id))}
+  else if(a=='apcal'){const today=iso(new Date()),l=EV.filter(e=>e.date>=today);if(!l.length){flash('Keine kommenden Termine');return}icsSend(icsBuild(l,+(lsGet('tkapal')||'60')),'CrewStage-Termine.ics').then(()=>flash('Termine bereit für den Kalender')).catch(x=>flash('Fehler: '+x.message))}
   else if(a=='calon'){const pr=new GoogleAuthProvider();pr.addScope('https://www.googleapis.com/auth/calendar.events');
     try{const r=await gSign(pr,1);if(!r)return;const c=GoogleAuthProvider.credentialFromResult(r);
       GT=c.accessToken;GX=Date.now()+50*60*1000;sessionStorage.setItem('gt',GT);sessionStorage.setItem('gx',GX);
@@ -3881,6 +3918,7 @@ function shText(){var e=shEv();if(!e)return'';var s=e.show||{},L=[e.title+' · '
  if((s.con||[]).length){L.push('KONTAKTE');s.con.forEach(function(x){L.push([x.n,x.t,x.r].filter(Boolean).join(' | '))})}
  return L.join('\n')}
 function calcView(){return '<h3>Tontechnik-Rechner</h3><div class=card><b>Delay-Line</b><p class=m style="margin:4px 0 8px">Laufzeit des Schalls über die Entfernung.</p><label>Entfernung (m)<input id=cdm type=number inputmode=decimal value="'+esc(CALC.d)+'"></label><label>Temperatur (°C)<input id=cdt type=number inputmode=decimal value="'+esc(CALC.t)+'"></label><div class=cres id=cdr></div></div><div class=card><b>Tempo → Delay</b><label>BPM<input id=cbp type=number inputmode=decimal value="'+esc(CALC.b)+'"></label><button data-x=tap style="margin:8px 0">👆 Tap-Tempo</button><div id=cbr></div></div>'}
+
 function calcUpd(){var d=$('#cdm'),b=$('#cbp');if(!d||!b)return;CALC.d=d.value;CALC.b=b.value;CALC.t=$('#cdt').value;var m=parseFloat(CALC.d),t=parseFloat(CALC.t),r=$('#cdr'),c=331.3+.606*(isNaN(t)?20:t);
  r.innerHTML=m>0?(m/c*1000).toFixed(1)+' ms<br><span class=m style="font-size:14px;font-weight:500">+ ca. 10 ms Haas-Zugabe: '+(m/c*1000+10).toFixed(1)+' ms · Schall '+c.toFixed(0)+' m/s</span>':'<span class=m style="font-size:14px;font-weight:500">Entfernung eingeben</span>';
  var bp=parseFloat(CALC.b),o=$('#cbr');if(!(bp>0)){o.innerHTML='';return}var q=60000/bp;
@@ -3913,10 +3951,24 @@ function chCard(g,t,sub){var o=chGet()[g],N=CHN[g],n=0,r='',fed={},snd=chGet();i
  return '<div class=card><div class=chh><div><b>'+t+'</b><div class=m style="font-size:13px">'+sub+'</div></div><span class=stc>'+n+'/'+N+'</span></div><div class=chl>'+r+'</div><button class="x chclr" data-x=chclr data-g='+g+'>Tabelle leeren</button></div>'}
 function chCp(k){var c=chClip(),same=c&&c.k===k;
  return '<div class=chcp><button data-x=chcp>📋 Alle Kanäle kopieren</button><button data-x=chps class=p'+(c&&!same?'':' disabled')+(c&&!same?'':' style="opacity:.45"')+'>📥 Einfügen'+(c?' ← Szene '+(c.k+1):'')+'</button></div>'+(c?'<p class=m style="margin:8px 2px 0;font-size:13px">Zwischenablage: '+esc(c.n)+' (Kanäle, Mixe, Sends &amp; Strips)'+(same?' · gleiche Szene gewählt':'')+'</p>':'<p class=m style="margin:8px 2px 0;font-size:13px">Kopiert Eingänge, Ausgänge, Mixe, FX, DCA, Sends und Strip-Belegung dieser Szene.</p>')}
+function chMuteRow(){if(!CHP)return '';var c=chGet(),on=[],off=[];
+ Object.keys(c.mu||{}).forEach(function(r){if(!(CHP.mu||{})[r])on.push(r)});
+ Object.keys(CHP.mu||{}).forEach(function(r){if(!(c.mu||{})[r])off.push(r)});
+ if(!on.length&&!off.length)return '';
+ function nm(r){var q=saRef(r);if(!q)return r;var l=saLab(c,q);return l.n||CHL[q.g]+' '+(q.i+1)}
+ return '<div class=chdf>'+(on.length?'<span class="stt bad">🔇 wird stumm: '+esc(on.map(nm).join(', '))+'</span>':'')+(off.length?'<span class="stt ok">🔊 wird aktiv: '+esc(off.map(nm).join(', '))+'</span>':'')+'</div>'}
+function chBk(){return '<div class=chcp style="margin-top:8px"><button data-x=chbk>⬇️ Backup sichern</button><button data-x=chbr>⬆️ Backup laden</button></div>'}
+function bkExport(){var d={app:'crewstage',v:1,date:new Date().toISOString(),data:shData(),tpl:lsGet('tkstpl')||'[]'},txt=JSON.stringify(d),name='CrewStage-Backup-'+d.date.slice(0,10)+'.json',f=new File([txt],name,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'CrewStage Backup'}).catch(function(){});return}
+ var u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},30000)}
+function bkImport(){var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var d;try{d=JSON.parse(r.result)}catch(_){flash('Datei ist kein gültiges Backup');return}
+ if(!d||d.app!='crewstage'||!d.data){flash('Das ist kein CrewStage-Backup');return}
+ if(!confirm('Backup vom '+new Date(d.date).toLocaleString('de-DE')+' einspielen?\nKanäle, Strips, Szenen-Belegung und Notizen werden ersetzt. Die aktuelle Szene springt auf Szene 1.'))return;
+ shsApply(d.data);try{JSON.parse(d.tpl);lsSet('tkstpl',d.tpl)}catch(_){}SHLAST='';shSaveSoon();flash('Backup eingespielt');if(!chRefresh())render()};r.readAsText(f)};i.click()}
 function chView(){return '<div id=chroot>'+chViewIn()+'</div>'}
 function chRefresh(){var r=document.getElementById('chroot');if(!r)return false;var y=scrollY,pl=r.querySelector('.sapl'),px=pl?pl.scrollLeft:0;r.innerHTML=chViewIn();var n=r.querySelector('.sapl');if(n&&px)n.scrollLeft=px;if(Math.abs(scrollY-y)>1)scrollTo(0,y);return true}
-function chViewIn(){var S=sceneRows(),k=+chKey();CHP=S.length&&k>0?chGet(k-1):null;var df=chDiff(),dh=CHP?'<div class=chdf><span class="stt ok">'+df.n+' neu</span><span class="stt warn">'+df.m+' geändert</span><span class="stt bad">'+df.o+' aus</span><span class=m style="align-self:center">gegenüber Szene '+k+'</span></div>':'',
- sel=!S.length?emp('🎚️','Zuerst Szenen anlegen','Die Kanalliste gilt pro Szene. Lege Szenen an, dann siehst du hier, was sich von Szene zu Szene ändert.','<button class=p data-x=svt data-k=sc>Zu den Szenen</button>'):'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+chCp(k)+dh+'</div>',
+function chViewIn(){var S=sceneRows(),k=+chKey();CHP=S.length&&k>0?chGet(k-1):null;var df=chDiff(),dh=CHP?'<div class=chdf><span class="stt ok">'+df.n+' neu</span><span class="stt warn">'+df.m+' geändert</span><span class="stt bad">'+df.o+' aus</span><span class=m style="align-self:center">gegenüber Szene '+k+'</span></div>'+chMuteRow():'',
+ sel=!S.length?emp('🎚️','Zuerst Szenen anlegen','Die Kanalliste gilt pro Szene. Lege Szenen an, dann siehst du hier, was sich von Szene zu Szene ändert.','<button class=p data-x=svt data-k=sc>Zu den Szenen</button>'):'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+chCp(k)+chBk()+dh+'</div>',
  tabs='<div class=chtabs>'+[['in','Eingänge'],['out','Ausgänge'],['mx','Mix, FX &amp; DCA'],['st','Strips']].map(function(t){return '<button data-x=chv data-k='+t[0]+' class="'+(CHV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>',
  body=CHV=='mx'?'<div id=sd>'+sdInner()+'</div>':CHV=='st'?'<div id=sa>'+saInner()+'</div>':CHV=='out'?'<div class=chg>'+chCard('lo','Qu-5 · Lokal Out','XLR-Ausgänge am Pult (Main, Mixe, Monitor)')+chCard('so','Stagebox · S-Link Out','8 Ausgänge über dSnake/S-Link zur Stagebox')+'</div>':'<div class=chg>'+chCard('l','Qu-5 · Lokal In','XLR-Eingänge am Pult')+chCard('s','Stagebox · S-Link In','16 Kanäle über dSnake/S-Link')+'</div>';
  return sel+tabs+body+'<div class=card style="margin-top:12px"><button data-x=chshare>📤 Kanalliste teilen / kopieren</button></div>'}
@@ -3930,12 +3982,14 @@ function chText(){var o=chGet(),L=[];
  return L.join('\n')}
 function chDest(o,r){var x=saRef(r);return x?CHL[x.g]+' '+(x.i+1)+(o[x.g][x.i]?' · '+o[x.g][x.i]:''):''}
 function showTab(){return pgh('Utility')+'<div class=sbtabs>'+[['ab','📥 Ablauf'],['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ab'?abView():STV=='ch'?chView():STV=='sc'?scView():showBoard())}
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare],[data-x=chv],[data-x=chcp],[data-x=chps]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare],[data-x=chv],[data-x=chcp],[data-x=chps],[data-x=chbk],[data-x=chbr]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
  if(a=='svt'){STV=b.dataset.k;lsSet('tkstv',STV);render()}
  else if(a=='chv'){CHV=b.dataset.k;lsSet('tkchv',CHV);SAD.sel=null;render()}
  else if(a=='chn'){var i=+b.dataset.k,n=prompt(CHL[g]+' '+(i+1)+(g=='l'||g=='s'?': Name / Quelle':g=='lo'||g=='so'?': Name / Ziel':': Name'),o[g][i]||'');if(n===null)return;o[g][i]=n.trim().slice(0,28);chPut(o);if(!chRefresh())render()}
  else if(a=='chcp'){var kk=+chKey();lsSet('tkchclip',JSON.stringify({k:kk,n:chScName(kk),d:o}));flash('Kanäle von Szene '+(kk+1)+' kopiert');if(!chRefresh())render()}
  else if(a=='chps'){var c=chClip(),tk=+chKey();if(!c||c.k===tk)return;if(!confirm('Alle Kanäle aus '+c.n+' in '+chScName(tk)+' einfügen?\nDie bisherige Belegung dieser Szene wird ersetzt.'))return;chPut(JSON.parse(JSON.stringify(c.d)));shSaveSoon();flash('Kanäle in Szene '+(tk+1)+' eingefügt');if(!chRefresh())render()}
+ else if(a=='chbk')bkExport();
+ else if(a=='chbr')bkImport();
  else if(a=='chclr'){if(confirm('Diese Tabelle leeren?')){o[g]=[];if(g=='mx')o.mxd=[];chPut(o);if(!chRefresh())render()}}
  else{var t=chText();if(navigator.share)navigator.share({title:'Kanalliste',text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){flash('Kopiert')},function(){})}});
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('mxs'))return;var o=chGet(),d=o.mxd.slice();d[+t.dataset.k]=t.value;o.mxd=d;chPut(o);shSaveSoon();if(document.getElementById('sd'))sdDraw();else render()});
@@ -4068,7 +4122,8 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 document.addEventListener('change',function(e){if(e.target&&e.target.id=='f-v'){var l=document.getElementById('f-vl');if(l)l.style.display=e.target.value=='sel'?'block':'none'}});
 
 // ---- Strip Assign (4 Layer × 16 Strips, Drag & Drop) ----
-var SAD={sel:null,fl:'in',ly:Math.min(3,Math.max(0,+lsGet('tksaly')||0)),nc:0},DR=null;
+function tplGet(){try{var a=JSON.parse(lsGet('tkstpl')||'[]');return Array.isArray(a)?a:[]}catch(_){return[]}}
+var SAD={tp:false,sel:null,fl:'in',ly:Math.min(3,Math.max(0,+lsGet('tksaly')||0)),nc:0},DR=null;
 function saSt(o){var s=(o.st||[]).slice(0,64);while(s.length<64)s.push('');return s}
 function saRef(r){var m=/^(l|s|lo|so|mx|fx|dc):(\d+)$/.exec(r||'');return m?{g:m[1],i:+m[2]}:null}
 function saLab(o,r){var v=o[r.g][r.i]||'',x=r.i+1;
@@ -4080,6 +4135,14 @@ function saRoute(o,r){return saLab(o,r).s}
 function saPos(i){return 'L'+(Math.floor(i/16)+1)+'·'+(i%16+1)}
 function saPut(o){chPut(o);shSaveSoon()}
 function saDraw(){var e=document.getElementById('sa');if(e)e.innerHTML=saInner()}
+function saTplPanel(){var tp=tplGet();return '<div class=satp>'+(tp.length?tp.map(function(t){return '<div class=satr><span><b>'+esc(t.n)+'</b><small>'+t.st.filter(Boolean).length+' Strips</small></span><button class=p data-x=satload data-id="'+esc(t.id)+'">Auf Layer '+(SAD.ly+1)+'</button><button class=x data-x=satdel data-id="'+esc(t.id)+'" aria-label="Löschen">✕</button></div>'}).join(''):'<p class=m style="margin:4px 0">Noch keine Vorlagen. Belege einen Layer und tippe auf „Layer als Vorlage“.</p>')+'</div>'}
+function saPrint(){var o=chGet(),st=saSt(o),h='',old=document.getElementById('strprint');if(old)old.remove();
+ for(var l=0;l<4;l++){var any=false,c='';for(var k=0;k<16;k++){var r=st[l*16+k],q=saRef(r),lb=q?saLab(o,q):null;if(q)any=true;c+='<td'+(k&&k%4==0?' class=g':'')+'><i>'+(k+1)+'</i><b>'+(lb?esc(lb.n||CHL[q.g]+' '+(q.i+1)):'')+'</b><span>'+(lb?esc(lb.s):'')+'</span></td>'}
+  if(any)h+='<h2>Layer '+(l+1)+'</h2><table><tr>'+c+'</tr></table>'}
+ if(!h){flash('Keine Strips belegt');return}
+ var d=document.createElement('div');d.id='strprint';d.innerHTML='<h1>Strips · '+esc(chScName(+chKey()))+'</h1>'+h;document.body.appendChild(d);
+ window.addEventListener('afterprint',function f(){window.removeEventListener('afterprint',f);d.remove()});
+ setTimeout(function(){window.print()},80)}
 function saInner(){
  var o=chGet(),st=saSt(o),ly=SAD.ly,sel=SAD.sel,used={},n=0,i,h='';
  st.forEach(function(r,k){if(r)(used[r]=used[r]||[]).push(k)});
@@ -4092,12 +4155,12 @@ function saInner(){
  h+='<div class=chtabs style="margin:0 0 14px">'+[0,1,2,3].map(function(l){var c=0;for(var j=0;j<16;j++)if(st[l*16+j])c++;return '<button data-x=sal data-k='+l+' class="'+(l==ly?'on':'')+'">Layer '+(l+1)+(c?'<small>'+c+'</small>':'')+'</button>'}).join('')+'</div>';
  h+='<div class=sagr>';
  for(var g=0;g<4;g++){h+='<div class=sag>';for(var p=0;p<4;p++){var k=g*4+p,idx=ly*16+k,r=st[idx],rr=saRef(r),cls='sas',inn;
-   if(rr){cls+=' has t-'+rr.g+(o.mu[r]?' mut':'');var lb=saLab(o,rr);inn='<button class="sam'+(o.mu[r]?' on':'')+'" data-x=samu data-ref="'+r+'" aria-label="Mute">M</button><i class=sap>'+(k+1)+'</i><b class=san>'+(lb.n?esc(lb.n):'<span class=m>(ohne Name)</span>')+'</b><span class=sar>'+esc(lb.s)+'</span>'}
+   if(rr){cls+=' has t-'+rr.g+(o.mu[r]?' mut':'');var lb=saLab(o,rr);inn='<button class="sam'+(o.mu[r]?' on':'')+'" data-x=samu data-ref="'+r+'" aria-label="Mute">MUTE</button><i class=sap>'+(k+1)+'</i><b class=san>'+(lb.n?esc(lb.n):'<span class=m>(ohne Name)</span>')+'</b><span class=sar>'+esc(lb.s)+'</span>'}
    else inn='<i class=sap>'+(k+1)+'</i><b class=san>frei</b>';
    if(sel&&sel.from==idx)cls+=' sel';
    h+='<div class="'+cls+'" role=button tabindex=0 data-sa=s data-strip='+idx+(rr?' data-ref="'+r+'"':'')+'>'+inn+'</div>'}
   h+='</div>'}
- h+='</div><div class=sabt><button data-x=saauto>Auto-Belegung</button><button data-x=saunmute>Alle Mutes aufheben</button><button class=x data-x=saclr>Layer '+(ly+1)+' leeren</button></div></div>';
+ h+='</div><div class=sabt><button data-x=saauto>Auto-Belegung</button><button data-x=saunmute>Alle Mutes aufheben</button><button class=x data-x=saclr>Layer '+(ly+1)+' leeren</button></div><div class=sabt><button data-x=satsave>💾 Layer als Vorlage</button><button data-x=satpl>📂 Vorlagen'+(tplGet().length?' ('+tplGet().length+')':'')+'</button><button data-x=saprint>🖨️ Strip-Zettel</button></div>'+(SAD.tp?saTplPanel():'')+'</div>';
  // Kanal-Dock (bleibt unten sichtbar, Chips seitlich scrollbar)
  var FL={'in':['l','s'],mx:['mx'],fx:['fx'],dc:['dc'],out:['lo','so']},items=[];
  FL[SAD.fl].forEach(function(g){for(var i=0;i<CHN[g];i++)items.push([g,i])});
@@ -4116,6 +4179,14 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
   saDraw();return}
  if(x=='samu'){var om=chGet(),m=Object.assign({},om.mu),r=t.dataset.ref;if(m[r])delete m[r];else m[r]=1;om.mu=m;saPut(om);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}saDraw();return}
  if(x=='saunmute'){var o3=chGet();o3.mu={};saPut(o3);saDraw();return}
+ if(x=='satpl'){SAD.tp=!SAD.tp;saDraw();return}
+ if(x=='saprint'){saPrint();return}
+ if(x=='satsave'){var os=chGet(),ss=saSt(os),la=ss.slice(SAD.ly*16,SAD.ly*16+16);if(!la.some(Boolean)){flash('Dieser Layer ist leer');return}
+  var nmv=prompt('Name der Vorlage:','Layer '+(SAD.ly+1)+' · '+chScName(+chKey()));if(!nmv||!nmv.trim())return;
+  var tl=tplGet();tl.unshift({id:'t'+Date.now().toString(36),n:nmv.trim().slice(0,40),st:la});lsSet('tkstpl',JSON.stringify(tl.slice(0,30)));SAD.tp=true;flash('Vorlage gespeichert');saDraw();return}
+ if(x=='satdel'){var id1=t.dataset.id,tp1=tplGet().filter(function(q){return q.id!=id1});lsSet('tkstpl',tp1.length?JSON.stringify(tp1):'');saDraw();return}
+ if(x=='satload'){var tq=tplGet().find(function(q){return q.id==t.dataset.id});if(!tq)return;if(!confirm('Vorlage „'+tq.n+'“ auf Layer '+(SAD.ly+1)+' anwenden? Der Layer wird ersetzt.'))return;
+  var ol=chGet(),sl=saSt(ol);for(var q=0;q<16;q++)sl[SAD.ly*16+q]=tq.st[q]||'';ol.st=sl;saPut(ol);SAD.sel=null;flash('Vorlage angewendet');saDraw();return}
  if(x=='sal'){SAD.ly=+t.dataset.k;lsSet('tksaly',String(SAD.ly));saDraw()}
  else if(x=='saf'){SAD.fl=t.dataset.k;saDraw()}
  else if(x=='sacan'){SAD.sel=null;saDraw()}
