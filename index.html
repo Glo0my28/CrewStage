@@ -1028,6 +1028,21 @@ html[data-style=pro] .tabs .dot.pdot{animation:none;background:#ef4444}
 #sa .pu .pub.lay.lit,#sa .pu .puq-left .pub.lit{border-color:#35f08f;box-shadow:0 0 9px #35f08f}
 #sa .pu .pub.dm{animation:pudm 1s steps(1) infinite}@keyframes pudm{50%{background:#ff303b}}
 @media(prefers-reduced-motion:reduce){#sa .pu .pub.dm{animation:none;border-color:#ff303b}}
+/* Fader auf einer Höhe */
+.puq .pulcd,.puq .pulr{box-sizing:border-box;height:34px;flex:none}.pustr{padding-top:1px}
+.puq .pufd{height:330px;margin-top:6px;flex:none}
+.puq-side{gap:5px;justify-content:flex-start}.puq-side .pubox{gap:2px;padding:4px 3px}#sa .pu .puq-side .pub,.puq-side .pudk{height:17px}.puq-side .pk{gap:1px}
+/* Vollbild */
+#pufs{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:var(--bg,#0d0f14);padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}
+.pufsh{display:flex;justify-content:space-between;align-items:center;gap:10px}#pufs .pufsh button{width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:18px;flex:none}
+#pufs #sa{flex:1;min-height:0;display:flex;flex-direction:column}
+#pufs #sa .pu{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:6px}
+#pufs .pusc{flex:1;min-height:0;overflow:hidden}#pufs .puq{margin:0 auto}
+#pufs .puzoom,#pufs #sa .pu .puscr,#pufs .puhint{display:none}
+#pufs .pudca{margin-top:4px}#pufs .pudca button{min-height:0;margin:0;padding:6px}
+#pufs .sab{position:static;margin:6px 0 0}
+#pufs .sapool{position:static;margin-top:6px;flex:none}
+.flash{z-index:9500}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
 <noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
 <script>
@@ -4124,7 +4139,7 @@ function bkImport(){var i=document.createElement('input');i.type='file';i.accept
  if(!confirm('Backup vom '+new Date(d.date).toLocaleString('de-DE')+' einspielen?\nKanäle, Strips, Szenen-Belegung und Notizen werden ersetzt. Die aktuelle Szene springt auf Szene 1.'))return;
  shsApply(d.data);try{JSON.parse(d.tpl);lsSet('tkstpl',d.tpl)}catch(_){}SHLAST='';shSaveSoon();flash('Backup eingespielt');if(!chRefresh())render()};r.readAsText(f)};i.click()}
 function chView(){return '<div id=chroot>'+chViewIn()+'</div>'}
-function chRefresh(){var r=document.getElementById('chroot');if(!r)return false;var y=scrollY,pl=r.querySelector('.sapl'),px=pl?pl.scrollLeft:0;r.innerHTML=chViewIn();var n=r.querySelector('.sapl');if(n&&px)n.scrollLeft=px;if(Math.abs(scrollY-y)>1)scrollTo(0,y);return true}
+function chRefresh(){if(document.getElementById('pufs'))saDraw();var r=document.getElementById('chroot');if(!r)return false;var y=scrollY,pl=r.querySelector('.sapl'),px=pl?pl.scrollLeft:0;r.innerHTML=chViewIn();var n=r.querySelector('.sapl');if(n&&px)n.scrollLeft=px;if(Math.abs(scrollY-y)>1)scrollTo(0,y);return true}
 function chViewIn(){var S=sceneRows(),k=+chKey();CHP=S.length&&k>0?chGet(k-1):null;var df=chDiff(),dh=CHP?'<div class=chdf><span class="stt ok">'+df.n+' neu</span><span class="stt warn">'+df.m+' geändert</span><span class="stt bad">'+df.o+' aus</span><span class=m style="align-self:center">gegenüber Szene '+k+'</span></div>'+chMuteRow():'',
  sel=!S.length?emp('🎚️','Zuerst Szenen anlegen','Die Kanalliste gilt pro Szene. Lege Szenen an, dann siehst du hier, was sich von Szene zu Szene ändert.','<button class=p data-x=svt data-k=sc>Zu den Szenen</button>'):'<div class=card><b>Kanäle für Szene</b><p class=m style="margin:6px 0 10px">'+(CHE==null?'Folgt der aktuellen Szene. ':'')+'Neue Szenen übernehmen den Stand der vorherigen, bis du etwas änderst.</p><div class=scn-list>'+S.map(function(x,i){return '<button class="'+(i==k?'on':'')+'" data-n=chsc data-i='+i+'><i>'+(i+1)+'</i>'+esc(x.n)+'</button>'}).join('')+'</div>'+(CHE!=null?'<button class=scn-midi data-n=chsc data-i="">Der Live-Szene folgen</button>':'')+chCp(k)+chBk()+dh+'</div>',
  tabs='<div class=chtabs>'+[['in','Eingänge'],['out','Ausgänge'],['mx','Mix, FX &amp; DCA'],['st','Strips']].map(function(t){return '<button data-x=chv data-k='+t[0]+' class="'+(CHV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>',
@@ -4141,7 +4156,8 @@ function chText(){var o=chGet(),L=[];
 function chDest(o,r){var x=saRef(r);return x?CHL[x.g]+' '+(x.i+1)+(o[x.g][x.i]?' · '+o[x.g][x.i]:''):''}
 function showTab(){return pgh('Utility')+'<div class=sbtabs>'+[['ab','📥 Ablauf'],['pk','🎒 Packliste'],['board','🔊 Board &amp; Notizen'],['ch','🎚️ Kanäle'],['sc','🎬 Szenen']].map(function(t){return '<button data-x=svt data-k='+t[0]+' class="'+(STV==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+(STV=='ab'?abView():STV=='pk'?pkView():STV=='ch'?chView():STV=='sc'?scView():showBoard())}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-x=svt],[data-x=chn],[data-x=chclr],[data-x=chshare],[data-x=chv],[data-x=chcp],[data-x=chps],[data-x=chbk],[data-x=chbr],[data-x=chst]');if(!b)return;var a=b.dataset.x,g=b.dataset.g,o=chGet();
- if(a=='svt'){STV=b.dataset.k;lsSet('tkstv',STV);render()}
+ if(a=='svt'&&b.dataset.k=='ch'&&STV=='ch'&&b.closest('.rsi,.sbtabs'))puOpen();
+ else if(a=='svt'){STV=b.dataset.k;lsSet('tkstv',STV);render()}
  else if(a=='chv'){CHV=b.dataset.k;lsSet('tkchv',CHV);SAD.sel=null;render()}
  else if(a=='chn'){var i=+b.dataset.k,n=prompt(CHL[g]+' '+(i+1)+(g=='l'||g=='s'?': Name / Quelle':g=='lo'||g=='so'?': Name / Ziel':': Name')+'\nAm Pult-Display: '+PULEN+' Zeichen',o[g][i]||'');if(n===null)return;o[g][i]=n.trim().slice(0,28);if(o[g][i].length>PULEN)flash('Am Pult steht nur: '+o[g][i].slice(0,PULEN));chPut(o);if(!chRefresh())render()}
  else if(a=='chcp'){var kk=+chKey();lsSet('tkchclip',JSON.stringify({k:kk,n:chScName(kk),d:o}));flash('Kanäle von Szene '+(kk+1)+' kopiert');if(!chRefresh())render()}
@@ -4314,7 +4330,7 @@ function saPrint(){var o=chGet(),st=saSt(o),h='',old=document.getElementById('st
  setTimeout(function(){window.print()},80)}
 // ---- Pult-Ansicht: dieselben Daten wie das Raster, nur als Mischpult gezeichnet ----
 SAD.view=lsGet('tksav')=='pult'?'pult':'grid';SAD.psel=null;SAD.mix=null;SAD.pafl={};SAD.px=0;
-function puTabs(){return '<div class=chtabs>'+[['grid','▦ Raster'],['pult','🎛️ Pult']].map(function(v){return '<button data-x=puv data-k='+v[0]+' aria-pressed='+(SAD.view==v[0])+' class="'+(SAD.view==v[0]?'on':'')+'">'+v[1]+'</button>'}).join('')+'</div>'}
+function puTabs(){return '<div class=chtabs>'+[['grid','▦ Raster'],['pult','🎛️ Pult']].map(function(v){return '<button data-x=puv data-k='+v[0]+' aria-pressed='+(SAD.view==v[0])+' class="'+(SAD.view==v[0]?'on':'')+'">'+v[1]+'</button>'}).join('')+'<button data-x=pufull>⛶ Vollbild</button></div>'}
 function puName(o,r){var q=saRef(r);return q?(saLab(o,q).n||CHL[q.g]+' '+(q.i+1)):''}
 function puScreen(o,st){var h='',m=SAD.mix,k=SAD.psel,r=k!=null?st[k]:'';
  if(m){var q=saRef(m),a=sdOf(o,m);h='<b>'+esc(puName(o,m))+'</b><span>'+esc(q.g=='mx'&&o.mxd[q.i]?'→ '+chDest(o,o.mxd[q.i]):CHL[q.g]+' '+(q.i+1))+'</span><p>'+(a.length?esc(a.map(function(x){return puName(o,x)}).join(', ')):'Noch keine Kanäle')+'</p><span>ASSIGN einschalten, dann SEL: Eingang rein oder raus.</span><button class="sam pub'+(o.mu[m]?' on':'')+'" data-x=samu data-ref="'+m+'">MUTE '+CHL[q.g]+' '+(q.i+1)+'</button>'}
@@ -4322,7 +4338,11 @@ function puScreen(o,st){var h='',m=SAD.mix,k=SAD.psel,r=k!=null?st[k]:'';
  else h='<b>'+esc(chScName(+chKey()))+'</b><p>SEL zeigt Details zum Kanal. Eine Mix-Taste zeigt, was im Mix liegt.</p>';
  var pf=Object.keys(SAD.pafl).filter(function(i){return st[i]}).map(function(i){return puName(o,st[i])});
  return h+(pf.length?'<span class=pupl>🎧 PAFL: '+esc(pf.join(', '))+'</span>':'')}
-SAD.big=false;SAD.asg=false;SAD.vw=false;var PULEN=6;
+SAD.big=false;SAD.fs=false;
+function puOpen(){if(document.getElementById('pufs'))return;var d=document.createElement('div');d.id='pufs';d.setAttribute('role','dialog');d.setAttribute('aria-label','Pult im Vollbild');d.innerHTML='<div class=pufsh><b>Strips · '+esc(chScName(+chKey()))+'</b><button data-pux aria-label="Schließen">✕</button></div><div id=sa></div>';SAD.fs=true;SAD.sel=null;document.body.insertBefore(d,document.body.firstChild);document.documentElement.style.overflow='hidden';saDraw()}
+function puClose(){var d=document.getElementById('pufs');if(!d)return;d.remove();SAD.fs=false;SAD.sel=null;document.documentElement.style.overflow='';if(!chRefresh())render()}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-pux]'))puClose()});
+document.addEventListener('keydown',function(e){if(e.key=='Escape')puClose()});SAD.asg=false;SAD.vw=false;var PULEN=6;
 function puDm(o,r){for(var i=0;i<CHN.dc;i++)if(o.mu['dc:'+i]&&sdOf(o,'dc:'+i).indexOf(r)>=0)return true;return false}
 function puInner(o,st){var ly=SAD.ly,m=SAD.mix,i;
  function key(t,l,c){return '<div class=pk><span>'+l+'</span><button class="pub '+(c||'')+'" '+t+' aria-label="'+l+'"></button></div>'}
@@ -4343,16 +4363,17 @@ function puInner(o,st){var ly=SAD.ly,m=SAD.mix,i;
   +key('data-x=pusel data-strip='+idx,'SEL','sel'+(SAD.psel==idx?' lit':''))
   +key('data-x=pupafl data-strip='+idx,'PAFL','pup'+(SAD.pafl[idx]?' lit':''))
   +'<small>PK</small><em class=puled></em>'+fader()+'</div>'}h+='</div>'}
- h+='</div><div class=puq-master><div class=pulcd><b>'+esc(m?puName(o,m).slice(0,PULEN):'LR')+'</b></div><div class=pulr><span>LR</span><button class="pub lr'+(m?'':' lit')+'" data-x=pumix data-k="" aria-label="LR"></button></div>'+key(m?'data-x=samu data-ref="'+m+'"':'disabled','MUTE','sq'+(m?' sam'+(o.mu[m]?' on':''):''))+deko('SEL','teal')+deko('PAFL')+'<small>PK</small><em class="puled or"></em><small class=pumx>MIX</small>'+fader()+'</div>';
+ h+='</div><div class=puq-master><div class=pulr><span>LR</span><button class="pub lr'+(m?'':' lit')+'" data-x=pumix data-k="" aria-label="LR"></button></div>'+key(m?'data-x=samu data-ref="'+m+'"':'disabled','MUTE','sq'+(m?' sam'+(o.mu[m]?' on':''):''))+deko('SEL','teal')+deko('PAFL')+'<small>PK</small><em class="puled or"></em>'+fader()+'<small class=pumx>'+esc(m?puName(o,m).slice(0,PULEN):'MIX')+'</small></div>';
  h+='<div class=puq-side>';var c='';for(i=0;i<4;i++)c+=mk('fx',i);h+=box('fx',c);c='';for(i=0;i<6;i++)c+=mk('mx',i);h+=box('m1',c);c='';for(i=6;i<12;i++)c+=mk('mx',i);h+=box('m2',c)+box('',"<span>SOFTKEYS</span>"+deko(7)+deko(8))+'</div>';
  h+='</div></div><div class=pudca><span>DCA-Gruppen:</span>';for(i=0;i<CHN.dc;i++)h+='<button class="'+(m=='dc:'+i?'on':'')+'" data-x=pumix data-k="dc:'+i+'">'+(i+1)+'</button>';
  h+='</div><div class=puscr aria-live=polite>'+puScreen(o,st)+'</div><p class=puhint>Kanal gedrückt halten und auf einen Strip ziehen.</p>';
  setTimeout(puFit,0);
  return '<div class=pu>'+h+'</div>'}
-function puFit(){var e=document.querySelector('#sa .pusc');if(!e||!e.clientWidth)return;e.firstChild.style.zoom=SAD.big?1:Math.min(1,e.clientWidth/1000);e.scrollLeft=SAD.px;e.onscroll=function(){SAD.px=e.scrollLeft}}
+function puFit(){var e=document.querySelector('#sa .pusc');if(!e||!e.clientWidth)return;var q=e.firstChild;q.style.zoom=1;var z=SAD.big?1:Math.min(1,e.clientWidth/1000);if(SAD.fs)z=Math.min(e.clientWidth/1000,e.clientHeight/q.offsetHeight);q.style.zoom=z;e.scrollLeft=SAD.px;e.onscroll=function(){SAD.px=e.scrollLeft}}
 addEventListener('resize',puFit);
 document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('#sa [data-x^=pu]');if(!t)return;var x=t.dataset.x,i=+t.dataset.strip,o=chGet(),r=saSt(o)[i];
- if(x=='puzm'){SAD.big=!SAD.big;SAD.px=0}
+ if(x=='pufull'){puOpen();return}
+ else if(x=='puzm'){SAD.big=!SAD.big;SAD.px=0}
  else if(x=='puv'){SAD.view=t.dataset.k;lsSet('tksav',SAD.view);SAD.sel=null}
  else if(x=='puvw')SAD.vw=!SAD.vw;
  else if(x=='puasg')SAD.asg=!SAD.asg;
@@ -4372,8 +4393,8 @@ function saInner(){
  // Hinweisleiste
  var sr=sel&&saRef(sel.ref),nm=sr?(saLab(o,sr).n||'–'):'';
  h+='<div class="sab'+(sel?' on':'')+'">'+(sel?'<span>'+(sel.from>=0?'Strip '+(sel.from%16+1)+' (Layer '+(Math.floor(sel.from/16)+1)+') verschieben: ':'Ausgewählt: ')+'<b>'+esc(nm)+'</b> · jetzt Ziel-Strip antippen</span><span class=sabb><button data-x=sast class="'+(stOn(o,sel.ref)?'on':'')+'">'+(stOn(o,sel.ref)?'✓ Stereo':'Stereo')+'</button>'+(sel.from>=0?'<button data-x=sarem>Entfernen</button>':'')+'<button data-x=sacan>Abbrechen</button></span>':'<span>Kanal gedrückt halten und auf einen Strip ziehen – oder erst Kanal, dann Strip antippen.</span>')+'</div>';
- h=puTabs()+h;
- if(SAD.view=='pult')h+=puInner(o,st);
+ if(!SAD.fs)h=puTabs()+h;
+ if(SAD.view=='pult'||SAD.fs)h+=puInner(o,st);
  else{
  // Layer + Strips
  h+='<div class=card><div class=chh><div><b>Strip Assign</b><div class=m style="font-size:13px">Pult-Strips · 4 Layer à 16 Strips</div></div><span class=stc>'+n+'/16</span></div>';
