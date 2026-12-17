@@ -3031,7 +3031,9 @@ const nqSave=()=>lsSet(NQK,NQ.length?JSON.stringify(NQ.slice(-40)):'');
 async function ntfySend(it){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
   try{
-    const r=await fetch(NTFY_SRV+'/',{method:'POST',signal:ac.signal,body:JSON.stringify({topic:it.t,title:it.title,message:it.m,priority:it.p,tags:it.g})});
+    // GET wie der Test-Link in Safari, der funktioniert
+    const q=new URLSearchParams({title:it.title,message:it.m,priority:String(it.p||3),tags:(it.g||[]).join(',')});
+    const r=await fetch(NTFY_SRV+'/'+encodeURIComponent(it.t)+'/publish?'+q,{signal:ac.signal,cache:'no-store'});
     if(r.ok)return 'ok';
     return (r.status==429||r.status>=500)?'retry:'+r.status:'drop:'+r.status;
   }catch(e){return 'retry:'+((e&&e.name=='AbortError')?'Zeitüberschreitung':'ntfy.sh nicht erreichbar')}
