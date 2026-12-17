@@ -1050,10 +1050,10 @@ html[data-style=pro] .tabs .dot.pdot{animation:none;background:#ef4444}
 #sa .sapf button.pudc{flex:none;min-width:34px;padding:6px 0}#sa .sapf button.pudc.mu{box-shadow:inset 0 0 0 2px #ff303b}#sa .sapf button.pudc.on{background:#1686e0;color:#fff}
 .pusn{margin-left:auto;font-size:12px;color:var(--m);white-space:nowrap;padding-left:8px}
 #sa .sapf button.pux{position:sticky;right:0;flex:none;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;background:#c4252e;color:#fff;font-size:17px}
-#pufs{padding:calc(4px + env(safe-area-inset-top)) 6px calc(4px + env(safe-area-inset-bottom))}
+#pufs{padding:calc(30px + env(safe-area-inset-top)) 6px calc(4px + env(safe-area-inset-bottom))}
 #pufs #sa .pu{margin-top:0;justify-content:center}
 #pufs .sab:not(.on){display:none}
-#pufs .sab.on{position:absolute;left:10px;right:10px;top:calc(6px + env(safe-area-inset-top));z-index:5;margin:0;background:var(--bg,#0d0f14)}
+#pufs .sab.on{position:absolute;left:10px;right:10px;top:calc(32px + env(safe-area-inset-top));z-index:5;margin:0;background:var(--bg,#0d0f14)}
 #pufs .sapool{margin-top:4px;padding:6px}#pufs .sapf{margin-bottom:6px}
 #pufs .sapool .sac{min-height:0;padding:4px 9px;gap:0}
 </style></head><body><div id="app"><p style="padding:16px">Lädt…</p></div><div id="live" hidden></div><div id="promo" class="promo" hidden data-a="promox" role="button" aria-label="Präsentation schließen"></div><div id="sbar" aria-label="Statusleiste"></div><div id="pulse" aria-hidden="true"></div><div id="funkb" role="alert" aria-live="assertive"></div><div id="fsh" class="fsh" hidden></div><div id="flash" class="flash" role="status"></div><input type="file" id="docfile" multiple hidden>
@@ -3031,10 +3031,10 @@ const nqSave=()=>lsSet(NQK,NQ.length?JSON.stringify(NQ.slice(-40)):'');
 async function ntfySend(it){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
   try{
-    const r=await fetch(NTFY_SRV+'/',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:it.t,title:it.title,message:it.m,priority:it.p,tags:it.g})});
+    const r=await fetch(NTFY_SRV+'/',{method:'POST',signal:ac.signal,body:JSON.stringify({topic:it.t,title:it.title,message:it.m,priority:it.p,tags:it.g})});
     if(r.ok)return 'ok';
     return (r.status==429||r.status>=500)?'retry:'+r.status:'drop:'+r.status;
-  }catch(e){return 'retry:'+((e&&e.name=='AbortError')?'Zeitüberschreitung':'kein Netz')}
+  }catch(e){return 'retry:'+((e&&e.name=='AbortError')?'Zeitüberschreitung':'ntfy.sh nicht erreichbar')}
   finally{clearTimeout(to)}
 }
 function ntfy(title,msg,prio,tags,to){
@@ -3065,7 +3065,7 @@ async function ntfyTest(){
   if(!U)return;if(DEMO)return dmNo();
   const r=await ntfySend({t:ntfyMe(),title:'Test',m:'ntfy funktioniert auf diesem Gerät ✅',p:3,g:['white_check_mark']});
   if(r=='ok')alert('Test an dein persönliches Thema gesendet.\n\nKommt nichts an: In der ntfy-App das Thema\n'+ntfyMe()+'\nabonnieren.');
-  else alert('Senden fehlgeschlagen: '+r.replace(/^\w+:/,'')+'\nPrüfe die Internetverbindung.');
+  else alert('Senden fehlgeschlagen: '+r.replace(/^\w+:/,'')+'\nÖffne ntfy.sh in Safari. Lädt die Seite nicht, sperrt ein Filter oder das WLAN den Dienst.');
 }
 // ---- Funk: still, roter Puls + Vibration ----
 const FK={help:['Hilfe an Technik'],sound:['Ton-Problem'],light:['Licht-Problem'],stop:['Pause / Stopp']};
@@ -4033,7 +4033,7 @@ function pkBrowse(o){
 function pkListView(o,l){
  var it=pkItems(l),p=pkProg(l),pct=p.t?Math.round(p.d*100/p.t):0,h='';
  h+='<div class=card><div class=chh><button data-x=pkbk>‹ Listen</button><span class=stc>'+p.d+'/'+p.t+'</span></div><button class=pkttl data-x=pkrl aria-label="Umbenennen">'+esc(l.n)+' ✎</button><div class=pkbar><i style="width:'+pct+'%"></i></div>'
-  +'<div class=pktb><button data-x=pkrs>↺ Zurücksetzen</button><button data-x=pkh>'+(PKS.h?'👁 Alle zeigen':'🙈 Erledigte ausblenden')+'</button><button data-x=pkinv>📦 Aus Inventar</button><button data-x=pksh>📤 Teilen</button></div></div>';
+  +'<div class=pktb><button data-x=pkrs>↺ Zurücksetzen</button><button data-x=pkh>'+(PKS.h?'👁 Alle zeigen':'🙈 Erledigte ausblenden')+'</button><button data-x=pkinv>📦 Aus Inventar</button><button data-x=pksh>📤 Teilen</button><button data-x=pkpdf>📄 Als PDF</button></div></div>';
  h+='<div class=card style="margin-top:12px"><div class=invadd style="margin-top:0"><input id=pkan placeholder="Neu hinzufügen, z. B. XLR 10 m" maxlength=80 enterkeyhint=done><input id=pkaq type=number min=1 value=1 style="width:64px" aria-label="Anzahl"><button class=p data-x=pkadd aria-label="Hinzufügen">＋</button></div></div><div style="margin-top:12px">';
  var g=null,shown=0;
  it.forEach(function(x){if(PKS.h&&x.c)return;shown++;if(x.g!==g){g=x.g;if(g)h+='<div class=pkg>'+esc(g)+'</div>'}
@@ -4080,7 +4080,34 @@ function pkSn(sn){if(!A)return;var d=sn.docs.find(function(x){return x.id=='pack
 addEventListener('online',function(){if(A)pkPush()});
 // --- Bedienung ---
 function pkOpen(id){PKS.o=id;lsSet('tkpko',id);PKS.m=null;pkRefresh()}
-function pkClick(a,k,t){var o,l;
+// Packliste als PDF (A4), ohne Bibliothek, damit es auch offline geht
+function pkPdfText(l){
+ var W={8211:150,8212:151,8222:132,8220:147,8221:148,8217:146,8364:128,8230:133};
+ function e(t){return String(t).replace(/[\s\S]/g,function(c){var n=c.charCodeAt(0);n=W[n]||(n<256?n:63);c=String.fromCharCode(n<32?32:n);return /[\\()]/.test(c)?'\\'+c:c})}
+ var pages=[],c='',y=0;
+ function txt(x,t,sz,b){c+='BT /F'+(b?2:1)+' '+sz+' Tf '+x+' '+y+' Td ('+e(t)+') Tj ET\n'}
+ function page(){if(c)pages.push(c);c='';y=790;txt(50,l.n.slice(0,48),18,1);y-=18;var p=pkProg(l);txt(50,p.d+' von '+p.t+' gepackt · Stand '+new Date().toLocaleDateString('de-DE'),10);y-=26}
+ function wrap(t){var a=[],z='';String(t).split(/\s+/).forEach(function(w){if(z&&(z+' '+w).length>72){a.push(z);z=''}z=z?z+' '+w:w;while(z.length>72){a.push(z.slice(0,72));z=z.slice(72)}});if(z)a.push(z);return a}
+ page();var g='';
+ pkItems(l).forEach(function(x){var lines=wrap(x.n+(x.x?' ('+x.x+')':'')),h=lines.length*14+6;
+  if(y-h-(x.g!==g?24:0)<50){page();g=''}
+  if(x.g!==g){g=x.g;if(g){y-=6;txt(50,g,12,1);y-=18}}
+  c+='0.8 w 50 '+(y-1)+' 10 10 re S\n';if(x.c)c+='1.4 w 52 '+(y+4)+' m 55 '+(y+1)+' l 59 '+(y+8)+' l S\n';
+  txt(70,x.q+' ×',11);lines.forEach(function(s,i){if(i)y-=14;txt(110,s,11)});y-=20});
+ pages.push(c);
+ var o=['<</Type/Catalog/Pages 2 0 R>>','','<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'],kids=[];
+ pages.forEach(function(s){var n=o.length+1;kids.push(n+' 0 R');o.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents '+(n+1)+' 0 R>>','<</Length '+s.length+'>>\nstream\n'+s+'endstream')});
+ o[1]='<</Type/Pages/Kids['+kids.join(' ')+']/Count '+kids.length+'>>';
+ var out='%PDF-1.4\n',off=[];o.forEach(function(b,i){off.push(out.length);out+=(i+1)+' 0 obj\n'+b+'\nendobj\n'});
+ var x=out.length;out+='xref\n0 '+(o.length+1)+'\n0000000000 65535 f \n';off.forEach(function(p){out+=('000000000'+p).slice(-10)+' 00000 n \n'});
+ return out+'trailer\n<</Size '+(o.length+1)+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF'}
+async function pkPdf(){var l=pkLib().l[PKS.o];if(!l)return;
+ var s=pkPdfText(l),u8=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u8[i]=s.charCodeAt(i);
+ var name=('Packliste '+l.n).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf',f=new File([u8],name,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(x){if(x&&x.name=='AbortError')return}}
+ var url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},30000)}
+function pkClick(a,k,t){
+ if(a=='pkpdf'){pkPdf();return}var o,l;
  if(a=='pkno')return;
  if(a=='pkx'){PKS.m=null;pkRefresh();return}
  if(a=='pkgo'){STV='pk';lsSet('tkstv','pk');render();return}
