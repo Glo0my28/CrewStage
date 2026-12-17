@@ -3029,15 +3029,23 @@ try{NQ=JSON.parse(lsGet(NQK)||'[]')}catch(_){NQ=[]}
 const NST={ok:0,at:0,err:''};
 const nqSave=()=>lsSet(NQK,NQ.length?JSON.stringify(NQ.slice(-40)):'');
 async function ntfySend(it){
-  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000),since=Math.floor(Date.now()/1000)-5;
+  const base=NTFY_SRV+'/'+encodeURIComponent(it.t),o={signal:ac.signal,cache:'no-store'};
+  const url=base+'/publish?'+new URLSearchParams({title:it.title,message:it.m,priority:String(it.p||3),tags:(it.g||[]).join(',')});
+  // Nachschauen, ob die Meldung wirklich beim Server liegt: true / false / null (nicht prüfbar)
+  const da=async()=>{try{const x=await(await fetch(base+'/json?poll=1&since='+since,o)).text();
+    return x.split('\n').some(z=>{try{const m=JSON.parse(z);return m.event=='message'&&m.title===it.title&&m.message===it.m}catch(_){return false}})}catch(_){return null}};
   try{
-    // GET wie der Test-Link in Safari, der funktioniert
-    const q=new URLSearchParams({title:it.title,message:it.m,priority:String(it.p||3),tags:(it.g||[]).join(',')});
-    const r=await fetch(NTFY_SRV+'/'+encodeURIComponent(it.t)+'/publish?'+q,{signal:ac.signal,cache:'no-store'});
+    const r=await fetch(url,o);
     if(r.ok)return 'ok';
     return (r.status==429||r.status>=500)?'retry:'+r.status:'drop:'+r.status;
-  }catch(e){return 'retry:'+((e&&e.name=='AbortError')?'Zeitüberschreitung':'ntfy.sh nicht erreichbar')}
-  finally{clearTimeout(to)}
+  }catch(e){
+    const why=(e&&e.name||'')+': '+(e&&e.message||'');
+    if(await da())return 'ok';
+    try{await fetch(url,Object.assign({mode:'no-cors'},o))}catch(x){return 'retry:ntfy.sh nicht erreichbar ('+why+')'}
+    await new Promise(res=>setTimeout(res,1500));
+    return await da()===false?'retry:ntfy.sh hat die Meldung nicht angenommen ('+why+')':'ok';
+  }finally{clearTimeout(to)}
 }
 function ntfy(title,msg,prio,tags,to){
   if(DEMO){dmNo();return}
