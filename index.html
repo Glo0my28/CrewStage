@@ -3063,11 +3063,21 @@ addEventListener('online',nqFlush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')nqFlush()});
 setInterval(()=>{if(NQ.length)nqFlush()},30000);
 nqFlush();
+async function ntfyDiag(){
+  const t=async(url,opt)=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
+    try{const r=await fetch(url,Object.assign({cache:'no-store',signal:ac.signal},opt));return r.type=='opaque'?'erreicht':'HTTP '+r.status}
+    catch(e){return (e.name||'')+': '+(e.message||'')}finally{clearTimeout(to)}};
+  return 'DIAGNOSE (Screenshot schicken)'
+    +'\n1 ntfy normal: '+await t(NTFY_SRV+'/v1/health')
+    +'\n2 ntfy ohne Prüfung: '+await t(NTFY_SRV+'/v1/health',{mode:'no-cors'})
+    +'\n3 anderer Server: '+await t('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js?d='+Date.now(),{mode:'no-cors'})
+    +'\nOnline: '+navigator.onLine+' · Hintergrunddienst: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'ja':'nein');
+}
 async function ntfyTest(){
   if(!U)return;if(DEMO)return dmNo();
   const r=await ntfySend({t:ntfyMe(),title:'Test',m:'ntfy funktioniert auf diesem Gerät ✅',p:3,g:['white_check_mark']});
   if(r=='ok')alert('Test an dein persönliches Thema gesendet.\n\nKommt nichts an: In der ntfy-App das Thema\n'+ntfyMe()+'\nabonnieren.');
-  else alert('Senden fehlgeschlagen: '+r.replace(/^\w+:/,'')+'\nÖffne ntfy.sh in Safari. Lädt die Seite nicht, sperrt ein Filter oder das WLAN den Dienst.');
+  else alert('Senden fehlgeschlagen: '+r.replace(/^\w+:/,'')+'\n\n'+await ntfyDiag());
 }
 // ---- Funk: still, roter Puls + Vibration ----
 const FK={help:['Hilfe an Technik'],sound:['Ton-Problem'],light:['Licht-Problem'],stop:['Pause / Stopp']};
